@@ -3,6 +3,7 @@ name: iOS
 on:
   push:
     branches: [main]
+    paths-ignore: ["SteamVR/**", ".github/workflows/pc.yml", "**.md"]
   workflow_dispatch:
 
 # Escrita só para publicar as capturas no branch `telas`.

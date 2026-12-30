@@ -1,0 +1,68 @@
+name: Driver SteamVR
+
+on:
+  push:
+    branches: [main]
+    paths: ["SteamVR/**", ".github/workflows/pc.yml"]
+  workflow_dispatch:
+
+# Escrita só para publicar o driver pronto no branch `pc`.
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar a interface oficial da Valve
+        run: |
+          mkdir -p openvr
+          base=https://raw.githubusercontent.com/ValveSoftware/openvr/v2.18.4
+          curl -sfL "$base/headers/openvr_driver.h" -o openvr/openvr_driver.h
+          curl -sfL "$base/LICENSE" -o openvr/LICENSE
+          echo "58b08c7e8e6836605c2bdb2b02459d43b6fe5d9db0c8664ae78d697e8d17a17e *openvr/openvr_driver.h" | sha256sum -c
+
+      - name: Compilar
+        run: |
+          cmake -S SteamVR -B build -A x64 -DOPENVR_HEADERS="$(pwd -W)/openvr"
+          cmake --build build --config Release 2>&1 | tee compilar.log
+
+      - name: Mostrar erros
+        if: failure()
+        run: grep -E "error|erro" compilar.log | sort -u | head -30 | sed 's/^/::error::/' || true
+
+      - name: Montar o pacote
+        run: |
+          mkdir -p pacote/testes
+          cp -r SteamVR/vrboxos SteamVR/Instalar.ps1 SteamVR/Instalar.cmd pacote/
+          mkdir -p pacote/vrboxos/bin/win64
+          cp build/Release/driver_vrboxos.dll pacote/vrboxos/bin/win64/
+          cp build/Release/teste_driver.exe SteamVR/testes/cliente.py pacote/testes/
+          cp openvr/LICENSE pacote/LICENCA_OPENVR.txt
+
+      - name: Testar vídeo e rede sem placa de vídeo
+        run: |
+          ./pacote/testes/teste_driver.exe 25 warp > teste.log 2>&1 &
+          python pacote/testes/cliente.py 127.0.0.1 19460 12345678 8 video.h264 || { cat teste.log | sed 's/^/::error::/'; exit 1; }
+          wait %1 || { cat teste.log | sed 's/^/::error::/'; exit 1; }
+          cat teste.log
+
+      - name: Publicar o pacote
+        if: success() || failure()
+        run: |
+          [ -f pacote/vrboxos/bin/win64/driver_vrboxos.dll ] || exit 0
+          cd pacote
+          git init -q -b pc
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.autocrlf false
+          git add -A
+          git commit -qm "Driver de $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" pc

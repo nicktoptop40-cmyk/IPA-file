@@ -1,0 +1,14 @@
+{
+	"driver_vrboxos": {
+		"enable": true,
+		"loadPriority": 1000,
+		"eyeSize": 960,
+		"displayFrequency": 60,
+		"bitrateMbps": 25,
+		"port": 9460,
+		"tangentX": 0.85,
+		"tangentY": 0.80,
+		"ipd": 0.064,
+		"eyeHeight": 1.6
+	}
+}
