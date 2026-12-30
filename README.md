@@ -6,7 +6,7 @@ Aplicativo iOS (iPhone, iOS 17+) em Swift e SwiftUI, para uso com headsets do ti
 
 | Etapa | Conteúdo | Estado |
 |---|---|---|
-| 1 | Estrutura, interface, barra de sistema, navegação, identidade | Código escrito, **ainda não compilado** |
+| 1 | Estrutura, interface, barra de sistema, navegação, identidade | Compila e passa nos testes no CI; falta conferir o visual e testar em um iPhone |
 | 2 | Controles 3D no Blender e RealityKit | Não iniciada |
 | 3 | CoreMotion, calibração, 3DOF/6DOF | Não iniciada |
 | 4 | Modo VR Box estereoscópico | Não iniciada |
