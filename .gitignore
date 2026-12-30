@@ -1,0 +1,23 @@
+# Gerados pelo XcodeGen
+*.xcodeproj/
+App/Info.plist
+
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcresult
+
+# Artefatos e segredos de assinatura: nunca versionar
+*.ipa
+*.p12
+*.cer
+*.mobileprovision
+*.p8
+
+# Blender e sistema
+*.blend1
+# Guarda caminhos do PC; recriado por Blender/scripts/render_app_icon.py
+Blender/app_icon.blend
+__pycache__/
+.DS_Store

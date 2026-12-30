@@ -1,0 +1,69 @@
+name: iOS
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      BUNDLE_ID: com.example.vrboxos
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar projeto Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Escolher simulador
+        run: |
+          # Só destinos que esta versão do Xcode aceita (a lista de incompatíveis vem depois).
+          xcodebuild -showdestinations -project VRBoxOS.xcodeproj -scheme VRBoxOS > destinos.txt
+          UDID=$(sed '/Ineligible/,$d' destinos.txt \
+            | grep 'platform:iOS Simulator' | grep 'name:iPhone' | tail -1 \
+            | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')
+          test -n "$UDID"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Compilar e testar no simulador
+        run: |
+          xcodebuild test \
+            -project VRBoxOS.xcodeproj -scheme VRBoxOS \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/sim \
+            -resultBundlePath build/Tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Capturar tela inicial
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl install "$SIM_UDID" build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID"
+          sleep 8
+          xcrun simctl io "$SIM_UDID" screenshot build/tela-inicial.png
+
+      - name: Compilar para iPhone (sem assinatura)
+        run: |
+          xcodebuild build \
+            -project VRBoxOS.xcodeproj -scheme VRBoxOS \
+            -configuration Release -destination "generic/platform=iOS" \
+            -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p build/Payload
+          cp -R build/device/Build/Products/Release-iphoneos/VRBoxOS.app build/Payload/
+          cd build && zip -qry VR-BOX-OS-NEON-WHITE-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vr-box-os
+          path: |
+            build/*.ipa
+            build/*.png
+            build/Tests.xcresult
