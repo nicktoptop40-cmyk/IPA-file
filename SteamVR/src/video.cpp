@@ -1,5 +1,6 @@
 #include "video.h"
 
+#include <d3d10.h>
 #include <d3dcompiler.h>
 #include <dxgi1_2.h>
 #include <mferror.h>
@@ -78,12 +79,27 @@ bool Encoder::Configure() {
     HRESULT result = isAsync_ ? transform_.As(&events_) : S_OK;
     if (FAILED(result)) return Fail("eventos", result);
     transform_.As(&codec_);
+    // TEMPORÁRIO: variantes para achar o que a placa exige.
+    const int mode = getenv("VRB_MODO") ? atoi(getenv("VRB_MODO")) : 0;
+    if (isAsync_ && (mode & 1)) {
+        UINT token = 0;
+        ComPtr<ID3D10Multithread> guard;
+        result = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_VIDEO_SUPPORT | D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+                                   nullptr, 0, D3D11_SDK_VERSION, &device_, nullptr, nullptr);
+        if (SUCCEEDED(result) && SUCCEEDED(device_.As(&guard))) guard->SetMultithreadProtected(TRUE);
+        if (SUCCEEDED(result)) result = MFCreateDXGIDeviceManager(&token, &manager_);
+        if (SUCCEEDED(result)) result = manager_->ResetDevice(device_.Get(), token);
+        if (SUCCEEDED(result)) result = transform_->ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, (ULONG_PTR)manager_.Get());
+        if (FAILED(result)) Fail("placa", result);
+    }
+    if (!(mode & 2)) {
     SetValue(codec_.Get(), CODECAPI_AVEncCommonRateControlMode, eAVEncCommonRateControlMode_CBR);
     SetValue(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate, bitrate_);
     SetValue(codec_.Get(), CODECAPI_AVLowLatencyMode, 1, true);
     SetValue(codec_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);
     // Quadros completos só quando o app pede: a rede é TCP e não perde dados.
     SetValue(codec_.Get(), CODECAPI_AVEncMPVGOPSize, fps_ * 10);
+    }
 
     ComPtr<IMFMediaType> output, input;
     MFCreateMediaType(&output);
@@ -209,7 +225,7 @@ bool Encoder::Encode(const std::vector<uint8_t>& nv12, bool forceKeyframe, std::
     out.clear();
     isKeyframe = false;
     if (!transform_) return false;
-    if (forceKeyframe) SetValue(codec_.Get(), CODECAPI_AVEncVideoForceKeyFrame, 1);
+    if (forceKeyframe && !(frame_ == 0 && getenv("VRB_MODO") && (atoi(getenv("VRB_MODO")) & 4))) SetValue(codec_.Get(), CODECAPI_AVEncVideoForceKeyFrame, 1);
     if (isAsync_) {
         MediaEventType type;
         while (needInput_ == 0) {

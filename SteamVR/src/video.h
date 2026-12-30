@@ -57,6 +57,8 @@ private:
     ComPtr<IMFTransform> transform_;
     ComPtr<IMFMediaEventGenerator> events_;
     ComPtr<ICodecAPI> codec_;
+    ComPtr<ID3D11Device> device_;
+    ComPtr<IMFDXGIDeviceManager> manager_;
     std::vector<uint8_t> parameters_;
 };
 
