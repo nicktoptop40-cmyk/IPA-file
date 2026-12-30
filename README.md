@@ -13,7 +13,8 @@ Tudo abaixo compila e passa nos testes automáticos no simulador. Nada foi testa
 | Mãos | Câmera traseira e Vision: os controles 3D ocupam o lugar das mãos |
 | Gestos | Pinça clica; pinça e arraste move ou rola; duas pinças mudam o tamanho |
 | Apps no VR | Sites em até três janelas flutuantes, com teclado e barra de endereço |
-| Roblox | Abre experiências no app oficial, que precisa estar instalado |
+| Roblox pelo PC | O Roblox roda em VR no computador, pelo SteamVR; a imagem vem para o headset e a cabeça, as mãos e a pinça voltam para o jogo |
+| Roblox no iPhone | Abre experiências no app oficial, que precisa estar instalado |
 | Headsets | Perfis para VR Box 2.0, VR Shinecon e Gear VR, com calibração |
 | Experiências | Neon Runner, Space Explorer, VR Arena e Cinema |
 | IPA | O CI gera uma IPA sem assinatura. O fluxo com assinatura nunca foi executado |
@@ -30,6 +31,8 @@ Tudo abaixo compila e passa nos testes automáticos no simulador. Nada foi testa
 | `Controllers/` | Modelos 3D, controles Bluetooth e ponteiros |
 | `Games/` | Jogos |
 | `Roblox/` | Modo Roblox |
+| `Link/` | Conexão com o PC, vídeo e envio dos movimentos |
+| `SteamVR/` | Driver do SteamVR para Windows, em C++ |
 | `Settings/` | Preferências |
 | `Assets/` | Modelos USDZ, imagens e ícone |
 | `Blender/` | Scripts que geram os modelos |
@@ -41,9 +44,21 @@ Para compilar e instalar, veja [Documentation/COMPILAR_IPA.md](Documentation/COM
 ## Limites da plataforma
 
 - O iOS não executa outros apps instalados dentro deste. As janelas mostram os sites dos serviços, e alguns recusam o login.
-- O Roblox abre em tela cheia no próprio app, sem imagem dividida para o headset.
+- No iPhone, o Roblox abre em tela cheia no próprio app, sem imagem dividida. Em VR, só pelo PC.
+- Pelo PC, o som sai no computador e a imagem não é cifrada na rede local: só o pareamento usa o código.
+- O codificador da Intel é instável no Media Foundation; nessas placas o vídeo é feito pelo processador.
 - As mãos dependem da câmera traseira descoberta. A precisão não se compara à de um Meta Quest.
 - O iPhone não recebe a posição dos controles Meta Quest 3S. Controles Bluetooth informam só botões e eixos.
 - 3DOF mede só a direção do olhar. 6DOF usa o ARKit e a câmera traseira.
 - Os fabricantes não publicam a distorção das lentes. Os valores dos perfis são estimativas para calibrar.
 - As bordas das janelas de apps seguem a lente só nos cantos.
+
+## Roblox em VR pelo PC
+
+1. Instale a Steam, o SteamVR e o Roblox no Windows. Abra o SteamVR uma vez.
+2. Baixe o branch [`pc`](https://github.com/nicktoptop40-cmyk/IPA-file/archive/refs/heads/pc.zip) e extraia a pasta.
+3. Com o SteamVR fechado, abra `Instalar.cmd`. Ele mostra o endereço e o código do PC.
+4. No app, em **Roblox**, digite os dois. O iPhone e o PC precisam estar no mesmo Wi-Fi.
+5. Abra o SteamVR, escolha um jogo no app e, no Roblox do PC, ligue **Configurações > VR**.
+
+`Instalar.cmd -Desinstalar` remove o driver. `Instalar.cmd -SoVRBoxOS` também desliga outros drivers de headset, com cópia de segurança dos ajustes.

@@ -486,7 +486,7 @@ void VideoPipeline::Present(const std::vector<Layer>& layers, HANDLE sync) {
         if (!cached && SUCCEEDED(device_->OpenSharedResource(sync, IID_PPV_ARGS(&texture)))) texture.As(&cached);
         mutex = cached;
     }
-    if (mutex && mutex->AcquireSync(0, 10) != S_OK) return;
+    if (mutex && mutex->AcquireSync(0, 20) != S_OK) return;
 
     int slot = -1;
     {
