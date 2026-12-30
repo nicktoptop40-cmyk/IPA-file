@@ -133,7 +133,7 @@ jobs:
           for cena in home apps runner space lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
           capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org
           capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
-          # Um PC de mentira repete um quadro gravado do driver real.
+          # Um PC de mentira repete um quadro gravado do driver real, pela mesma porta e protocolo.
           python3 SteamVR/testes/servidor.py 12345678 Tests/Fixtures/driver.h264 > build/servidor.log 2>&1 &
           capturar vr-pc -experiencia pc -estereo YES -pc 127.0.0.1 -codigo 12345678
           capturar vr-pc-espera -experiencia pc -estereo YES -pc 127.0.0.1 -codigo 00000000
