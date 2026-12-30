@@ -1,7 +1,9 @@
 // Exercita vídeo e rede sem o SteamVR: desenha um padrão e o serve como o driver faria.
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <thread>
 
 #include "server.h"
 #include "video.h"
@@ -14,8 +16,8 @@ int main(int argc, char** argv) {
     LinkServer server;
     VideoPipeline video;
     std::atomic<int> sent{0}, poses{0};
-    const int eye = 640;  // quadrado, um por olho
-    bool ok = video.Start(eye, 60, 12000000, [&](const std::vector<uint8_t>& data, bool isKeyframe, Quat q) {
+    const int eye = argc > 3 ? atoi(argv[3]) : 640;  // quadrado, um por olho
+    bool ok = video.Start(eye, 60, eye > 640 ? 25000000 : 12000000, [&](const std::vector<uint8_t>& data, bool isKeyframe, Quat q) {
         proto::VideoHeader header = {(uint8_t)isKeyframe, 1, 1, {q.x, q.y, q.z, q.w}};
         if (server.SendVideo(header, data)) sent++;
     }, useWarp);
@@ -46,6 +48,8 @@ int main(int argc, char** argv) {
         }
     }
     std::vector<uint8_t> pixels((size_t)eye * eye * 4);
+    timeBeginPeriod(1);
+    auto start = std::chrono::steady_clock::now();
     for (int frame = 0; frame < seconds * 60; frame++) {
         int index = frame % 3;
         for (int e = 0; e < 2; e++) {
@@ -69,7 +73,8 @@ int main(int argc, char** argv) {
         layer.eyes[1].texture = handles[1][index];
         layer.orientation = {0, std::sin(frame * 0.01f), 0, std::cos(frame * 0.01f)};
         if (server.IsConnected()) video.Present({layer}, nullptr);
-        Sleep(12);
+        // Ritmo fixo de 60 quadros, para medir o codificador e não este desenho.
+        std::this_thread::sleep_until(start + std::chrono::microseconds((frame + 1) * 1000000LL / 60));
     }
     printf("quadros %d poses %d\n", sent.load(), poses.load());
     server.Stop();
