@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
     LinkServer server;
     VideoPipeline video;
     std::atomic<int> sent{0}, poses{0};
-    const int eye = 640;
+    const int eye = 640;  // quadrado, um por olho
     bool ok = video.Start(eye, 60, 12000000, [&](const std::vector<uint8_t>& data, bool isKeyframe, Quat q) {
         proto::VideoHeader header = {(uint8_t)isKeyframe, 1, 1, {q.x, q.y, q.z, q.w}};
         if (server.SendVideo(header, data)) sent++;
@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
         if (!video.CreateShared(eye, eye, DXGI_FORMAT_R8G8B8A8_TYPELESS, 1, set)) return 2;
     }
     ServerCallbacks callbacks;
-    callbacks.onHello = [&](const proto::Hello&) { return proto::Accepted{eye * 2, eye, 60, 1, 1}; };
+    callbacks.onHello = [&](const proto::Hello&) { return proto::Accepted{(uint16_t)(eye * 2), (uint16_t)eye, 60, 1, 1}; };
     callbacks.onPose = [&](const proto::Pose&) { poses++; };
     callbacks.onKeyframe = [&] { video.RequestKeyframe(); };
     callbacks.onLaunch = [](uint64_t place) { printf("abrir %llu\n", place); };
