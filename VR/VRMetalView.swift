@@ -1,0 +1,156 @@
+import MetalKit
+import SceneKit
+
+/// Desenha a cena em tela cheia ou em duas imagens, uma por olho, com correção de lente.
+///
+/// O RealityKit do iOS 17 não desenha a mesma cena por duas câmeras em texturas próprias.
+/// Por isso o modo estereoscópico usa SCNRenderer e Metal.
+final class VRMetalView: MTKView {
+    private struct EyeTarget {
+        var color: MTLTexture
+        var multisample: MTLTexture?
+        var depth: MTLTexture
+    }
+
+    var session: ExperienceSession?
+    var renderScale = 0.8 { didSet { if renderScale != oldValue { eyeTargets = [:] } } }
+    var samples = 4 { didSet { if samples != oldValue { eyeTargets = [:] } } }
+
+    private let commandQueue: MTLCommandQueue?
+    private let sceneRenderer: SCNRenderer
+    private var lensPipeline: MTLRenderPipelineState?
+    private var eyeTargets: [Eye: EyeTarget] = [:]
+    private var lastTime = CACurrentMediaTime()
+
+    init(device: MTLDevice?) {
+        commandQueue = device?.makeCommandQueue()
+        sceneRenderer = SCNRenderer(device: device, options: nil)
+        super.init(frame: .zero, device: device)
+        colorPixelFormat = .bgra8Unorm_srgb
+        depthStencilPixelFormat = .invalid
+        framebufferOnly = true
+        isOpaque = true
+        backgroundColor = .black
+        clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        sceneRenderer.autoenablesDefaultLighting = false
+        lensPipeline = makePipeline()
+    }
+
+    @available(*, unavailable)
+    required init(coder: NSCoder) {
+        fatalError("Use init(device:)")
+    }
+
+    private func makePipeline() -> MTLRenderPipelineState? {
+        guard let device, let library = device.makeDefaultLibrary() else { return nil }
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = library.makeFunction(name: "lens_vertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "lens_fragment")
+        descriptor.colorAttachments[0].pixelFormat = colorPixelFormat
+        return try? device.makeRenderPipelineState(descriptor: descriptor)
+    }
+
+    override func draw(_ rect: CGRect) {
+        let now = CACurrentMediaTime()
+        let elapsed = Float(min(now - lastTime, 0.1))
+        lastTime = now
+        guard let session, drawableSize.width > 0, drawableSize.height > 0 else { return }
+        session.step(elapsed: elapsed, interface: window?.windowScene?.interfaceOrientation ?? .landscapeRight)
+
+        guard let buffer = commandQueue?.makeCommandBuffer(), let lensPipeline else { return }
+        let isStereo = session.isStereo
+        let eyes: [Eye] = isStereo ? [.left, .right] : [.left]
+        let eyeWidth = drawableSize.width / CGFloat(eyes.count)
+        let size = CGSize(width: eyeWidth, height: drawableSize.height)
+        let rig = session.experience.rig
+        if sceneRenderer.scene !== session.experience.scene {
+            sceneRenderer.scene = session.experience.scene
+        }
+
+        for eye in eyes {
+            guard let target = target(for: eye, size: size) else { return }
+            sceneRenderer.pointOfView = !isStereo ? rig.centerCamera : (eye == .left ? rig.leftCamera : rig.rightCamera)
+            sceneRenderer.render(
+                atTime: now,
+                viewport: CGRect(x: 0, y: 0, width: target.color.width, height: target.color.height),
+                commandBuffer: buffer, passDescriptor: pass(for: target)
+            )
+        }
+
+        guard let output = currentRenderPassDescriptor, let drawable = currentDrawable,
+              let encoder = buffer.makeRenderCommandEncoder(descriptor: output) else {
+            buffer.commit()
+            return
+        }
+        encoder.setRenderPipelineState(lensPipeline)
+        let lens = session.context.store.settings.lens
+        for (index, eye) in eyes.enumerated() {
+            var uniforms = LensUniforms()
+            if isStereo {
+                uniforms = LensGeometry.uniforms(
+                    for: eye, settings: lens, screenWidth: Double(max(bounds.width, bounds.height)),
+                    aspect: Double(size.width / size.height)
+                )
+            }
+            encoder.setViewport(MTLViewport(
+                originX: Double(CGFloat(index) * eyeWidth), originY: 0,
+                width: Double(eyeWidth), height: Double(size.height), znear: 0, zfar: 1
+            ))
+            encoder.setFragmentTexture(eyeTargets[eye]?.color, index: 0)
+            encoder.setFragmentBytes(&uniforms, length: MemoryLayout<LensUniforms>.stride, index: 0)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
+        encoder.endEncoding()
+        buffer.present(drawable)
+        buffer.commit()
+    }
+
+    private func pass(for target: EyeTarget) -> MTLRenderPassDescriptor {
+        let pass = MTLRenderPassDescriptor()
+        if let multisample = target.multisample {
+            pass.colorAttachments[0].texture = multisample
+            pass.colorAttachments[0].resolveTexture = target.color
+            pass.colorAttachments[0].storeAction = .multisampleResolve
+        } else {
+            pass.colorAttachments[0].texture = target.color
+            pass.colorAttachments[0].storeAction = .store
+        }
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        pass.depthAttachment.texture = target.depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare
+        pass.depthAttachment.clearDepth = 1
+        return pass
+    }
+
+    private func target(for eye: Eye, size: CGSize) -> EyeTarget? {
+        let width = max(Int(size.width * renderScale), 1)
+        let height = max(Int(size.height * renderScale), 1)
+        if let existing = eyeTargets[eye], existing.color.width == width, existing.color.height == height {
+            return existing
+        }
+        guard let device else { return nil }
+        let count = device.supportsTextureSampleCount(samples) ? samples : 1
+
+        func texture(_ format: MTLPixelFormat, samples: Int, isSampled: Bool) -> MTLTexture? {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+                pixelFormat: format, width: width, height: height, mipmapped: false
+            )
+            descriptor.storageMode = .private
+            descriptor.usage = isSampled ? [.renderTarget, .shaderRead] : .renderTarget
+            if samples > 1 {
+                descriptor.textureType = .type2DMultisample
+                descriptor.sampleCount = samples
+            }
+            return device.makeTexture(descriptor: descriptor)
+        }
+
+        guard let color = texture(colorPixelFormat, samples: 1, isSampled: true),
+              let depth = texture(.depth32Float, samples: count, isSampled: false) else { return nil }
+        let multisample = count > 1 ? texture(colorPixelFormat, samples: count, isSampled: false) : nil
+        let target = EyeTarget(color: color, multisample: multisample, depth: depth)
+        eyeTargets[eye] = target
+        return target
+    }
+}

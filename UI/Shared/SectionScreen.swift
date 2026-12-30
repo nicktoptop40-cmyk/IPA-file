@@ -28,25 +28,3 @@ struct SectionScreen<Content: View>: View {
         .scrollIndicators(.hidden)
     }
 }
-
-/// Aviso de uma área cujo motor ainda não foi implementado.
-struct UpcomingPanel: View {
-    let stage: Int
-    let features: [String]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Disponível na Etapa \(stage)")
-                .font(.headline)
-            ForEach(features, id: \.self) { feature in
-                Label(feature, systemImage: "circle.dashed")
-                    .font(.subheadline)
-                    .foregroundStyle(NeonTheme.inkSoft)
-            }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassPanel()
-        .padding(.horizontal, 20)
-    }
-}

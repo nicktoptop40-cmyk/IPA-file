@@ -1,0 +1,161 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Tela cheia de uma experiência: cena 3D e controles que somem sozinhos.
+struct ExperienceView: View {
+    @Environment(AppServices.self) private var services
+    @Environment(SettingsStore.self) private var store
+    @Environment(LibraryStore.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    let launch: ExperienceLaunch
+
+    @State private var session: ExperienceSession?
+    @State private var showsOverlay = true
+    @State private var isPickingFile = false
+    @State private var isSideBySide = false
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let session {
+                VRSceneView(session: session)
+                    .ignoresSafeArea()
+                    .accessibilityLabel(session.kind.title)
+                    .simultaneousGesture(TapGesture().onEnded { showsOverlay = true })
+                overlay(session)
+            }
+        }
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+        .onAppear(perform: start)
+        .onDisappear(perform: finish)
+        .onChange(of: session?.wantsToClose) { _, isClosing in
+            if isClosing == true { dismiss() }
+        }
+        .onChange(of: store.settings.trackingMode) { services.tracker.start(settings: store.settings) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { services.tracker.recenter() }
+        }
+        .task(id: showsOverlay) {
+            // No headset os botões atrapalham: somem depois de alguns segundos.
+            guard showsOverlay, session?.isStereo == true, session?.kind != .lens else { return }
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { showsOverlay = false }
+        }
+        .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.movie, .image]) { result in
+            if case .success(let url) = result {
+                (session?.experience as? CinemaExperience)?.open(url: url)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func overlay(_ session: ExperienceSession) -> some View {
+        let isVisible = showsOverlay || !session.isStereo
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                OverlayButton(title: "Fechar", symbolName: "xmark") { dismiss() }
+                Spacer()
+                if store.settings.showsFPS {
+                    Text("\(session.framesPerSecond) FPS")
+                        .font(.footnote.monospacedDigit().weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .frame(height: 44)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
+                if session.kind == .cinema {
+                    OverlayButton(title: isSideBySide ? "Vídeo 3D lado a lado: ligado" : "Vídeo 3D lado a lado: desligado",
+                                  symbolName: isSideBySide ? "rectangle.split.2x1.fill" : "rectangle.split.2x1") {
+                        isSideBySide.toggle()
+                        (session.experience as? CinemaExperience)?.setSideBySide(isSideBySide)
+                    }
+                    OverlayButton(title: "Escolher vídeo ou imagem", symbolName: "folder") { isPickingFile = true }
+                }
+                OverlayButton(title: "Centralizar visão", symbolName: "scope") { services.tracker.recenter() }
+                OverlayButton(title: session.isStereo ? "Ver na tela inteira" : "Dividir para headset",
+                              symbolName: session.isStereo ? "iphone" : "view.3d") {
+                    session.isStereo.toggle()
+                    showsOverlay = true
+                }
+            }
+            Spacer()
+            if session.kind == .lens {
+                LensControls()
+            } else if !session.isStereo, store.settings.showsTouchControls, session.kind == .arena || session.kind == .space {
+                TouchControls(hub: services.controllers, showsShoulders: session.kind == .arena)
+            }
+        }
+        .padding(16)
+        .opacity(isVisible ? 1 : 0)
+        .allowsHitTesting(isVisible)
+        .animation(.easeOut(duration: 0.25), value: isVisible)
+    }
+
+    private func start() {
+        guard session == nil else { return }
+        let context = ExperienceContext(services: services, store: store, library: library)
+        session = ExperienceSession(kind: launch.kind, isStereo: launch.isStereo, context: context)
+        if launch.kind.category != nil { library.recordGame(launch.kind) }
+        services.tracker.start(settings: store.settings)
+        UIApplication.shared.isIdleTimerDisabled = true
+        ScreenRotation.request(.landscapeRight)
+    }
+
+    private func finish() {
+        session?.close()
+        session = nil
+        UIApplication.shared.isIdleTimerDisabled = false
+        ScreenRotation.request(.portrait)
+    }
+}
+
+private struct OverlayButton: View {
+    let title: String
+    let symbolName: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(title, systemImage: symbolName, action: action)
+            .labelStyle(.iconOnly)
+            .font(.headline)
+            .foregroundStyle(NeonTheme.ink)
+            .frame(width: 44, height: 44)
+            .background(Color.white.opacity(0.82), in: Circle())
+            .contentShape(Circle())
+            .buttonStyle(.plain)
+    }
+}
+
+/// Ajustes ópticos ao vivo sobre a cena de calibração.
+private struct LensControls: View {
+    @Environment(SettingsStore.self) private var store
+
+    var body: some View {
+        @Bindable var store = store
+        HStack(spacing: 20) {
+            ValueSlider(title: "Separação", value: $store.settings.lens.separation, range: 50...76, format: ValueFormat.millimeters)
+            ValueSlider(title: "Campo de visão", value: $store.settings.lens.fieldOfView, range: 60...110, format: ValueFormat.degrees)
+            ValueSlider(title: "Distorção", value: $store.settings.lens.k1, range: 0...0.6, format: ValueFormat.percent)
+            ValueSlider(title: "Escala", value: $store.settings.lens.scale, range: 0.6...1.3, format: ValueFormat.percent)
+        }
+        .font(.caption)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .foregroundStyle(NeonTheme.ink)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// Pede uma orientação de tela. O iOS pode recusar, e aí vale a posição do aparelho.
+@MainActor
+enum ScreenRotation {
+    static func request(_ orientations: UIInterfaceOrientationMask) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for scene in scenes {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { _ in }
+        }
+    }
+}

@@ -46,9 +46,11 @@ final class InterfaceTests: XCTestCase {
         let batteries = [0, 25, 50, 75, 100].map { BatteryReading(percent: $0).symbolName }
         let networks: [NetworkStatus] = [.checking, .offline, .wifi, .cellular, .other]
         let trackings: [TrackingStatus] = [.active3DOF, .active6DOF, .unavailable]
-        let names = AppSection.allCases.map(\.symbolName) + batteries
+        let names = AppSection.allCases.map(\.symbolName) + batteries + AppShortcut.catalog.map(\.symbolName)
             + networks.map(\.symbolName) + trackings.map(\.symbolName)
             + [BatteryReading(percent: 50, isCharging: true).symbolName]
+            + ["iphone", "scope", "circle.grid.cross", "figure.seated.side", "rectangle.split.2x1",
+               "rectangle.split.2x1.fill", "circle.dashed", "speaker.wave.2", "arrow.counterclockwise"]
         for name in names {
             XCTAssertNotNil(UIImage(systemName: name), "Símbolo inexistente: \(name)")
         }
@@ -61,6 +63,7 @@ final class InterfaceTests: XCTestCase {
             let view = RootView()
                 .environment(AppServices())
                 .environment(SettingsStore(defaults: UserDefaults(suiteName: "render-tests")!))
+                .environment(LibraryStore(defaults: UserDefaults(suiteName: "render-tests")!))
                 .environment(router)
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
             window.rootViewController = UIHostingController(rootView: view)

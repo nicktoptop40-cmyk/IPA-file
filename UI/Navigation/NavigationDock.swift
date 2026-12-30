@@ -5,7 +5,7 @@ struct NavigationDock: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(AppSection.allCases) { section in
+            ForEach(AppSection.dock) { section in
                 DockButton(section: section, isSelected: router.section == section) {
                     router.open(section)
                 }

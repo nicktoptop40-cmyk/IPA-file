@@ -9,7 +9,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     # Preencha com o seu Team ID (10 caracteres) para assinar.
     DEVELOPMENT_TEAM: ""
@@ -37,6 +37,7 @@ targets:
         CFBundleDevelopmentRegion: pt-BR
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: A câmera acompanha seus movimentos no modo 6DOF. Nenhuma imagem é gravada ou enviada.
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:

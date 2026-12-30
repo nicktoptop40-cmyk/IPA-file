@@ -2,10 +2,16 @@ name: iOS
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
+# Escrita só para publicar as capturas no branch `telas`.
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 
 # bash explícito ativa o pipefail: o tee não esconde a falha do xcodebuild.
 defaults:
@@ -63,10 +69,11 @@ jobs:
               for device in devices:
                   print("disponivel", version, device["name"], file=sys.stderr)
                   if version <= sdk and device["name"].startswith("iPhone"):
-                      found.append((version, device["name"], device["udid"]))
+                      # Entre os da mesma versão, prefere um iPhone de tela inteira.
+                      found.append((version, "SE" not in device["name"], device["name"], device["udid"]))
           if not found:
               sys.exit("error: nenhum iPhone simulado compativel com o SDK")
-          version, name, udid = max(found)
+          version, _, name, udid = max(found)
           print("escolhido", version, name, file=sys.stderr)
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.write(f"SIM_UDID={udid}\n")
@@ -81,13 +88,32 @@ jobs:
             -resultBundlePath build/Tests.xcresult \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/testes.log
 
-      - name: Capturar tela inicial
+      - name: Capturar telas
         run: |
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl install "$SIM_UDID" build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
-          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID"
-          sleep 8
-          xcrun simctl io "$SIM_UDID" screenshot build/tela-inicial.png
+          mkdir -p build/telas
+          capturar() {
+            local nome=$1; shift
+            xcrun simctl launch --terminate-running-process "$SIM_UDID" "$BUNDLE_ID" "$@" > /dev/null
+            sleep 9
+            xcrun simctl io "$SIM_UDID" screenshot --type=png "build/telas/$nome.png"
+            sips -s format jpeg -s formatOptions 80 -Z 1100 "build/telas/$nome.png" --out "build/telas/$nome.jpg" > /dev/null
+            rm "build/telas/$nome.png"
+          }
+          for tela in home library games vr controllers settings; do capturar "tela-$tela" -tela "$tela"; done
+          for cena in home runner space arena cinema lens; do capturar "cena-$cena" -experiencia "$cena"; done
+          for cena in home runner lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
+
+      - name: Publicar telas
+        run: |
+          cd build/telas
+          git init -q -b telas
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            add .
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Capturas de $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" telas
 
       - name: Resumir erros
         if: failure()
@@ -106,6 +132,6 @@ jobs:
           name: vr-box-os
           path: |
             build/*.ipa
-            build/*.png
+            build/telas/*.jpg
             build/*.log
             build/Tests.xcresult

@@ -6,15 +6,16 @@ import Observation
 final class AppServices {
     let battery = BatteryMonitor()
     let network = NetworkMonitor()
-    let gamepads = GamepadMonitor()
+    let controllers = ControllerHub()
+    let tracker = HeadTracker()
+    let sound = SoundEngine()
     let capabilities = DeviceCapabilities.detect()
 
-    /// O motor de rastreamento entra na Etapa 3. Até lá, o estado verdadeiro é "indisponível".
-    private(set) var tracking: TrackingStatus = .unavailable
+    var tracking: TrackingStatus { tracker.status }
 
     func start() {
         battery.start()
         network.start()
-        gamepads.start()
+        controllers.start()
     }
 }

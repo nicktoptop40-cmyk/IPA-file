@@ -14,12 +14,44 @@ enum GraphicsQuality: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum TrackingMode: String, Codable, CaseIterable, Identifiable {
+    case threeDOF, sixDOF
+
+    var id: Self { self }
+    var label: String { self == .threeDOF ? "3DOF" : "6DOF" }
+}
+
 /// Posição da barra dentro da área livre da tela: 0...1 em cada eixo.
 struct BarPosition: Codable, Equatable {
     var x: Double
     var y: Double
 
     static let standard = BarPosition(x: 0.5, y: 0)
+}
+
+/// Direção da barra de sistema em volta do usuário no Modo VR, em graus.
+struct SpatialBarDirection: Codable, Equatable {
+    var yaw: Float
+    var pitch: Float
+
+    static let standard = SpatialBarDirection(yaw: 0, pitch: -24)
+}
+
+/// Ajustes ópticos do headset.
+struct LensSettings: Codable, Equatable {
+    /// Distância entre os centros das lentes, em milímetros.
+    var separation = 62.0
+    /// Campo de visão vertical de cada olho, em graus.
+    var fieldOfView = 84.0
+    var scale = 1.0
+    var horizontalOffset = 0.0
+    var verticalOffset = 0.0
+    /// Coeficientes radiais da correção de distorção.
+    var k1 = 0.18
+    var k2 = 0.08
+
+    static let vrBox = LensSettings()
+    static let undistorted = LensSettings(k1: 0, k2: 0)
 }
 
 struct AppSettings: Codable, Equatable {
@@ -31,6 +63,19 @@ struct AppSettings: Codable, Equatable {
     var hapticsEnabled = true
     var barPosition = BarPosition.standard
 
+    var trackingMode = TrackingMode.threeDOF
+    var sensitivity = 1.0
+    var smoothing = 0.25
+    var driftCorrection = true
+
+    var showsTouchControls = true
+    var gazeDwell = 1.5
+    var soundEnabled = true
+    var volume = 0.7
+    var showsFPS = false
+    var lens = LensSettings.vrBox
+    var spatialBar = SpatialBarDirection.standard
+
     init() {}
 
     /// Campos ausentes ou inválidos assumem o padrão, para que novas versões leiam dados antigos.
@@ -39,12 +84,26 @@ struct AppSettings: Codable, Equatable {
         func read<T: Decodable>(_ key: CodingKeys, default fallback: T) -> T {
             (try? values.decodeIfPresent(T.self, forKey: key)) ?? fallback
         }
+        func number(_ key: CodingKeys, default fallback: Double, in range: ClosedRange<Double>) -> Double {
+            min(max(read(key, default: fallback), range.lowerBound), range.upperBound)
+        }
         uses24HourClock = read(.uses24HourClock, default: true)
         quality = read(.quality, default: .balanced)
         backgroundAnimation = read(.backgroundAnimation, default: true)
-        glowIntensity = min(max(read(.glowIntensity, default: 0.7), 0), 1)
+        glowIntensity = number(.glowIntensity, default: 0.7, in: 0...1)
         powerSaving = read(.powerSaving, default: false)
         hapticsEnabled = read(.hapticsEnabled, default: true)
         barPosition = read(.barPosition, default: .standard)
+        trackingMode = read(.trackingMode, default: .threeDOF)
+        sensitivity = number(.sensitivity, default: 1, in: 0.5...2)
+        smoothing = number(.smoothing, default: 0.25, in: 0...1)
+        driftCorrection = read(.driftCorrection, default: true)
+        showsTouchControls = read(.showsTouchControls, default: true)
+        gazeDwell = number(.gazeDwell, default: 1.5, in: 0.6...3)
+        soundEnabled = read(.soundEnabled, default: true)
+        volume = number(.volume, default: 0.7, in: 0...1)
+        showsFPS = read(.showsFPS, default: false)
+        lens = read(.lens, default: .vrBox)
+        spatialBar = read(.spatialBar, default: .standard)
     }
 }

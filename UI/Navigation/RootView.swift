@@ -7,11 +7,13 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        @Bindable var router = router
         let profile = RenderProfile.resolve(
             settings: store.settings,
             isLowPowerMode: services.battery.reading.isLowPowerMode,
             reduceMotion: reduceMotion,
-            maximumFPS: services.capabilities.maximumFPS
+            maximumFPS: services.capabilities.maximumFPS,
+            thermalState: services.battery.thermalState
         )
         ZStack {
             HoloBackground()
@@ -26,6 +28,10 @@ struct RootView: View {
             FloatingSystemBar()
         }
         .animation(profile.isAnimated ? .snappy(duration: 0.3) : nil, value: router.section)
+        .fullScreenCover(item: $router.launched) { launch in
+            ExperienceView(launch: launch)
+                .environment(\.renderProfile, profile)
+        }
         .environment(\.renderProfile, profile)
         .foregroundStyle(NeonTheme.ink)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -41,6 +47,7 @@ struct RootView: View {
         case .library: LibraryView()
         case .games: GamesView()
         case .vr: VRModeView()
+        case .controllers: ControllersView()
         case .settings: SettingsView()
         }
     }
@@ -50,5 +57,6 @@ struct RootView: View {
     RootView()
         .environment(AppServices())
         .environment(SettingsStore())
+        .environment(LibraryStore())
         .environment(AppRouter())
 }

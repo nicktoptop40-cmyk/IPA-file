@@ -44,6 +44,7 @@ struct BatteryReading: Equatable {
 @Observable
 final class BatteryMonitor {
     private(set) var reading = BatteryReading()
+    private(set) var thermalState = ProcessInfo.ThermalState.nominal
     @ObservationIgnored private var subscriptions: Set<AnyCancellable> = []
 
     func start() {
@@ -54,7 +55,8 @@ final class BatteryMonitor {
         let names: [Notification.Name] = [
             UIDevice.batteryLevelDidChangeNotification,
             UIDevice.batteryStateDidChangeNotification,
-            .NSProcessInfoPowerStateDidChange
+            .NSProcessInfoPowerStateDidChange,
+            ProcessInfo.thermalStateDidChangeNotification
         ]
         for name in names {
             NotificationCenter.default.publisher(for: name)
@@ -65,6 +67,7 @@ final class BatteryMonitor {
     }
 
     private func refresh() {
+        thermalState = ProcessInfo.processInfo.thermalState
         reading = BatteryReading(
             level: UIDevice.current.batteryLevel,
             state: UIDevice.current.batteryState,
