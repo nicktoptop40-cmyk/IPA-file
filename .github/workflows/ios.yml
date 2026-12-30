@@ -28,17 +28,51 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
-      - name: Escolher simulador
+      - name: Compilar para iPhone (sem assinatura)
         run: |
-          # Só destinos que esta versão do Xcode aceita (a lista de incompatíveis vem depois).
-          xcodebuild -showdestinations -project VRBoxOS.xcodeproj -scheme VRBoxOS > destinos.txt
-          UDID=$(sed '/Ineligible/,$d' destinos.txt \
-            | grep 'platform:iOS Simulator' | grep 'name:iPhone' | tail -1 \
-            | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')
-          test -n "$UDID"
-          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcodebuild build \
+            -project VRBoxOS.xcodeproj -scheme VRBoxOS \
+            -configuration Release -destination "generic/platform=iOS" \
+            -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/iphone.log
+          mkdir -p build/Payload
+          cp -R build/device/Build/Products/Release-iphoneos/VRBoxOS.app build/Payload/
+          cd build && zip -qry VR-BOX-OS-NEON-WHITE-unsigned.ipa Payload
 
+      - name: Escolher simulador
+        if: success() || failure()
+        run: |
+          {
+            xcodebuild -version
+            xcrun simctl list runtimes
+            xcodebuild -showdestinations -project VRBoxOS.xcodeproj -scheme VRBoxOS || true
+          } > build/simulador.log 2>&1
+          export SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          echo "SDK do simulador: $SDK" >> build/simulador.log
+          xcrun simctl list devices available -j > devices.json
+          # iPhone com o iOS mais novo que não ultrapasse o SDK deste Xcode.
+          python3 - <<'PY' 2>> build/simulador.log
+          import json, os, re, sys
+          sdk = tuple(map(int, os.environ["SDK"].split(".")[:2]))
+          found = []
+          for runtime, devices in json.load(open("devices.json"))["devices"].items():
+              match = re.search(r"iOS-(\d+)-(\d+)", runtime)
+              if not match:
+                  continue
+              version = tuple(map(int, match.groups()))
+              for device in devices:
+                  print("disponivel", version, device["name"], file=sys.stderr)
+                  if version <= sdk and device["name"].startswith("iPhone"):
+                      found.append((version, device["name"], device["udid"]))
+          if not found:
+              sys.exit("error: nenhum iPhone simulado compativel com o SDK")
+          version, name, udid = max(found)
+          print("escolhido", version, name, file=sys.stderr)
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"SIM_UDID={udid}\n")
+          PY
       - name: Compilar e testar no simulador
+        if: (success() || failure()) && env.SIM_UDID != ''
         run: |
           xcodebuild test \
             -project VRBoxOS.xcodeproj -scheme VRBoxOS \
@@ -54,17 +88,6 @@ jobs:
           xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID"
           sleep 8
           xcrun simctl io "$SIM_UDID" screenshot build/tela-inicial.png
-
-      - name: Compilar para iPhone (sem assinatura)
-        run: |
-          xcodebuild build \
-            -project VRBoxOS.xcodeproj -scheme VRBoxOS \
-            -configuration Release -destination "generic/platform=iOS" \
-            -derivedDataPath build/device \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/iphone.log
-          mkdir -p build/Payload
-          cp -R build/device/Build/Products/Release-iphoneos/VRBoxOS.app build/Payload/
-          cd build && zip -qry VR-BOX-OS-NEON-WHITE-unsigned.ipa Payload
 
       - name: Resumir erros
         if: failure()
