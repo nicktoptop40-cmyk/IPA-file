@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# bash explícito ativa o pipefail: o tee não esconde a falha do xcodebuild.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     runs-on: macos-15
@@ -18,6 +23,7 @@ jobs:
 
       - name: Gerar projeto Xcode
         run: |
+          mkdir -p build
           brew install xcodegen
           xcodegen generate
 
@@ -38,7 +44,7 @@ jobs:
             -destination "id=$SIM_UDID" \
             -derivedDataPath build/sim \
             -resultBundlePath build/Tests.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/testes.log
 
       - name: Capturar tela inicial
         run: |
@@ -54,10 +60,21 @@ jobs:
             -project VRBoxOS.xcodeproj -scheme VRBoxOS \
             -configuration Release -destination "generic/platform=iOS" \
             -derivedDataPath build/device \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/iphone.log
           mkdir -p build/Payload
           cp -R build/device/Build/Products/Release-iphoneos/VRBoxOS.app build/Payload/
           cd build && zip -qry VR-BOX-OS-NEON-WHITE-unsigned.ipa Payload
+
+      - name: Resumir erros
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for log in build/*.log; do
+            erros=$(grep -E 'error:|Fatal error|\*\* .* FAILED' "$log" | sed "s#$PWD/##g" | sort -u | head -60 || true)
+            test -n "$erros" || erros=$(tail -40 "$log")
+            erros=${erros//'%'/'%25'}
+            echo "::error title=$(basename "$log")::${erros//$'\n'/'%0A'}"
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -66,4 +83,5 @@ jobs:
           path: |
             build/*.ipa
             build/*.png
+            build/*.log
             build/Tests.xcresult
