@@ -131,9 +131,6 @@ jobs:
           for cena in home apps runner space arena cinema; do capturar "cena-$cena" -experiencia "$cena"; done
           for cena in home apps runner space lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
           capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org
-          capturar vr-nitidez1 -experiencia apps -estereo YES -nitidez 1 -site https://pt.m.wikipedia.org
-          capturar vr-nitidez2 -experiencia apps -estereo YES -nitidez 2 -site https://pt.m.wikipedia.org
-          capturar vr-nitidez3 -experiencia apps -estereo YES -nitidez 3 -site https://pt.m.wikipedia.org
           capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
 
       - name: Publicar telas

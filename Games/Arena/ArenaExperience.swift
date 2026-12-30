@@ -26,8 +26,8 @@ final class ArenaExperience: Experience {
         scene.rootNode.addChildNode(target)
 
         place(results, SIMD3(0, 2.75, -3.2), yaw: 0)
-        place(sensors, SIMD3(-1.75, 1.45, -2.5), yaw: 0.6)
-        place(recenter, SIMD3(1.6, 1.4, -2.4), yaw: -0.6)
+        place(sensors, SIMD3(-1.75, 2.15, -2.5), yaw: 0.6)
+        place(recenter, SIMD3(1.75, 2.15, -2.5), yaw: -0.6)
         recenter.show("CENTRALIZAR")
         refresh()
     }

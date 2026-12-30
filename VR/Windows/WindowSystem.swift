@@ -137,7 +137,7 @@ final class WindowSystem {
         ]
         windows.append(SpatialWindow(
             kind: .dock, content: GridPanel(buttons: buttons, columns: 4, spacing: 8), contentSize: CGSize(width: 600, height: 66),
-            placement: WindowPlacement(yaw: 0, pitch: -0.68, distance: 1.2, width: 0.85), isMovable: false
+            placement: WindowPlacement(yaw: 0, pitch: -0.47, distance: 1.2, width: 0.8), isMovable: false
         ))
     }
 
