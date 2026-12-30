@@ -8,6 +8,8 @@
 #include "server.h"
 #include "video.h"
 
+#include <mmsystem.h>
+
 int main(int argc, char** argv) {
     int seconds = argc > 1 ? atoi(argv[1]) : 8;
     bool useWarp = argc > 2 && !strcmp(argv[2], "warp");
