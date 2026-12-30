@@ -19,7 +19,7 @@ final class VRHomeExperience: Experience {
     private let context: ExperienceContext
     private var cards: [Card] = []
     private let bar = SCNNode()
-    private let barText = TextPanel(width: 1.36, height: 0.14, fontSize: 40, hasBackground: false)
+    private let barText = TextPanel(width: 1.36, height: 0.14, fontSize: 56, hasBackground: false, color: NeonUIColor.ink)
     private let recenter = SCNNode()
     private var isMovingBar = false
     private var time: Float = 0

@@ -8,13 +8,15 @@ final class TextPanel {
     private let plane: SCNPlane
     private let fontSize: CGFloat
     private let hasBackground: Bool
+    private let color: UIColor
     private var lastText: String?
 
     /// `width` e `height` em metros.
-    init(width: CGFloat, height: CGFloat, fontSize: CGFloat = 44, hasBackground: Bool = true) {
+    init(width: CGFloat, height: CGFloat, fontSize: CGFloat = 44, hasBackground: Bool = true, color: UIColor = .white) {
         plane = SCNPlane(width: width, height: height)
         self.fontSize = fontSize
         self.hasBackground = hasBackground
+        self.color = color
         node = SCNNode(geometry: plane)
         let material = SCNMaterial()
         material.lightingModel = .constant
@@ -48,27 +50,38 @@ final class TextPanel {
                 shape.lineWidth = 4
                 shape.stroke()
             }
-            let paragraph = NSMutableParagraphStyle()
-            paragraph.alignment = .center
-            paragraph.lineSpacing = 6
-            let content = NSMutableAttributedString()
-            for (index, line) in text.components(separatedBy: "\n").enumerated() {
-                // A primeira linha é o título.
-                let font = index == 0
-                    ? UIFont.systemFont(ofSize: fontSize, weight: .heavy)
-                    : UIFont.systemFont(ofSize: fontSize * 0.72, weight: .medium)
-                content.append(NSAttributedString(
-                    string: (index == 0 ? "" : "\n") + line,
-                    attributes: [.font: font, .foregroundColor: UIColor.white, .paragraphStyle: paragraph]
-                ))
-            }
             let limit = CGSize(width: size.width - 48, height: .greatestFiniteMagnitude)
             let options: NSStringDrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+            // Reduz a letra até cada linha caber inteira e o bloco caber na altura.
+            var points = fontSize
+            var content = attributed(text, points: points)
+            while points > 18, content.size().width > limit.width || content.size().height > size.height - 20 {
+                points *= 0.94
+                content = attributed(text, points: points)
+            }
             let height = content.boundingRect(with: limit, options: options, context: nil).height
             content.draw(
                 with: CGRect(x: 24, y: max((size.height - height) / 2, 0), width: limit.width, height: height),
                 options: options, context: nil
             )
         }
+    }
+
+    private func attributed(_ text: String, points: CGFloat) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineSpacing = 6
+        let content = NSMutableAttributedString()
+        for (index, line) in text.components(separatedBy: "\n").enumerated() {
+            // A primeira linha é o título.
+            let font = index == 0
+                ? UIFont.systemFont(ofSize: points, weight: .heavy)
+                : UIFont.systemFont(ofSize: points * 0.72, weight: .medium)
+            content.append(NSAttributedString(
+                string: (index == 0 ? "" : "\n") + line,
+                attributes: [.font: font, .foregroundColor: color, .paragraphStyle: paragraph]
+            ))
+        }
+        return content
     }
 }

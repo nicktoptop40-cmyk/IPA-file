@@ -12,7 +12,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .home: "Início"
-        case .library: "Aplicativos"
+        case .library: "Apps"
         case .games: "Jogos"
         case .vr: "Modo VR"
         case .roblox: "Roblox"

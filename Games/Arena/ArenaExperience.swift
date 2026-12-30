@@ -79,7 +79,8 @@ final class ArenaExperience: Experience {
         let angles = tracker.angles
         let names = lastInput.activeNames
         sensors.show([
-            tracker.status.label + "  " + context.services.hands.status.label,
+            tracker.status.label,
+            context.services.hands.status.label,
             "Yaw \(degrees(angles.yaw))°  Pitch \(degrees(angles.pitch))°  Roll \(degrees(angles.roll))°",
             "Botões: " + (names.isEmpty ? "nenhum" : names.joined(separator: ", "))
         ].joined(separator: "\n"))

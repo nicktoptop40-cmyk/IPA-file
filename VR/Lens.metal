@@ -34,5 +34,7 @@ fragment float4 lens_fragment(LensVertex in [[stage_in]],
     float2 source = 0.5 + point * (1 + lens.k1 * r2 + lens.k2 * r2 * r2) / lens.scale / stretch;
     float2 margin = min(source, 1 - source);
     float inside = saturate(min(margin.x, margin.y) * 80 + 0.5);
-    return eye.sample(linear, source) * inside;
+    // Fora da lente é preto opaco: na camada das mãos, isso também esconde as sobras das janelas.
+    float4 color = eye.sample(linear, source) * inside;
+    return float4(color.rgb, color.a + 1 - inside);
 }

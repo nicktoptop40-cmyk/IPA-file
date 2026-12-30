@@ -74,6 +74,16 @@ final class StereoWindowsView: UIView {
         }
         slot.isHidden = false
         slot.clip.frame = eye.viewport
+        // TEMPORÁRIO: compara nitidez no olho direito.
+        let mode = UserDefaults.standard.integer(forKey: "nitidez")
+        let fits = zip(maps, eyes).allSatisfy { map, eye in
+            [CGPoint.zero, CGPoint(x: window.size.width, y: 0), CGPoint(x: 0, y: window.size.height),
+             CGPoint(x: window.size.width, y: window.size.height)].allSatisfy { eye.viewport.contains(map.apply($0)) }
+        }
+        slot.clip.clipsToBounds = !(mode & 1 != 0 && fits)
+        window.view.layer.shouldRasterize = mode & 2 != 0
+        window.view.layer.rasterizationScale = 2
+        window.view.layer.minificationFilter = .trilinear
         slot.layer.zPosition = -CGFloat(window.placement.distance)
         window.view.layer.transform = first.transform
         guard let replicator = slot.layer as? CAReplicatorLayer else { return }

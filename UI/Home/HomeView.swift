@@ -46,7 +46,7 @@ private struct HeroPanel: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
-                    .frame(height: 220)
+                    .frame(height: 180)
                     .shadow(color: NeonTheme.violet.opacity(0.55 * profile.glow), radius: 26, y: 18)
                     .offset(y: isRaised ? -7 : 5)
                     .accessibilityHidden(true)

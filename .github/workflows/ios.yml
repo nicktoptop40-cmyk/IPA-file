@@ -20,7 +20,8 @@ defaults:
 
 jobs:
   iphone:
-    runs-on: macos-15
+    # Intel: fila separada, para um job não esperar pelo outro.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -123,13 +124,16 @@ jobs:
             xcrun simctl launch --terminate-running-process "$SIM_UDID" "$BUNDLE_ID" "$@" > /dev/null
             sleep 12
             xcrun simctl io "$SIM_UDID" screenshot --type=png "build/telas/$nome.png"
-            sips -s format jpeg -s formatOptions 80 -Z 1100 "build/telas/$nome.png" --out "build/telas/$nome.jpg" > /dev/null
+            sips -s format jpeg -s formatOptions 80 -Z 2200 "build/telas/$nome.png" --out "build/telas/$nome.jpg" > /dev/null
             rm "build/telas/$nome.png"
           }
           for tela in home library games vr roblox controllers settings; do capturar "tela-$tela" -tela "$tela"; done
           for cena in home apps runner space arena cinema; do capturar "cena-$cena" -experiencia "$cena"; done
           for cena in home apps runner space lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
           capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org
+          capturar vr-nitidez1 -experiencia apps -estereo YES -nitidez 1 -site https://pt.m.wikipedia.org
+          capturar vr-nitidez2 -experiencia apps -estereo YES -nitidez 2 -site https://pt.m.wikipedia.org
+          capturar vr-nitidez3 -experiencia apps -estereo YES -nitidez 3 -site https://pt.m.wikipedia.org
           capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
 
       - name: Publicar telas

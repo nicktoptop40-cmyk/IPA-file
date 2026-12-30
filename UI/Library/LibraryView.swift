@@ -7,7 +7,7 @@ struct LibraryView: View {
     @State private var isAdding = false
 
     var body: some View {
-        SectionScreen(title: "Aplicativos", subtitle: "Sites em janelas no VR e atalhos para o iPhone") {
+        SectionScreen(title: "Apps", subtitle: "Sites em janelas no VR e atalhos para o iPhone") {
             HStack(spacing: 12) {
                 HStack {
                     Image(systemName: "magnifyingglass")
