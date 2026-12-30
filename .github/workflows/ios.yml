@@ -14,8 +14,9 @@ defaults:
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 45
+    # Intel: fila separada da dos Macs arm64, que estavam sem capacidade.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       BUNDLE_ID: com.example.vrboxos
     steps:
