@@ -34,5 +34,5 @@ fragment float4 lens_fragment(LensVertex in [[stage_in]],
     float2 source = 0.5 + point * (1 + lens.k1 * r2 + lens.k2 * r2 * r2) / lens.scale / stretch;
     float2 margin = min(source, 1 - source);
     float inside = saturate(min(margin.x, margin.y) * 80 + 0.5);
-    return float4(eye.sample(linear, source).rgb * inside, 1);
+    return eye.sample(linear, source) * inside;
 }

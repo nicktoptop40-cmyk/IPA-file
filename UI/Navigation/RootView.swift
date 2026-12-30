@@ -47,6 +47,7 @@ struct RootView: View {
         case .library: LibraryView()
         case .games: GamesView()
         case .vr: VRModeView()
+        case .roblox: RobloxView()
         case .controllers: ControllersView()
         case .settings: SettingsView()
         }

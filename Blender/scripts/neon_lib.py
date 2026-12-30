@@ -202,14 +202,14 @@ def camera(location, target, lens=50):
     return obj
 
 
-def render(path, width, height):
+def render(path, width, height, transparent=False):
     scene = bpy.context.scene
     scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.render.resolution_percentage = 100
     scene.view_settings.view_transform = "Standard"
     is_jpeg = str(path).lower().endswith(".jpg")
     scene.render.image_settings.file_format = "JPEG" if is_jpeg else "PNG"
-    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     print("RENDER_OK", path)

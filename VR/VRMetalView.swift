@@ -12,7 +12,15 @@ final class VRMetalView: MTKView {
         var depth: MTLTexture
     }
 
+    /// `hands` desenha só os controles, com fundo transparente, sobre as janelas de apps.
+    enum Role {
+        case scene, hands
+    }
+
     var session: ExperienceSession?
+    /// Chamado depois de atualizar a cena e antes de desenhar.
+    var onStep: (() -> Void)?
+    private let role: Role
     var renderScale = 0.8 { didSet { if renderScale != oldValue { eyeTargets = [:] } } }
     var samples = 4 { didSet { if samples != oldValue { eyeTargets = [:] } } }
 
@@ -22,16 +30,17 @@ final class VRMetalView: MTKView {
     private var eyeTargets: [Eye: EyeTarget] = [:]
     private var lastTime = CACurrentMediaTime()
 
-    init(device: MTLDevice?) {
+    init(device: MTLDevice?, role: Role = .scene) {
+        self.role = role
         commandQueue = device?.makeCommandQueue()
         sceneRenderer = SCNRenderer(device: device, options: nil)
         super.init(frame: .zero, device: device)
         colorPixelFormat = .bgra8Unorm_srgb
         depthStencilPixelFormat = .invalid
         framebufferOnly = true
-        isOpaque = true
-        backgroundColor = .black
-        clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        isOpaque = role == .scene
+        backgroundColor = role == .scene ? .black : .clear
+        clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: role == .scene ? 1 : 0)
         sceneRenderer.autoenablesDefaultLighting = false
         lensPipeline = makePipeline()
     }
@@ -55,17 +64,20 @@ final class VRMetalView: MTKView {
         let elapsed = Float(min(now - lastTime, 0.1))
         lastTime = now
         guard let session, drawableSize.width > 0, drawableSize.height > 0 else { return }
-        session.step(elapsed: elapsed, interface: window?.windowScene?.interfaceOrientation ?? .landscapeRight)
+        if role == .scene {
+            session.viewAspect = Float(drawableSize.width / drawableSize.height)
+            session.step(elapsed: elapsed, interface: window?.windowScene?.interfaceOrientation ?? .landscapeRight)
+            onStep?()
+        }
 
         guard let buffer = commandQueue?.makeCommandBuffer(), let lensPipeline else { return }
         let isStereo = session.isStereo
         let eyes: [Eye] = isStereo ? [.left, .right] : [.left]
         let eyeWidth = drawableSize.width / CGFloat(eyes.count)
         let size = CGSize(width: eyeWidth, height: drawableSize.height)
-        let rig = session.experience.rig
-        if sceneRenderer.scene !== session.experience.scene {
-            sceneRenderer.scene = session.experience.scene
-        }
+        let rig = role == .scene ? session.experience.rig : session.handRig
+        let scene = role == .scene ? session.experience.scene : session.handScene
+        if sceneRenderer.scene !== scene { sceneRenderer.scene = scene }
 
         for eye in eyes {
             guard let target = target(for: eye, size: size) else { return }
@@ -101,8 +113,15 @@ final class VRMetalView: MTKView {
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
         encoder.endEncoding()
-        buffer.present(drawable)
-        buffer.commit()
+        if presentsWithTransaction {
+            // Cena e janelas do Core Animation aparecem no mesmo quadro.
+            buffer.commit()
+            buffer.waitUntilScheduled()
+            drawable.present()
+        } else {
+            buffer.present(drawable)
+            buffer.commit()
+        }
     }
 
     private func pass(for target: EyeTarget) -> MTLRenderPassDescriptor {
@@ -116,7 +135,7 @@ final class VRMetalView: MTKView {
             pass.colorAttachments[0].storeAction = .store
         }
         pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        pass.colorAttachments[0].clearColor = clearColor
         pass.depthAttachment.texture = target.depth
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare

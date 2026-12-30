@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct VRBoxOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var services = AppServices()
     @State private var settings = SettingsStore()
     @State private var library = LibraryStore()

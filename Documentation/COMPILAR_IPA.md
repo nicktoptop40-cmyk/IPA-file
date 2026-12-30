@@ -1,20 +1,28 @@
-# Compilar e instalar
+# Baixar, assinar e instalar
 
-Compilar um app iOS exige macOS com Xcode. No Windows, use um Mac remoto ou o CI abaixo.
+O iPhone só abre apps assinados. O GitHub compila o app; a assinatura sai da **sua** conta Apple.
+Nunca use certificados de terceiros nem envie `.p12`, `.mobileprovision` ou senhas ao repositório.
 
-## Opção A: GitHub Actions (sem Mac)
+## Baixar o app sem assinatura
 
-1. Crie um repositório no GitHub. O conteúdo desta pasta deve ficar na raiz dele, incluindo `.github/`.
-2. Envie os arquivos. O workflow `iOS` roda a cada push.
-3. Na aba **Actions**, abra a execução e baixe o artefato `vr-box-os`. Ele contém:
-   - `tela-inicial.png`: captura do app no simulador;
-   - `Tests.xcresult`: resultado dos testes;
-   - `VR-BOX-OS-NEON-WHITE-unsigned.ipa`: app para iPhone **sem assinatura**.
+1. Abra a aba **Actions** do repositório e entre na execução mais recente do workflow **iOS** com sinal verde.
+2. Em **Artifacts**, no fim da página, baixe `vr-box-os` (é preciso estar conectado ao GitHub).
+3. Dentro do arquivo está `VR-BOX-OS-NEON-WHITE-unsigned.ipa`.
 
-O iPhone não instala uma IPA sem assinatura. Ela serve para provar que o app compila.
-Em repositórios privados, os minutos de macOS consomem mais da cota do GitHub.
+As capturas das telas ficam no branch `telas`.
 
-## Opção B: Mac local ou remoto
+## Opção 1: conta Apple gratuita, pelo Windows
+
+Programas como o [AltStore](https://altstore.io) assinam uma IPA com o seu próprio Apple ID e a instalam por cabo.
+São programas independentes, sem vínculo com a Apple nem com este projeto, e pedem o login do seu Apple ID.
+
+1. Instale o programa seguindo o site oficial dele e conecte o iPhone.
+2. Ative **Ajustes > Privacidade e Segurança > Modo de Desenvolvedor** no iPhone.
+3. Escolha `VR-BOX-OS-NEON-WHITE-unsigned.ipa`.
+
+Com conta gratuita o app vale por 7 dias e precisa ser renovado.
+
+## Opção 2: conta Apple gratuita, com um Mac
 
 ```bash
 brew install xcodegen
@@ -22,36 +30,30 @@ xcodegen generate
 open VRBoxOS.xcodeproj
 ```
 
-## Bundle Identifier
+Em **Signing & Capabilities**, marque **Automatically manage signing**, escolha o seu Team e pressione **Run**
+com o iPhone conectado. Se o identificador `com.vrboxos.neonwhite` já estiver em uso, troque-o em `project.yml`.
 
-Em `project.yml`, troque `com.example.vrboxos` por um identificador seu, como `br.com.seunome.vrboxos`.
-Troque também o dos testes e o `BUNDLE_ID` em `.github/workflows/ios.yml`. Rode `xcodegen generate` de novo.
+## Opção 3: Apple Developer Program (paga), pelo GitHub
 
-## Assinatura
+O workflow **IPA assinada** gera `VR-BOX-OS-NEON-WHITE.ipa`.
 
-1. No Xcode, abra **Settings > Accounts** e entre com o seu Apple ID.
-2. No alvo `VRBoxOS`, aba **Signing & Capabilities**, marque **Automatically manage signing** e escolha o seu Team.
-3. Para manter a escolha ao regenerar o projeto, grave o Team ID em `DEVELOPMENT_TEAM`, no `project.yml`.
+1. No portal da Apple, crie um certificado, registre o iPhone e baixe um perfil de provisionamento.
+2. No GitHub, abra **Settings > Secrets and variables > Actions** e cadastre:
 
-| Conta | Uso |
+| Segredo | Conteúdo |
 |---|---|
-| Apple ID gratuito | Instala pelo Xcode no seu iPhone. O app expira em 7 dias |
-| Apple Developer Program (paga) | Certificados de distribuição, TestFlight, IPA Ad Hoc e App Store |
+| `CERTIFICADO_P12` | Certificado `.p12` em base64 |
+| `CERTIFICADO_SENHA` | Senha do `.p12` |
+| `PERFIL` | Arquivo `.mobileprovision` em base64 |
 
-Use somente certificados da sua própria conta. Certificados de terceiros podem ser revogados e expõem o aparelho.
-Nunca envie `.p12`, `.mobileprovision` ou senhas ao repositório.
+3. Em **Actions > IPA assinada**, clique em **Run workflow**.
 
-## Instalar no iPhone
+Para converter um arquivo em base64 no PowerShell, já copiando o resultado:
 
-1. Conecte o iPhone ao Mac e toque em **Confiar**.
-2. Ative **Ajustes > Privacidade e Segurança > Modo de Desenvolvedor**.
-3. No Xcode, selecione o iPhone e pressione **Run**.
-4. Com conta gratuita, autorize o perfil em **Ajustes > Geral > VPN e Gerenciamento de Dispositivo**.
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\caminho\arquivo.p12")) | Set-Clipboard
+```
 
-## Gerar a IPA assinada
-
-1. Selecione **Any iOS Device** e use **Product > Archive**.
-2. No Organizer, escolha **Distribute App** e o método (TestFlight, Ad Hoc ou Development).
-3. Exporte e renomeie o arquivo para `VR-BOX-OS-NEON-WHITE.ipa`.
-
-A assinatura automática no CI será preparada na Etapa 7, com os certificados guardados em segredos do GitHub.
+Em repositório público, qualquer pessoa conectada ao GitHub pode baixar o artefato, e o perfil dentro da IPA
+contém o nome da equipe e os aparelhos registrados. Torne o repositório privado antes de usar esta opção.
+Este workflow ainda não foi executado com um certificado real.

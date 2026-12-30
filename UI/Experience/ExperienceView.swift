@@ -33,7 +33,10 @@ struct ExperienceView: View {
         .onChange(of: session?.wantsToClose) { _, isClosing in
             if isClosing == true { dismiss() }
         }
-        .onChange(of: store.settings.trackingMode) { services.tracker.start(settings: store.settings) }
+        .onChange(of: store.settings.trackingMode) {
+            services.tracker.start(settings: store.settings)
+            services.hands.start(settings: store.settings)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { services.tracker.recenter() }
         }
@@ -57,6 +60,15 @@ struct ExperienceView: View {
             HStack(spacing: 10) {
                 OverlayButton(title: "Fechar", symbolName: "xmark") { dismiss() }
                 Spacer()
+                if store.settings.handTracking, services.hands.status != .off {
+                    Label(services.hands.status.label, systemImage: "hand.raised.fill")
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 12)
+                        .frame(height: 44)
+                        .foregroundStyle(NeonTheme.ink)
+                        .background(Color.white.opacity(0.82), in: Capsule())
+                }
                 if store.settings.showsFPS {
                     Text("\(session.framesPerSecond) FPS")
                         .font(.footnote.monospacedDigit().weight(.semibold))
@@ -74,7 +86,7 @@ struct ExperienceView: View {
                 }
                 OverlayButton(title: "Centralizar visão", symbolName: "scope") { services.tracker.recenter() }
                 OverlayButton(title: session.isStereo ? "Ver na tela inteira" : "Dividir para headset",
-                              symbolName: session.isStereo ? "iphone" : "view.3d") {
+                              symbolName: session.isStereo ? "iphone" : "eyeglasses") {
                     session.isStereo.toggle()
                     showsOverlay = true
                 }
@@ -94,19 +106,20 @@ struct ExperienceView: View {
 
     private func start() {
         guard session == nil else { return }
-        let context = ExperienceContext(services: services, store: store, library: library)
+        let context = ExperienceContext(services: services, store: store, library: library, initialURL: launch.url)
         session = ExperienceSession(kind: launch.kind, isStereo: launch.isStereo, context: context)
         if launch.kind.category != nil { library.recordGame(launch.kind) }
         services.tracker.start(settings: store.settings)
+        services.hands.start(settings: store.settings)
         UIApplication.shared.isIdleTimerDisabled = true
-        ScreenRotation.request(.landscapeRight)
+        ScreenRotation.lockLandscape()
     }
 
     private func finish() {
         session?.close()
         session = nil
         UIApplication.shared.isIdleTimerDisabled = false
-        ScreenRotation.request(.portrait)
+        ScreenRotation.unlock()
     }
 }
 
@@ -146,16 +159,5 @@ private struct LensControls: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-    }
-}
-
-/// Pede uma orientação de tela. O iOS pode recusar, e aí vale a posição do aparelho.
-@MainActor
-enum ScreenRotation {
-    static func request(_ orientations: UIInterfaceOrientationMask) {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        for scene in scenes {
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { _ in }
-        }
     }
 }

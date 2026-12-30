@@ -6,31 +6,32 @@ struct VRModeView: View {
     @Environment(SettingsStore.self) private var store
 
     var body: some View {
-        SectionScreen(title: "Modo VR", subtitle: "Para headsets VR Box com lentes ajustáveis") {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Central VR").font(NeonTheme.display(.title3))
-                Text("Abra, encaixe o iPhone deitado no headset e escolha com o olhar. Para sair, olhe para baixo, em SAIR.")
-                    .font(.subheadline)
-                    .foregroundStyle(NeonTheme.inkSoft)
-                HStack(spacing: 10) {
-                    PrimaryButton(title: "Entrar em VR", symbolName: "view.3d") {
-                        router.launch(.home, stereo: true)
-                    }
-                    SecondaryButton(title: "Ver na tela", symbolName: "iphone") {
-                        router.launch(.home, stereo: false)
-                    }
+        SectionScreen(title: "Modo VR", subtitle: "Escolha o headset e encaixe o iPhone deitado") {
+            VStack(spacing: 10) {
+                ForEach(HeadsetModel.allCases) { model in
+                    HeadsetRow(model: model, isSelected: store.settings.headset == model) { select(model) }
                 }
+            }
+            .padding(.horizontal, 20)
+
+            VStack(alignment: .leading, spacing: 14) {
+                PrimaryButton(title: "Entrar em VR", symbolName: "eyeglasses") { router.launch(.home, stereo: true) }
+                HStack(spacing: 10) {
+                    SecondaryButton(title: "Apps", symbolName: "macwindow") { router.launch(.apps, stereo: true) }
+                    SecondaryButton(title: "Calibrar", symbolName: "circle.grid.cross") { router.launch(.lens, stereo: true) }
+                }
+                Text(store.settings.headset.cameraNote)
+                    .font(.footnote)
+                    .foregroundStyle(NeonTheme.inkSoft)
             }
             .panelPadding()
 
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Lentes").font(.headline)
-                Text("Separação \(ValueFormat.millimeters(store.settings.lens.separation)), campo de visão \(ValueFormat.degrees(store.settings.lens.fieldOfView))")
-                    .font(.subheadline)
-                    .foregroundStyle(NeonTheme.inkSoft)
-                SecondaryButton(title: "Calibrar lentes", symbolName: "circle.grid.cross") {
-                    router.launch(.lens, stereo: true)
-                }
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Gestos").font(.headline)
+                gesture("hand.point.up.left", "Apontar", "Um raio sai do controle que substitui sua mão.")
+                gesture("hand.pinch", "Pinça", "Junte polegar e indicador para clicar.")
+                gesture("hand.draw", "Pinça e arraste", "Segure a moldura para mover a janela, ou a página para rolar.")
+                gesture("arrow.up.left.and.arrow.down.right", "Duas pinças", "Afaste as mãos segurando a moldura para aumentar.")
             }
             .panelPadding()
 
@@ -45,10 +46,63 @@ struct VRModeView: View {
         }
     }
 
+    private func select(_ model: HeadsetModel) {
+        store.settings.headset = model
+        if let lens = model.lens { store.settings.lens = lens }
+    }
+
+    private func gesture(_ symbol: String, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(NeonTheme.hologram)
+                .frame(width: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(NeonTheme.inkSoft)
+            }
+        }
+    }
+
     private var motionNote: String {
         services.capabilities.supports3DOF
             ? "Olhe para a frente ao entrar: essa direção vira o centro."
             : "Este aparelho não tem sensores de movimento. Arraste o dedo para olhar em volta."
+    }
+}
+
+private struct HeadsetRow: View {
+    let model: HeadsetModel
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? NeonTheme.cyan : NeonTheme.inkSoft)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(model.name).font(.headline)
+                    Text(model.measures)
+                        .font(.footnote)
+                        .foregroundStyle(isSelected ? Color.white.opacity(0.8) : NeonTheme.inkSoft)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(isSelected ? Color.white : NeonTheme.ink)
+            .padding(16)
+            .background {
+                if isSelected { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(NeonTheme.ink) }
+            }
+            .glassPanel(radius: 22)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

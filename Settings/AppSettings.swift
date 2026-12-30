@@ -40,9 +40,9 @@ struct SpatialBarDirection: Codable, Equatable {
 /// Ajustes ópticos do headset.
 struct LensSettings: Codable, Equatable {
     /// Distância entre os centros das lentes, em milímetros.
-    var separation = 62.0
+    var separation = 64.0
     /// Campo de visão vertical de cada olho, em graus.
-    var fieldOfView = 84.0
+    var fieldOfView = 70.0
     var scale = 1.0
     var horizontalOffset = 0.0
     var verticalOffset = 0.0
@@ -68,11 +68,13 @@ struct AppSettings: Codable, Equatable {
     var smoothing = 0.25
     var driftCorrection = true
 
+    var handTracking = true
     var showsTouchControls = true
     var gazeDwell = 1.5
     var soundEnabled = true
     var volume = 0.7
     var showsFPS = false
+    var headset = HeadsetModel.vrBox
     var lens = LensSettings.vrBox
     var spatialBar = SpatialBarDirection.standard
 
@@ -98,6 +100,8 @@ struct AppSettings: Codable, Equatable {
         sensitivity = number(.sensitivity, default: 1, in: 0.5...2)
         smoothing = number(.smoothing, default: 0.25, in: 0...1)
         driftCorrection = read(.driftCorrection, default: true)
+        handTracking = read(.handTracking, default: true)
+        headset = read(.headset, default: .vrBox)
         showsTouchControls = read(.showsTouchControls, default: true)
         gazeDwell = number(.gazeDwell, default: 1.5, in: 0.6...3)
         soundEnabled = read(.soundEnabled, default: true)

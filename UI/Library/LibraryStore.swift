@@ -11,6 +11,8 @@ struct LibraryData: Codable, Equatable {
     var history: [HistoryEntry] = []
     var customShortcuts: [AppShortcut] = []
     var bestScores: [String: Int] = [:]
+    /// Nil até o usuário mudar a lista inicial.
+    var robloxPlaces: [RobloxPlace]?
 }
 
 /// Favoritos, histórico, atalhos próprios e recordes, gravados em UserDefaults.
@@ -62,6 +64,16 @@ final class LibraryStore {
         copy.favorites.remove(Self.key(for: shortcut))
         copy.history.removeAll { $0.id == Self.key(for: shortcut) }
         data = copy
+    }
+
+    var robloxPlaces: [RobloxPlace] { data.robloxPlaces ?? RobloxPlace.popular }
+
+    func addRobloxPlace(_ place: RobloxPlace) {
+        data.robloxPlaces = [place] + robloxPlaces.filter { $0.id != place.id }
+    }
+
+    func removeRobloxPlace(_ place: RobloxPlace) {
+        data.robloxPlaces = robloxPlaces.filter { $0.id != place.id }
     }
 
     func bestScore(for game: ExperienceKind) -> Int { data.bestScores[game.rawValue] ?? 0 }

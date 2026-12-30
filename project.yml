@@ -26,6 +26,7 @@ targets:
       - Tracking
       - Controllers
       - Games
+      - Roblox
       - Settings
       - Assets
     info:
@@ -37,7 +38,9 @@ targets:
         CFBundleDevelopmentRegion: pt-BR
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: A câmera acompanha seus movimentos no modo 6DOF. Nenhuma imagem é gravada ou enviada.
+        NSCameraUsageDescription: A câmera rastreia suas mãos e, no modo 6DOF, seus movimentos. Nenhuma imagem é gravada ou enviada.
+        LSApplicationQueriesSchemes:
+          - roblox
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:
@@ -47,7 +50,7 @@ targets:
     settings:
       base:
         # Troque por um identificador seu antes de assinar.
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.vrboxos
+        PRODUCT_BUNDLE_IDENTIFIER: com.vrboxos.neonwhite
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
@@ -65,5 +68,5 @@ targets:
       - target: VRBoxOS
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.vrboxos.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.vrboxos.neonwhite.tests
         GENERATE_INFOPLIST_FILE: YES

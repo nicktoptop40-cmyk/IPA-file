@@ -9,7 +9,6 @@ final class ArenaExperience: Experience {
     let rig = ViewerRig(farPlane: 160)
 
     private let context: ExperienceContext
-    private let controllers = ControllerModels()
     private let target = SceneAssets.part("Target", of: "ArenaProps")
     private var test = OrientationTest()
     private let results = TextPanel(width: 1.7, height: 0.5, fontSize: 64)
@@ -23,7 +22,6 @@ final class ArenaExperience: Experience {
         scene.rootNode.addChildNode(SceneAssets.model("HomeEnvironment"))
         scene.rootNode.addChildNode(rig.body)
         rig.body.simdPosition = SIMD3(0, 1.6, 0)
-        rig.body.addChildNode(controllers.root)
         target.simdScale = SIMD3(repeating: 0.8)
         scene.rootNode.addChildNode(target)
 
@@ -39,7 +37,6 @@ final class ArenaExperience: Experience {
     }
 
     func update(_ frame: FrameContext) {
-        controllers.update(frame.input)
         lastInput = frame.input
         if frame.activatedTarget == Self.recenterTarget {
             context.services.tracker.recenter()
@@ -82,7 +79,7 @@ final class ArenaExperience: Experience {
         let angles = tracker.angles
         let names = lastInput.activeNames
         sensors.show([
-            tracker.status.label,
+            tracker.status.label + "  " + context.services.hands.status.label,
             "Yaw \(degrees(angles.yaw))°  Pitch \(degrees(angles.pitch))°  Roll \(degrees(angles.roll))°",
             "Botões: " + (names.isEmpty ? "nenhum" : names.joined(separator: ", "))
         ].joined(separator: "\n"))

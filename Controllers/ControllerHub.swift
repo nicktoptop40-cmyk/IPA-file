@@ -3,14 +3,15 @@ import GameController
 import Observation
 import simd
 
-/// Une as duas fontes reais de comandos: toque na tela e controle Bluetooth.
-/// Nenhuma delas informa a posição do controle no espaço, então os modelos ficam em repouso.
+/// Une as fontes reais de comandos: toque na tela, controle Bluetooth e gestos das mãos.
 @MainActor
 @Observable
 final class ControllerHub {
     private(set) var names: [String] = []
     /// Estado dos controles virtuais por toque.
     @ObservationIgnored var touch = ControllerInput()
+    /// Gestos lidos pela câmera: pinça e punho.
+    @ObservationIgnored var hands = ControllerInput()
     @ObservationIgnored private var subscriptions: Set<AnyCancellable> = []
 
     func start() {
@@ -26,7 +27,7 @@ final class ControllerHub {
 
     func read() -> ControllerInput {
         guard let pad = (GCController.current ?? GCController.controllers().first)?.extendedGamepad else {
-            return touch
+            return touch.merged(with: hands)
         }
         var input = ControllerInput()
         input.left = HandInput(
@@ -43,7 +44,7 @@ final class ControllerHub {
         )
         let arrows = HandInput(stick: SIMD2(pad.dpad.xAxis.value, pad.dpad.yAxis.value))
         input.left = input.left.merged(with: arrows)
-        return input.merged(with: touch)
+        return input.merged(with: touch).merged(with: hands)
     }
 
     private func refresh() {

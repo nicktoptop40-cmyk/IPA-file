@@ -2,11 +2,12 @@ import Observation
 import SceneKit
 import UIKit
 
-/// Conduz a experiência aberta: lê sensores e controles, resolve o olhar e atualiza a cena.
+/// Conduz a experiência aberta: lê sensores, mãos e controles, resolve os ponteiros e atualiza a cena.
 @MainActor
 @Observable
 final class ExperienceSession {
     private static let exitTarget = "sessao.sair"
+    static let monoFieldOfView = 65.0
 
     private(set) var kind: ExperienceKind
     private(set) var framesPerSecond = 0
@@ -15,11 +16,22 @@ final class ExperienceSession {
 
     @ObservationIgnored private(set) var experience: Experience
     @ObservationIgnored let context: ExperienceContext
+    /// Dedo mantido por mais tempo na tela.
     @ObservationIgnored var isHolding = false
+    /// Dedo encostado na tela, e sua posição de 0 a 1.
+    @ObservationIgnored var isTouching = false
+    @ObservationIgnored var touchPoint = SIMD2<Float>(0.5, 0.5)
+    @ObservationIgnored var viewAspect: Float = 1
+
+    /// Cena só com os controles, desenhada por cima das janelas de apps.
+    @ObservationIgnored let handScene = SkyStyle.white.makeScene()
+    @ObservationIgnored let handRig = ViewerRig(farPlane: 10)
+
     @ObservationIgnored private var hasTapped = false
     @ObservationIgnored private var pendingSwipe = 0
     @ObservationIgnored private var previousInput = ControllerInput()
     @ObservationIgnored private var selector = GazeSelector()
+    @ObservationIgnored private let models = ControllerModels()
     @ObservationIgnored private let reticle = SCNNode()
     @ObservationIgnored private let exitPanel = TextPanel(width: 0.5, height: 0.2, fontSize: 110)
     @ObservationIgnored private var frameCount = 0
@@ -30,10 +42,14 @@ final class ExperienceSession {
         self.isStereo = isStereo
         self.context = context
         experience = kind.make(context)
+        handScene.background.contents = nil
+        handScene.rootNode.addChildNode(handRig.body)
         buildReticle()
         exitPanel.show("SAIR")
         attachOverlays()
     }
+
+    var windows: WindowSystem? { (experience as? AppsExperience)?.windows }
 
     func open(_ kind: ExperienceKind) {
         experience.stop()
@@ -49,49 +65,101 @@ final class ExperienceSession {
 
     func close() {
         experience.stop()
+        context.services.hands.stop()
         context.services.tracker.stop()
         context.services.sound.stop()
         context.services.controllers.touch = ControllerInput()
+        context.services.controllers.hands = ControllerInput()
     }
 
     func step(elapsed: Float, interface: UIInterfaceOrientation) {
         let settings = context.store.settings
+        let services = context.services
         let rig = experience.rig
-        rig.configure(lens: settings.lens)
-        let pose = context.services.tracker.update(elapsed: elapsed, interface: interface, settings: settings)
+        rig.configure(lens: settings.lens, monoFieldOfView: Self.monoFieldOfView)
+        let pose = services.tracker.update(elapsed: elapsed, interface: interface, settings: settings)
         rig.apply(pose)
 
-        let input = context.services.controllers.read()
-        if input.left.menu && !previousInput.left.menu { context.services.tracker.recenter() }
+        let hands = services.hands.update(head: pose, arImage: services.tracker.cameraImage, interface: interface)
+        services.controllers.hands = hands.input
+        let input = services.controllers.read()
+        if input.left.menu && !previousInput.left.menu { services.tracker.recenter() }
         let isSelecting = hasTapped || (input.isSelecting && !previousInput.isSelecting)
 
-        var targets = experience.gazeTargets
-        if isStereo {
-            targets.append(GazeTarget(id: Self.exitTarget, position: exitPanel.node.simdWorldPosition, radius: 0.2))
-        }
-        let activated = selector.update(
-            targets: targets, eye: rig.eyePosition, gaze: rig.gaze,
-            isSelecting: isSelecting, elapsed: elapsed, dwell: Float(settings.gazeDwell)
-        )
+        let pointers = makePointers(hands: hands, head: pose, input: input)
+        let activated = select(pointers: pointers, rig: rig, isSelecting: isSelecting, elapsed: elapsed, settings: settings)
         if activated != nil { context.play(.select) }
 
         experience.update(FrameContext(
             elapsed: elapsed, pose: pose, input: input, previousInput: previousInput,
             isSelected: isSelecting && activated == nil, isHolding: isHolding, swipe: pendingSwipe,
-            activatedTarget: activated
+            activatedTarget: activated, pointers: pointers
         ))
-        updateReticle()
+        models.update(
+            input, hands: hands, pointers: pointers.filter { $0.source != .gaze }, showsResting: kind == .arena
+        )
+        handRig.configure(lens: settings.lens, monoFieldOfView: Self.monoFieldOfView)
+        handRig.body.simdTransform = rig.body.simdTransform
+        handRig.apply(pose)
+        updateReticle(hasHands: !hands.isEmpty)
         previousInput = input
         hasTapped = false
         pendingSwipe = 0
         countFrame(elapsed)
 
-        if activated == Self.exitTarget {
+        if activated == Self.exitTarget || (experience as? AppsExperience)?.wantsToExit == true {
             wantsToClose = true
         } else if let next = experience.nextKind {
             open(next)
         }
     }
+
+    // MARK: Ponteiros
+
+    /// Mãos têm prioridade. Sem elas, vale o dedo na tela cheia ou o olhar no headset.
+    private func makePointers(hands: HandFrame, head: HeadPose, input: ControllerInput) -> [Pointer] {
+        var result: [Pointer] = []
+        for hand in Hand.allCases {
+            guard let tracked = hands[hand] else { continue }
+            result.append(.hand(hand, tracked, head: head))
+        }
+        guard result.isEmpty else { return result }
+        if isStereo {
+            return [Pointer(
+                source: .gaze, origin: head.position, direction: head.orientation.act(SIMD3(0, 0, -1)),
+                isDown: isTouching || input.isSelecting
+            )]
+        }
+        guard isTouching || hasTapped else { return [] }
+        let reach = tan(Float(Self.monoFieldOfView) * .pi / 360)
+        let local = SIMD3((touchPoint.x * 2 - 1) * reach * viewAspect, (1 - touchPoint.y * 2) * reach, -1)
+        return [Pointer(
+            source: .touch, origin: head.position, direction: head.orientation.act(simd_normalize(local)), isDown: isTouching
+        )]
+    }
+
+    private func select(
+        pointers: [Pointer], rig: ViewerRig, isSelecting: Bool, elapsed: Float, settings: AppSettings
+    ) -> String? {
+        var targets = experience.gazeTargets
+        if isStereo {
+            targets.append(GazeTarget(id: Self.exitTarget, position: exitPanel.node.simdWorldPosition, radius: 0.2))
+        }
+        var eye = rig.eyePosition
+        var gaze = rig.gaze
+        var dwell = Float(settings.gazeDwell)
+        if let pointer = pointers.first(where: \.isDown) ?? pointers.first, pointer.source != .gaze {
+            eye = rig.body.simdConvertPosition(pointer.origin, to: nil)
+            gaze = simd_normalize(rig.body.simdConvertVector(pointer.direction, to: nil))
+            // Com a mão, só a pinça escolhe.
+            dwell = .infinity
+        }
+        return selector.update(
+            targets: targets, eye: eye, gaze: gaze, isSelecting: isSelecting, elapsed: elapsed, dwell: dwell
+        )
+    }
+
+    // MARK: Elementos fixos
 
     private func buildReticle() {
         let ring = SCNTorus(ringRadius: 0.018, pipeRadius: 0.0022)
@@ -110,13 +178,15 @@ final class ExperienceSession {
     private func attachOverlays() {
         experience.rig.head.addChildNode(reticle)
         experience.rig.body.addChildNode(exitPanel.node)
+        (windows == nil ? experience.rig.body : handRig.body).addChildNode(models.root)
         exitPanel.node.simdPosition = SIMD3(0, -1.05, -0.75)
         exitPanel.node.simdEulerAngles = SIMD3(-0.95, 0, 0)
     }
 
-    private func updateReticle() {
+    private func updateReticle(hasHands: Bool) {
         exitPanel.node.isHidden = !isStereo
-        reticle.isHidden = selector.current == nil && !isStereo
+        // As janelas têm cursor próprio, e com as mãos quem aponta é o raio.
+        reticle.isHidden = windows != nil || hasHands || (selector.current == nil && !isStereo)
         // O anel se fecha conforme o tempo de permanência passa.
         reticle.simdScale = SIMD3(repeating: selector.current == nil ? 0.45 : 1.5 - 1.1 * selector.progress)
     }

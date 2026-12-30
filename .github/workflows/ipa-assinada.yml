@@ -1,0 +1,98 @@
+name: IPA assinada
+
+# Roda só quando você pede, na aba Actions. Precisa dos três segredos descritos em Documentation/COMPILAR_IPA.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  assinar:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar certificado
+        env:
+          CERTIFICADO_P12: ${{ secrets.CERTIFICADO_P12 }}
+          CERTIFICADO_SENHA: ${{ secrets.CERTIFICADO_SENHA }}
+          PERFIL: ${{ secrets.PERFIL }}
+        run: |
+          if [ -z "$CERTIFICADO_P12" ] || [ -z "$CERTIFICADO_SENHA" ] || [ -z "$PERFIL" ]; then
+            echo "::error::Cadastre os segredos CERTIFICADO_P12, CERTIFICADO_SENHA e PERFIL."
+            exit 1
+          fi
+          echo "$CERTIFICADO_P12" | base64 --decode > "$RUNNER_TEMP/certificado.p12"
+          echo "$PERFIL" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+
+          senha=$(uuidgen)
+          chaves="$RUNNER_TEMP/assinatura.keychain-db"
+          security create-keychain -p "$senha" "$chaves"
+          security set-keychain-settings -lut 3600 "$chaves"
+          security unlock-keychain -p "$senha" "$chaves"
+          security import "$RUNNER_TEMP/certificado.p12" -P "$CERTIFICADO_SENHA" -k "$chaves" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$senha" "$chaves" > /dev/null
+          security list-keychains -d user -s "$chaves" login.keychain-db
+
+          # Equipe, identificador e método de exportação vêm do próprio perfil.
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/perfil.plist"
+          python3 - <<'PY'
+          import os, plistlib, shutil
+          temp = os.environ["RUNNER_TEMP"]
+          profile = plistlib.load(open(f"{temp}/perfil.plist", "rb"))
+          rights = profile["Entitlements"]
+          team = profile["TeamIdentifier"][0]
+          bundle = rights["application-identifier"].split(".", 1)[1]
+          if bundle.endswith("*"):
+              bundle = "com.vrboxos.neonwhite" if bundle == "*" else bundle[:-1] + "vrboxos"
+          if rights.get("get-task-allow"):
+              method = "debugging"
+          elif "ProvisionedDevices" in profile:
+              method = "release-testing"
+          else:
+              method = "app-store-connect"
+          for folder in ("Library/MobileDevice/Provisioning Profiles",
+                         "Library/Developer/Xcode/UserData/Provisioning Profiles"):
+              path = os.path.expanduser(f"~/{folder}")
+              os.makedirs(path, exist_ok=True)
+              shutil.copy(f"{temp}/app.mobileprovision", f"{path}/{profile['UUID']}.mobileprovision")
+          options = {
+              "method": method, "teamID": team, "signingStyle": "manual",
+              "provisioningProfiles": {bundle: profile["UUID"]},
+          }
+          plistlib.dump(options, open(f"{temp}/exportar.plist", "wb"))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"TEAM={team}\nBUNDLE={bundle}\nPERFIL_ID={profile['UUID']}\n")
+          PY
+
+      - name: Compilar e assinar
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild archive \
+            -project VRBoxOS.xcodeproj -scheme VRBoxOS -configuration Release \
+            -destination "generic/platform=iOS" -archivePath build/app.xcarchive \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE" \
+            PROVISIONING_PROFILE_SPECIFIER="$PERFIL_ID" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $RUNNER_TEMP/assinatura.keychain-db"
+          xcodebuild -exportArchive -archivePath build/app.xcarchive \
+            -exportOptionsPlist "$RUNNER_TEMP/exportar.plist" -exportPath build/exportado
+          mv build/exportado/*.ipa build/VR-BOX-OS-NEON-WHITE.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VR-BOX-OS-NEON-WHITE
+          path: build/VR-BOX-OS-NEON-WHITE.ipa
+          retention-days: 3
+
+      - name: Apagar certificado
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/assinatura.keychain-db" || true
+          rm -f "$RUNNER_TEMP"/certificado.p12 "$RUNNER_TEMP"/app.mobileprovision "$RUNNER_TEMP"/perfil.plist

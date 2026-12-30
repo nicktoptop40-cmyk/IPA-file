@@ -8,6 +8,7 @@ final class AppServices {
     let network = NetworkMonitor()
     let controllers = ControllerHub()
     let tracker = HeadTracker()
+    let hands = HandTracker()
     let sound = SoundEngine()
     let capabilities = DeviceCapabilities.detect()
 

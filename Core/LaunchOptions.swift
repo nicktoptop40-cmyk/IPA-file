@@ -11,7 +11,8 @@ enum LaunchOptions {
             router.open(section)
         }
         if let kind = defaults.string(forKey: "experiencia").flatMap(ExperienceKind.init(rawValue:)) {
-            router.launch(kind, stereo: defaults.bool(forKey: "estereo"))
+            let url = defaults.string(forKey: "site").flatMap(URL.init(string:))
+            router.launch(kind, stereo: defaults.bool(forKey: "estereo"), url: url)
         }
         #endif
     }

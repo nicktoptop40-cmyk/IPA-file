@@ -1,13 +1,14 @@
 import SceneKit
 
 enum ExperienceKind: String, CaseIterable, Identifiable {
-    case home, runner, space, arena, cinema, lens
+    case home, apps, runner, space, arena, cinema, lens
 
     var id: Self { self }
 
     var title: String {
         switch self {
         case .home: "Central VR"
+        case .apps: "Apps no VR"
         case .runner: "Neon Runner"
         case .space: "Space Explorer"
         case .arena: "VR Arena"
@@ -19,6 +20,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
     var summary: String {
         switch self {
         case .home: "Painéis flutuantes e seleção pelo olhar"
+        case .apps: "Sites em janelas que você move com a mão"
         case .runner: "Corrida infinita entre prédios neon"
         case .space: "Voe entre planetas e descubra todos"
         case .arena: "Teste orientação, calibração e botões"
@@ -33,7 +35,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .space: .exploration
         case .arena: .training
         case .cinema: .video
-        case .home, .lens: nil
+        case .home, .apps, .lens: nil
         }
     }
 
@@ -43,6 +45,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
     func make(_ context: ExperienceContext) -> Experience {
         switch self {
         case .home: VRHomeExperience(context: context)
+        case .apps: AppsExperience(context: context)
         case .runner: RunnerExperience(context: context)
         case .space: SpaceExperience(context: context)
         case .arena: ArenaExperience(context: context)
@@ -73,6 +76,8 @@ struct ExperienceContext {
     var services: AppServices
     var store: SettingsStore
     var library: LibraryStore
+    /// Site aberto ao entrar em Apps no VR.
+    var initialURL: URL?
 
     func play(_ effect: SoundEffect) {
         services.sound.play(effect, settings: store.settings)
@@ -92,6 +97,7 @@ struct FrameContext {
     /// Passo lateral por deslize: -1, 0 ou 1.
     var swipe = 0
     var activatedTarget: String?
+    var pointers: [Pointer] = []
 }
 
 @MainActor

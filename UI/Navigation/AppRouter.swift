@@ -1,9 +1,10 @@
+import Foundation
 import Observation
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, library, games, vr, controllers, settings
+    case home, library, games, vr, roblox, controllers, settings
 
-    /// Áreas do dock. Os controles abrem pelo Início e pelos Ajustes.
+    /// Áreas do dock. Roblox e controles abrem pelo Início.
     static let dock: [AppSection] = [.home, .library, .games, .vr, .settings]
 
     var id: Self { self }
@@ -14,6 +15,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .library: "Aplicativos"
         case .games: "Jogos"
         case .vr: "Modo VR"
+        case .roblox: "Roblox"
         case .controllers: "Controles"
         case .settings: "Ajustes"
         }
@@ -22,9 +24,10 @@ enum AppSection: String, CaseIterable, Identifiable {
     var summary: String {
         switch self {
         case .home: "Painel principal"
-        case .library: "Atalhos, favoritos e pesquisa"
+        case .library: "Sites em janelas e atalhos"
         case .games: "Três jogos próprios e cinema"
         case .vr: "Tela dividida para VR Box"
+        case .roblox: "Entre direto nas experiências"
         case .controllers: "Modelos 3D e teste de botões"
         case .settings: "Rastreamento, tela e áudio"
         }
@@ -35,7 +38,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: "house"
         case .library: "square.grid.2x2"
         case .games: "gamecontroller"
-        case .vr: "view.3d"
+        case .vr: "eyeglasses"
+        case .roblox: "cube.fill"
         case .controllers: "dpad"
         case .settings: "slider.horizontal.3"
         }
@@ -45,6 +49,8 @@ enum AppSection: String, CaseIterable, Identifiable {
 struct ExperienceLaunch: Identifiable, Equatable {
     var kind: ExperienceKind
     var isStereo: Bool
+    /// Site aberto ao entrar em Apps no VR.
+    var url: URL?
 
     var id: String { kind.rawValue }
 }
@@ -60,7 +66,7 @@ final class AppRouter {
         self.section = section
     }
 
-    func launch(_ kind: ExperienceKind, stereo: Bool) {
-        launched = ExperienceLaunch(kind: kind, isStereo: stereo)
+    func launch(_ kind: ExperienceKind, stereo: Bool, url: URL? = nil) {
+        launched = ExperienceLaunch(kind: kind, isStereo: stereo, url: url)
     }
 }

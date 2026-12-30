@@ -83,6 +83,17 @@ final class HeadTracker {
         return pose
     }
 
+    /// Imagem atual do ARKit, para rastrear as mãos sem abrir a câmera duas vezes.
+    var cameraImage: CameraImage? {
+        guard let frame = arSession?.currentFrame else { return nil }
+        let size = frame.camera.imageResolution
+        let focal = frame.camera.intrinsics.columns.0.x
+        return CameraImage(
+            buffer: frame.capturedImage, time: frame.timestamp,
+            halfTangent: SIMD2(Float(size.width), Float(size.height)) / (2 * focal)
+        )
+    }
+
     private func startMotion(driftCorrection: Bool) {
         guard motion.isDeviceMotionAvailable else { return }
         motion.deviceMotionUpdateInterval = 1 / 100

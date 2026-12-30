@@ -7,7 +7,7 @@ struct LibraryView: View {
     @State private var isAdding = false
 
     var body: some View {
-        SectionScreen(title: "Aplicativos", subtitle: "Atalhos que abrem outros apps em tela cheia") {
+        SectionScreen(title: "Aplicativos", subtitle: "Sites em janelas no VR e atalhos para o iPhone") {
             HStack(spacing: 12) {
                 HStack {
                     Image(systemName: "magnifyingglass")
@@ -76,13 +76,14 @@ struct LibraryView: View {
 
 private struct ShortcutRow: View {
     @Environment(LibraryStore.self) private var library
+    @Environment(AppRouter.self) private var router
     @Environment(\.openURL) private var openURL
     @State private var hasFailed = false
     let shortcut: AppShortcut
 
     var body: some View {
         HStack(spacing: 4) {
-            Button(action: open) {
+            Button(action: openPreferred) {
                 HStack(spacing: 16) {
                     Image(systemName: shortcut.symbolName)
                         .font(.title3)
@@ -101,6 +102,12 @@ private struct ShortcutRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            if shortcut.webURL != nil, shortcut.web != nil {
+                Button("Abrir o app \(shortcut.name) no iPhone", systemImage: "arrow.up.forward.app", action: open)
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(NeonTheme.inkSoft)
+                    .frame(width: 44, height: 44)
+            }
             if shortcut.category == .custom {
                 Button("Excluir \(shortcut.name)", systemImage: "trash", role: .destructive) {
                     library.remove(shortcut)
@@ -119,8 +126,20 @@ private struct ShortcutRow: View {
     }
 
     private var detail: String {
-        guard let date = library.lastUse(of: LibraryStore.key(for: shortcut)) else { return shortcut.category.label }
+        guard let date = library.lastUse(of: LibraryStore.key(for: shortcut)) else {
+            return shortcut.webURL == nil ? "Abre no iPhone" : "Janela no VR"
+        }
         return "Aberto " + date.formatted(.relative(presentation: .named).locale(Locale(identifier: "pt_BR")))
+    }
+
+    /// Quem tem versão web abre dentro do VR BOX OS.
+    private func openPreferred() {
+        guard let url = shortcut.webURL else {
+            open()
+            return
+        }
+        library.recordApp(shortcut)
+        router.launch(.apps, stereo: true, url: url)
     }
 
     private func open() {

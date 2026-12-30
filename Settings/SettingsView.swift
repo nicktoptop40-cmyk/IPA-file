@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 struct SettingsView: View {
@@ -23,6 +24,8 @@ struct SettingsView: View {
                 Toggle("Reduzir deriva com a bússola", isOn: $store.settings.driftCorrection)
             }
             SettingsGroup("Controles") {
+                Toggle("Usar as mãos pela câmera", isOn: $store.settings.handTracking)
+                SettingsNote("Os controles 3D ocupam o lugar das suas mãos. A pinça clica, e o punho fechado aciona o Grip. As imagens ficam no iPhone.")
                 Toggle("Mostrar controles na tela", isOn: $store.settings.showsTouchControls)
                 ValueSlider(title: "Tempo de seleção pelo olhar", value: $store.settings.gazeDwell, range: 0.6...3, format: ValueFormat.seconds)
                 SecondaryButton(title: "Ver e testar controles", symbolName: "dpad") { router.open(.controllers) }
@@ -36,7 +39,9 @@ struct SettingsView: View {
                 ValueSlider(title: "Distorção", value: $store.settings.lens.k1, range: 0...0.6, format: ValueFormat.percent)
                 ValueSlider(title: "Distorção nas bordas", value: $store.settings.lens.k2, range: 0...0.4, format: ValueFormat.percent)
                 HStack(spacing: 10) {
-                    SecondaryButton(title: "Padrão VR Box", symbolName: "arrow.counterclockwise") { store.settings.lens = .vrBox }
+                    SecondaryButton(title: "Padrão", symbolName: "arrow.counterclockwise") {
+                        store.settings.lens = store.settings.headset.lens ?? .vrBox
+                    }
                     SecondaryButton(title: "Calibrar", symbolName: "circle.grid.cross") { router.launch(.lens, stereo: true) }
                 }
             }
@@ -71,7 +76,10 @@ struct SettingsView: View {
                 CompatibilityRow("Sensores 3DOF", isSupported: services.capabilities.supports3DOF)
                 CompatibilityRow("6DOF pela câmera", isSupported: services.capabilities.supports6DOF)
                 CompatibilityRow("Gráficos Metal", isSupported: services.capabilities.gpuName != nil)
-                SettingsNote("Os valores de lente são um ponto de partida para o VR Box. Cada headset pode exigir outra calibração.")
+                CompatibilityRow("Mãos pela câmera", isSupported: AVCaptureDevice.default(for: .video) != nil)
+                LabeledContent("GPU", value: services.capabilities.gpuName ?? "Não identificada")
+                LabeledContent("Tela", value: "até \(services.capabilities.maximumFPS) Hz")
+                SettingsNote("Os valores de lente são um ponto de partida. Cada headset pode exigir outra calibração.")
                 Button("Restaurar padrões", role: .destructive) {
                     isConfirmingReset = true
                 }

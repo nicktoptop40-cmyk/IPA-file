@@ -3,6 +3,7 @@ import SwiftUI
 struct ControllersView: View {
     @Environment(AppServices.self) private var services
     @Environment(AppRouter.self) private var router
+    @Environment(SettingsStore.self) private var store
 
     var body: some View {
         SectionScreen(title: "Controles", subtitle: "Arraste os modelos para girar e teste os botões") {
@@ -19,16 +20,17 @@ struct ControllersView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 Text("Origem dos comandos").font(.headline)
-                source("Modelos 3D", "Visuais. Ficam parados e só animam as peças.", isActive: true)
+                source("Modelos 3D", "Visuais. Com a câmera ligada, ocupam o lugar das mãos.", isActive: true)
                 source("Controle por toque", "Os botões acima e os que aparecem nos jogos.", isActive: true)
+                source("Mãos pela câmera", "A pinça é o gatilho e o punho fechado é o Grip.", isActive: store.settings.handTracking)
                 source(
                     "Controle Bluetooth",
                     services.controllers.names.first ?? "Nenhum conectado. Pareie nos Ajustes do iPhone.",
                     isActive: !services.controllers.names.isEmpty
                 )
                 source(
-                    "Rastreamento no espaço",
-                    "Indisponível: o iPhone não recebe a posição dos controles Meta Quest 3S.",
+                    "Controles Meta Quest 3S",
+                    "O iPhone não recebe a posição deles. Só as suas mãos são rastreadas.",
                     isActive: false
                 )
             }

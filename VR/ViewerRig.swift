@@ -43,6 +43,11 @@ final class ViewerRig {
         head.simdPosition = pose.position
     }
 
+    /// Do espaço do corpo para o da câmera, sem passar pela posição no mundo.
+    func bodyToCamera(_ camera: SCNNode) -> simd_float4x4 {
+        (head.simdTransform * camera.simdTransform).inverse
+    }
+
     var eyePosition: SIMD3<Float> { head.simdWorldPosition }
     var gaze: SIMD3<Float> { head.simdWorldFront }
 }

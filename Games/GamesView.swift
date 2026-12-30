@@ -65,7 +65,7 @@ private struct GameCard: View {
                     PrimaryButton(title: "Abrir", symbolName: "play.fill") {
                         router.launch(game, stereo: false)
                     }
-                    SecondaryButton(title: "No headset", symbolName: "view.3d") {
+                    SecondaryButton(title: "No headset", symbolName: "eyeglasses") {
                         router.launch(game, stereo: true)
                     }
                 }

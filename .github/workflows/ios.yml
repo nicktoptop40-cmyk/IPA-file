@@ -19,12 +19,9 @@ defaults:
     shell: bash
 
 jobs:
-  build:
-    # Intel: fila separada da dos Macs arm64, que estavam sem capacidade.
-    runs-on: macos-15-intel
-    timeout-minutes: 60
-    env:
-      BUNDLE_ID: com.example.vrboxos
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -44,6 +41,31 @@ jobs:
           mkdir -p build/Payload
           cp -R build/device/Build/Products/Release-iphoneos/VRBoxOS.app build/Payload/
           cd build && zip -qry VR-BOX-OS-NEON-WHITE-unsigned.ipa Payload
+      - name: Resumir erros
+        if: failure()
+        run: bash .github/scripts/resumir-erros.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vr-box-os
+          path: |
+            build/*.ipa
+            build/*.log
+
+  simulador:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.vrboxos.neonwhite
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar projeto Xcode
+        run: |
+          mkdir -p build
+          brew install xcodegen
+          xcodegen generate
 
       - name: Escolher simulador
         if: success() || failure()
@@ -92,18 +114,22 @@ jobs:
         run: |
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl install "$SIM_UDID" build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+          # Sem isto, o aviso de permissão cobriria as cenas.
+          xcrun simctl privacy "$SIM_UDID" grant camera "$BUNDLE_ID"
           mkdir -p build/telas
           capturar() {
             local nome=$1; shift
             xcrun simctl launch --terminate-running-process "$SIM_UDID" "$BUNDLE_ID" "$@" > /dev/null
-            sleep 9
+            sleep 12
             xcrun simctl io "$SIM_UDID" screenshot --type=png "build/telas/$nome.png"
             sips -s format jpeg -s formatOptions 80 -Z 1100 "build/telas/$nome.png" --out "build/telas/$nome.jpg" > /dev/null
             rm "build/telas/$nome.png"
           }
-          for tela in home library games vr controllers settings; do capturar "tela-$tela" -tela "$tela"; done
-          for cena in home runner space arena cinema lens; do capturar "cena-$cena" -experiencia "$cena"; done
-          for cena in home runner lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
+          for tela in home library games vr roblox controllers settings; do capturar "tela-$tela" -tela "$tela"; done
+          for cena in home apps runner space arena cinema; do capturar "cena-$cena" -experiencia "$cena"; done
+          for cena in home apps runner space lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
+          capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org
+          capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
 
       - name: Publicar telas
         run: |
@@ -117,21 +143,13 @@ jobs:
 
       - name: Resumir erros
         if: failure()
-        run: |
-          shopt -s nullglob
-          for log in build/*.log; do
-            erros=$(grep -E 'error:|Fatal error|\*\* .* FAILED' "$log" | sed "s#$PWD/##g" | sort -u | head -60 || true)
-            test -n "$erros" || erros=$(tail -40 "$log")
-            erros=${erros//'%'/'%25'}
-            echo "::error title=$(basename "$log")::${erros//$'\n'/'%0A'}"
-          done
+        run: bash .github/scripts/resumir-erros.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vr-box-os
+          name: testes
           path: |
-            build/*.ipa
             build/telas/*.jpg
             build/*.log
             build/Tests.xcresult

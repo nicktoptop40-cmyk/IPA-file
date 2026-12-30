@@ -31,10 +31,10 @@ final class VRHomeExperience: Experience {
         rig.body.simdPosition = SIMD3(0, 1.6, 0)
 
         let content: [(ExperienceKind, String)] = [
-            (.runner, "IconGames"), (.space, "IconVR"), (.arena, "IconSettings"), (.cinema, "IconApps")
+            (.apps, "IconApps"), (.runner, "IconGames"), (.space, "IconVR"), (.arena, "IconSettings"), (.cinema, "IconVR")
         ]
         for (index, entry) in content.enumerated() {
-            let yaw = (1.5 - Float(index)) * 0.62
+            let yaw = (1 - Float(index)) * 0.62
             let node = makeCard(entry.0, icon: entry.1)
             place(node, yaw: yaw, pitch: 0.03, distance: 2.9)
             scene.rootNode.addChildNode(node)
