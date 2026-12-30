@@ -1,4 +1,5 @@
 import QuartzCore
+import simd
 import UIKit
 
 /// Endereço digitado pelo usuário: site direto ou busca.
