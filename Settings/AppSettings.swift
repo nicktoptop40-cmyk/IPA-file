@@ -55,6 +55,8 @@ struct LensSettings: Codable, Equatable {
 }
 
 struct AppSettings: Codable, Equatable {
+    var hasPC: Bool { !pcHost.isEmpty && pcCode.count == 8 }
+
     var uses24HourClock = true
     var quality = GraphicsQuality.balanced
     var backgroundAnimation = true
@@ -77,6 +79,9 @@ struct AppSettings: Codable, Equatable {
     var headset = HeadsetModel.vrBox
     var lens = LensSettings.vrBox
     var spatialBar = SpatialBarDirection.standard
+    /// Endereço ou nome do PC com o driver do SteamVR, e o código dele.
+    var pcHost = ""
+    var pcCode = ""
 
     init() {}
 
@@ -109,5 +114,7 @@ struct AppSettings: Codable, Equatable {
         showsFPS = read(.showsFPS, default: false)
         lens = read(.lens, default: .vrBox)
         spatialBar = read(.spatialBar, default: .standard)
+        pcHost = read(.pcHost, default: "")
+        pcCode = read(.pcCode, default: "")
     }
 }

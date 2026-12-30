@@ -51,7 +51,7 @@ final class InterfaceTests: XCTestCase {
             + [BatteryReading(percent: 50, isCharging: true).symbolName]
             + ["iphone", "scope", "circle.grid.cross", "figure.seated.side", "rectangle.split.2x1",
                "rectangle.split.2x1.fill", "circle.dashed", "speaker.wave.2", "arrow.counterclockwise",
-               "eyeglasses", "macwindow", "hand.pinch", "hand.draw", "hand.point.up.left", "hand.raised.fill",
+               "eyeglasses", "macwindow", "desktopcomputer", "questionmark.circle", "hand.pinch", "hand.draw", "hand.point.up.left", "hand.raised.fill",
                "arrow.up.left.and.arrow.down.right", "arrow.up.forward.app", "arrow.down.circle", "keyboard", "shift",
                "delete.left", "rectangle.portrait.and.arrow.right", "exclamationmark.triangle.fill"]
         for name in names {

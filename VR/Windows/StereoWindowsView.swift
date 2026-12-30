@@ -74,6 +74,8 @@ final class StereoWindowsView: UIView {
         }
         slot.isHidden = false
         slot.clip.frame = eye.viewport
+        // Sem esta escala, a cópia do olho direito sai serrilhada.
+        window.view.layer.rasterizationScale = 2
         window.view.layer.minificationFilter = .trilinear
         slot.layer.zPosition = -CGFloat(window.placement.distance)
         window.view.layer.transform = first.transform

@@ -26,6 +26,7 @@ targets:
       - Tracking
       - Controllers
       - Games
+      - Link
       - Roblox
       - Settings
       - Assets
@@ -39,6 +40,9 @@ targets:
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: A câmera rastreia suas mãos e, no modo 6DOF, seus movimentos. Nenhuma imagem é gravada ou enviada.
+        NSLocalNetworkUsageDescription: O app se conecta ao SteamVR do seu PC para mostrar os jogos no headset.
+        NSBonjourServices:
+          - _vrboxos._tcp
         LSApplicationQueriesSchemes:
           - roblox
         UILaunchScreen:
@@ -63,7 +67,10 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests
+      - path: Tests
+        excludes: [Fixtures]
+      - path: Tests/Fixtures
+        buildPhase: resources
     dependencies:
       - target: VRBoxOS
     settings:

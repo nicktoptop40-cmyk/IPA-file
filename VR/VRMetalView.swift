@@ -27,6 +27,8 @@ final class VRMetalView: MTKView {
     private let commandQueue: MTLCommandQueue?
     private let sceneRenderer: SCNRenderer
     private var lensPipeline: MTLRenderPipelineState?
+    private var streamPipeline: MTLRenderPipelineState?
+    private var textureCache: CVMetalTextureCache?
     private var eyeTargets: [Eye: EyeTarget] = [:]
     private var lastTime = CACurrentMediaTime()
 
@@ -42,7 +44,9 @@ final class VRMetalView: MTKView {
         backgroundColor = role == .scene ? .black : .clear
         clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: role == .scene ? 1 : 0)
         sceneRenderer.autoenablesDefaultLighting = false
-        lensPipeline = makePipeline()
+        lensPipeline = makePipeline("lens_fragment")
+        streamPipeline = makePipeline("stream_fragment")
+        if let device { CVMetalTextureCacheCreate(nil, nil, device, nil, &textureCache) }
     }
 
     @available(*, unavailable)
@@ -50,11 +54,11 @@ final class VRMetalView: MTKView {
         fatalError("Use init(device:)")
     }
 
-    private func makePipeline() -> MTLRenderPipelineState? {
+    private func makePipeline(_ fragment: String) -> MTLRenderPipelineState? {
         guard let device, let library = device.makeDefaultLibrary() else { return nil }
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "lens_vertex")
-        descriptor.fragmentFunction = library.makeFunction(name: "lens_fragment")
+        descriptor.fragmentFunction = library.makeFunction(name: fragment)
         descriptor.colorAttachments[0].pixelFormat = colorPixelFormat
         return try? device.makeRenderPipelineState(descriptor: descriptor)
     }
@@ -79,7 +83,12 @@ final class VRMetalView: MTKView {
         let scene = role == .scene ? session.experience.scene : session.handScene
         if sceneRenderer.scene !== scene { sceneRenderer.scene = scene }
 
-        for eye in eyes {
+        // Com a imagem do PC, a cena do app não é desenhada.
+        let stream = role == .scene ? (session.experience as? PCExperience)?.frame : nil
+        let planes = stream.map { streamPlanes($0.image) } ?? []
+        let showsStream = planes.count == 2 && streamPipeline != nil
+
+        for eye in eyes where !showsStream {
             guard let target = target(for: eye, size: size) else { return }
             sceneRenderer.pointOfView = !isStereo ? rig.centerCamera : (eye == .left ? rig.leftCamera : rig.rightCamera)
             sceneRenderer.render(
@@ -94,7 +103,7 @@ final class VRMetalView: MTKView {
             buffer.commit()
             return
         }
-        encoder.setRenderPipelineState(lensPipeline)
+        encoder.setRenderPipelineState(showsStream ? streamPipeline ?? lensPipeline : lensPipeline)
         let lens = session.context.store.settings.lens
         for (index, eye) in eyes.enumerated() {
             var uniforms = LensUniforms()
@@ -108,11 +117,26 @@ final class VRMetalView: MTKView {
                 originX: Double(CGFloat(index) * eyeWidth), originY: 0,
                 width: Double(eyeWidth), height: Double(size.height), znear: 0, zfar: 1
             ))
-            encoder.setFragmentTexture(eyeTargets[eye]?.color, index: 0)
+            if showsStream, let stream {
+                let vertical = Float(tan((isStereo ? lens.fieldOfView : ExperienceSession.monoFieldOfView) * .pi / 360))
+                var streamUniforms = StreamUniforms(
+                    turn: simd_float3x3(stream.orientation.inverse * rig.head.simdOrientation),
+                    view: SIMD2(vertical * Float(size.width / size.height), vertical),
+                    frame: stream.tangent, side: eye == .left ? 0 : 1
+                )
+                for (plane, texture) in planes.enumerated() {
+                    encoder.setFragmentTexture(CVMetalTextureGetTexture(texture), index: plane)
+                }
+                encoder.setFragmentBytes(&streamUniforms, length: MemoryLayout<StreamUniforms>.stride, index: 1)
+            } else {
+                encoder.setFragmentTexture(eyeTargets[eye]?.color, index: 0)
+            }
             encoder.setFragmentBytes(&uniforms, length: MemoryLayout<LensUniforms>.stride, index: 0)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
         encoder.endEncoding()
+        // As texturas do vídeo precisam existir até a placa terminar.
+        if showsStream { buffer.addCompletedHandler { _ in withExtendedLifetime(planes) {} } }
         if presentsWithTransaction {
             // Cena e janelas do Core Animation aparecem no mesmo quadro.
             buffer.commit()
@@ -121,6 +145,19 @@ final class VRMetalView: MTKView {
         } else {
             buffer.present(drawable)
             buffer.commit()
+        }
+    }
+
+    /// Planos de brilho e de cor do vídeo, sem copiar a imagem.
+    private func streamPlanes(_ image: CVPixelBuffer) -> [CVMetalTexture] {
+        guard let textureCache, CVPixelBufferGetPlaneCount(image) == 2 else { return [] }
+        return [MTLPixelFormat.r8Unorm, .rg8Unorm].enumerated().compactMap { plane, format in
+            var texture: CVMetalTexture?
+            CVMetalTextureCacheCreateTextureFromImage(
+                nil, textureCache, image, nil, format, CVPixelBufferGetWidthOfPlane(image, plane),
+                CVPixelBufferGetHeightOfPlane(image, plane), plane, &texture
+            )
+            return texture
         }
     }
 

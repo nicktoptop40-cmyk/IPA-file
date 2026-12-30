@@ -9,6 +9,14 @@ struct LensUniforms: Equatable {
     var scale: Float = 1
 }
 
+/// Mesmo layout de `StreamUniforms` em Lens.metal.
+struct StreamUniforms {
+    var turn: simd_float3x3
+    var view: SIMD2<Float>
+    var frame: SIMD2<Float>
+    var side: Float
+}
+
 enum Eye: CaseIterable {
     case left, right
 }

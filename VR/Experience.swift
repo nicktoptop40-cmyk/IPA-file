@@ -1,7 +1,7 @@
 import SceneKit
 
 enum ExperienceKind: String, CaseIterable, Identifiable {
-    case home, apps, runner, space, arena, cinema, lens
+    case home, apps, pc, runner, space, arena, cinema, lens
 
     var id: Self { self }
 
@@ -9,6 +9,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Central VR"
         case .apps: "Apps no VR"
+        case .pc: "Roblox pelo PC"
         case .runner: "Neon Runner"
         case .space: "Space Explorer"
         case .arena: "VR Arena"
@@ -21,6 +22,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Painéis flutuantes e seleção pelo olhar"
         case .apps: "Sites em janelas que você move com a mão"
+        case .pc: "O SteamVR do seu PC dentro do headset"
         case .runner: "Corrida infinita entre prédios neon"
         case .space: "Voe entre planetas e descubra todos"
         case .arena: "Teste orientação, calibração e botões"
@@ -35,7 +37,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .space: .exploration
         case .arena: .training
         case .cinema: .video
-        case .home, .apps, .lens: nil
+        case .home, .apps, .pc, .lens: nil
         }
     }
 
@@ -46,6 +48,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         switch self {
         case .home: VRHomeExperience(context: context)
         case .apps: AppsExperience(context: context)
+        case .pc: PCExperience(context: context)
         case .runner: RunnerExperience(context: context)
         case .space: SpaceExperience(context: context)
         case .arena: ArenaExperience(context: context)
@@ -76,7 +79,7 @@ struct ExperienceContext {
     var services: AppServices
     var store: SettingsStore
     var library: LibraryStore
-    /// Site aberto ao entrar em Apps no VR.
+    /// Site aberto em Apps no VR, ou jogo do Roblox aberto no PC.
     var initialURL: URL?
 
     func play(_ effect: SoundEffect) {
@@ -98,6 +101,7 @@ struct FrameContext {
     var swipe = 0
     var activatedTarget: String?
     var pointers: [Pointer] = []
+    var hands = HandFrame()
 }
 
 @MainActor

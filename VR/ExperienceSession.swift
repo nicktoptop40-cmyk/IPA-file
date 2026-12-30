@@ -93,7 +93,7 @@ final class ExperienceSession {
         experience.update(FrameContext(
             elapsed: elapsed, pose: pose, input: input, previousInput: previousInput,
             isSelected: isSelecting && activated == nil, isHolding: isHolding, swipe: pendingSwipe,
-            activatedTarget: activated, pointers: pointers
+            activatedTarget: activated, pointers: pointers, hands: hands
         ))
         models.update(
             input, hands: hands, pointers: pointers.filter { $0.source != .gaze }, showsResting: kind == .arena
@@ -142,7 +142,8 @@ final class ExperienceSession {
         pointers: [Pointer], rig: ViewerRig, isSelecting: Bool, elapsed: Float, settings: AppSettings
     ) -> String? {
         var targets = experience.gazeTargets
-        if isStereo {
+        // Na imagem do PC o botão Sair não aparece, então não pode ser acionado.
+        if isStereo, (experience as? PCExperience)?.frame == nil {
             targets.append(GazeTarget(id: Self.exitTarget, position: exitPanel.node.simdWorldPosition, radius: 0.2))
         }
         var eye = rig.eyePosition

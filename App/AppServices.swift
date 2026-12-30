@@ -9,6 +9,7 @@ final class AppServices {
     let controllers = ControllerHub()
     let tracker = HeadTracker()
     let hands = HandTracker()
+    let pc = PCLink()
     let sound = SoundEngine()
     let capabilities = DeviceCapabilities.detect()
 

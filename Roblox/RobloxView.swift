@@ -5,15 +5,18 @@ struct RobloxView: View {
     @Environment(LibraryStore.self) private var library
     @Environment(AppServices.self) private var services
     @Environment(AppRouter.self) private var router
+    @Environment(SettingsStore.self) private var store
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @State private var isInstalled = false
     @State private var icons: [Int: URL] = [:]
     @State private var isAdding = false
     @State private var hasFailed = false
+    @State private var chosen: RobloxPlace?
 
     var body: some View {
-        SectionScreen(title: "Roblox", subtitle: "Entre nas experiências pelo app oficial") {
+        SectionScreen(title: "Roblox", subtitle: "Em VR pelo seu PC, ou no app do iPhone") {
+            PCPanel()
             status
             HStack {
                 Text("Experiências").font(NeonTheme.display(.title3))
@@ -26,14 +29,14 @@ struct RobloxView: View {
             .padding(.horizontal, 20)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
                 ForEach(library.robloxPlaces) { place in
-                    PlaceCard(place: place, icon: icons[place.id], isEnabled: isInstalled) { launch(place) }
+                    PlaceCard(place: place, icon: icons[place.id], isEnabled: isInstalled || hasPC) { choose(place) }
                 }
             }
             .padding(.horizontal, 20)
             VStack(alignment: .leading, spacing: 12) {
                 Text("Como funciona").font(.headline)
-                Label("O jogo abre em tela cheia no app do Roblox, com a imagem normal.", systemImage: "rectangle.portrait.and.arrow.right")
-                Label("Tire o iPhone do headset para jogar: o Roblox não divide a tela no iPhone.", systemImage: "iphone")
+                Label("Pelo PC: o Roblox roda no computador, em VR, e a imagem vem para o headset. O som sai no PC.", systemImage: "desktopcomputer")
+                Label("Pelo iPhone: abre em tela cheia no app do Roblox, fora do headset.", systemImage: "iphone")
                 Label(
                     services.controllers.names.first.map { "\($0) conectado: também funciona no Roblox." }
                         ?? "Um controle Bluetooth pareado no iPhone também funciona no Roblox.",
@@ -47,6 +50,10 @@ struct RobloxView: View {
         .onChange(of: scenePhase) { _, phase in if phase == .active { refresh() } }
         .task(id: library.robloxPlaces.map(\.id)) { icons = await RobloxAPI.icons(for: library.robloxPlaces.map(\.id)) }
         .sheet(isPresented: $isAdding) { NewPlaceView() }
+        .confirmationDialog(chosen?.name ?? "", isPresented: isChoosing, titleVisibility: .visible, presenting: chosen) { place in
+            Button("Jogar em VR pelo PC") { router.launch(.pc, stereo: true, url: place.launchURL) }
+            Button("Abrir no iPhone") { launch(place) }
+        }
         .alert("O Roblox não abriu", isPresented: $hasFailed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -79,6 +86,22 @@ struct RobloxView: View {
 
     private func refresh() {
         isInstalled = UIApplication.shared.canOpenURL(RobloxPlace.appURL)
+    }
+
+    private var hasPC: Bool { store.settings.hasPC }
+
+    private var isChoosing: Binding<Bool> {
+        Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } })
+    }
+
+    private func choose(_ place: RobloxPlace) {
+        if hasPC, isInstalled {
+            chosen = place
+        } else if hasPC {
+            router.launch(.pc, stereo: true, url: place.launchURL)
+        } else {
+            launch(place)
+        }
     }
 
     private func launch(_ place: RobloxPlace) {

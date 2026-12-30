@@ -19,7 +19,7 @@ struct VRBoxOSApp: App {
                 .preferredColorScheme(.light)
                 .task {
                     services.start()
-                    LaunchOptions.apply(to: router)
+                    LaunchOptions.apply(to: router, store: settings)
                 }
         }
     }
