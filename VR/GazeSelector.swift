@@ -12,8 +12,9 @@ struct GazeSelector {
     private(set) var current: String?
     /// 0...1 do tempo de permanência.
     private(set) var progress: Float = 0
-    /// Depois de ativar, é preciso desviar o olhar para ativar de novo.
+    /// Depois de ativar, e ao entrar na cena, é preciso desviar o olhar para a permanência contar.
     private var isSpent = false
+    private var hasStarted = false
 
     mutating func update(
         targets: [GazeTarget], eye: SIMD3<Float>, gaze: SIMD3<Float>, isSelecting: Bool,
@@ -23,10 +24,11 @@ struct GazeSelector {
         if hit != current {
             current = hit
             progress = 0
-            isSpent = false
+            isSpent = !hasStarted
         }
-        guard let hit, !isSpent else { return nil }
-        progress = min(progress + elapsed / max(dwell, 0.1), 1)
+        hasStarted = true
+        guard let hit else { return nil }
+        if !isSpent { progress = min(progress + elapsed / max(dwell, 0.1), 1) }
         guard progress >= 1 || isSelecting else { return nil }
         progress = 0
         isSpent = true

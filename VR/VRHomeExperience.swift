@@ -34,7 +34,7 @@ final class VRHomeExperience: Experience {
             (.apps, "IconApps"), (.runner, "IconGames"), (.space, "IconVR"), (.arena, "IconSettings"), (.cinema, "IconVR")
         ]
         for (index, entry) in content.enumerated() {
-            let yaw = (1 - Float(index)) * 0.62
+            let yaw = [0, 0.62, -0.62, 1.24, -1.24][index] as Float
             let node = makeCard(entry.0, icon: entry.1)
             place(node, yaw: yaw, pitch: 0.03, distance: 2.9)
             scene.rootNode.addChildNode(node)

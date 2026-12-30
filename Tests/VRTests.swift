@@ -39,6 +39,9 @@ final class VRTests: XCTestCase {
         func step(_ gaze: SIMD3<Float>, select: Bool = false) -> String? {
             selector.update(targets: [target], eye: .zero, gaze: gaze, isSelecting: select, elapsed: 0.5, dwell: 1)
         }
+        // Ao entrar já olhando para o alvo, nada abre sozinho.
+        for _ in 0..<5 { XCTAssertNil(step(SIMD3(0, 0, -1))) }
+        XCTAssertNil(step(SIMD3(1, 0, 0)))
         XCTAssertNil(step(SIMD3(0, 0, -1)))
         XCTAssertEqual(step(SIMD3(0, 0, -1)), "a")
         XCTAssertNil(step(SIMD3(0, 0, -1)))
@@ -83,13 +86,24 @@ final class VRTests: XCTestCase {
         for kind in ExperienceKind.allCases {
             let session = ExperienceSession(kind: kind, isStereo: true, context: context)
             for frame in 0..<120 {
-                if frame % 40 == 20 { session.tap() }
+                // Na central, um toque abre o cartão à frente: é testado à parte.
+                if frame % 40 == 20, kind != .home { session.tap() }
                 session.step(elapsed: 1 / 60, interface: .landscapeRight)
             }
             XCTAssertEqual(session.kind, kind)
             XCTAssertFalse(session.experience.scene.rootNode.childNodes.isEmpty)
             session.close()
         }
+    }
+
+    func testTapInHomeOpensAppsInFront() {
+        let session = ExperienceSession(kind: .home, isStereo: true, context: makeContext())
+        session.step(elapsed: 1 / 60, interface: .landscapeRight)
+        session.tap()
+        session.step(elapsed: 1 / 60, interface: .landscapeRight)
+        XCTAssertEqual(session.kind, .apps)
+        XCTAssertNotNil(session.windows)
+        session.close()
     }
 
     /// Desenha as duas imagens fora da tela e confere que não saem pretas nem iguais.

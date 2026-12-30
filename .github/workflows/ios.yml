@@ -111,6 +111,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/testes.log
 
       - name: Capturar telas
+        if: (success() || failure()) && env.SIM_UDID != ''
         run: |
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl install "$SIM_UDID" build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
@@ -132,6 +133,7 @@ jobs:
           capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
 
       - name: Publicar telas
+        if: success() || failure()
         run: |
           cd build/telas
           git init -q -b telas
