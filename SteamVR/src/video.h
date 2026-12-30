@@ -35,13 +35,14 @@ struct Layer {
 // Codificador H.264 do Windows: o da placa de vídeo quando existe, senão o do processador.
 class Encoder {
 public:
-    bool Start(int width, int height, int fps, int bitrate);
+    bool Start(int width, int height, int fps, int bitrate, bool allowHardware);
     void Stop();
     // `nv12` tem width * height * 3 / 2 bytes.
     bool Encode(const std::vector<uint8_t>& nv12, bool forceKeyframe, std::vector<uint8_t>& out, bool& isKeyframe);
     bool IsHardware() const { return isAsync_; }
 
 private:
+    bool Fail(const char* step, HRESULT result);
     bool Open(IMFActivate* activate, bool isAsync);
     bool Configure();
     bool Feed(const std::vector<uint8_t>& nv12);
@@ -52,6 +53,7 @@ private:
     int64_t frame_ = 0;
     bool isAsync_ = false;
     int needInput_ = 0, haveOutput_ = 0;
+    int reported_ = 0;
     ComPtr<IMFTransform> transform_;
     ComPtr<IMFMediaEventGenerator> events_;
     ComPtr<ICodecAPI> codec_;

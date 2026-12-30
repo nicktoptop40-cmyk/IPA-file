@@ -26,13 +26,20 @@ static void SetValue(ICodecAPI* codec, const GUID& key, ULONG value, bool isBool
     codec->SetValue(&key, &variant);
 }
 
-bool Encoder::Start(int width, int height, int fps, int bitrate) {
+// Registra os primeiros erros, sem encher o log a cada quadro.
+bool Encoder::Fail(const char* step, HRESULT result) {
+    if (reported_++ < 12) Log("vrboxos: codificador, %s: %08x", step, (unsigned)result);
+    return false;
+}
+
+bool Encoder::Start(int width, int height, int fps, int bitrate, bool allowHardware) {
     width_ = width;
     height_ = height;
     fps_ = fps;
     bitrate_ = bitrate;
     MFT_REGISTER_TYPE_INFO output = {MFMediaType_Video, MFVideoFormat_H264};
     for (bool isHardware : {true, false}) {
+        if (isHardware && !allowHardware) continue;
         IMFActivate** list = nullptr;
         UINT32 count = 0;
         UINT32 flags = MFT_ENUM_FLAG_SORTANDFILTER | (isHardware ? MFT_ENUM_FLAG_HARDWARE : MFT_ENUM_FLAG_SYNCMFT);
@@ -68,7 +75,8 @@ bool Encoder::Configure() {
         if (isAsync_) attributes->SetUINT32(MF_TRANSFORM_ASYNC_UNLOCK, TRUE);
         attributes->SetUINT32(MF_LOW_LATENCY, TRUE);
     }
-    if (isAsync_ && FAILED(transform_.As(&events_))) return false;
+    HRESULT result = isAsync_ ? transform_.As(&events_) : S_OK;
+    if (FAILED(result)) return Fail("eventos", result);
     transform_.As(&codec_);
     SetValue(codec_.Get(), CODECAPI_AVEncCommonRateControlMode, eAVEncCommonRateControlMode_CBR);
     SetValue(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate, bitrate_);
@@ -87,7 +95,8 @@ bool Encoder::Configure() {
     MFSetAttributeSize(output.Get(), MF_MT_FRAME_SIZE, width_, height_);
     MFSetAttributeRatio(output.Get(), MF_MT_FRAME_RATE, fps_, 1);
     MFSetAttributeRatio(output.Get(), MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
-    if (FAILED(transform_->SetOutputType(0, output.Get(), 0))) return false;
+    result = transform_->SetOutputType(0, output.Get(), 0);
+    if (FAILED(result)) return Fail("formato de saida", result);
 
     MFCreateMediaType(&input);
     input->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
@@ -96,7 +105,8 @@ bool Encoder::Configure() {
     MFSetAttributeSize(input.Get(), MF_MT_FRAME_SIZE, width_, height_);
     MFSetAttributeRatio(input.Get(), MF_MT_FRAME_RATE, fps_, 1);
     MFSetAttributeRatio(input.Get(), MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
-    if (FAILED(transform_->SetInputType(0, input.Get(), 0))) return false;
+    result = transform_->SetInputType(0, input.Get(), 0);
+    if (FAILED(result)) return Fail("formato de entrada", result);
 
     ComPtr<IMFMediaType> current;
     UINT32 size = 0;
@@ -105,8 +115,9 @@ bool Encoder::Configure() {
         parameters_.resize(size);
         current->GetBlob(MF_MT_MPEG_SEQUENCE_HEADER, parameters_.data(), size, nullptr);
     }
-    if (FAILED(transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0))) return false;
-    return SUCCEEDED(transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0));
+    result = transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0);
+    if (SUCCEEDED(result)) result = transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0);
+    return SUCCEEDED(result) || Fail("inicio", result);
 }
 
 void Encoder::Stop() {
@@ -127,7 +138,8 @@ bool Encoder::NextEvent(MediaEventType& type, DWORD timeout) {
         ComPtr<IMFMediaEvent> event;
         HRESULT result = events_->GetEvent(MF_EVENT_FLAG_NO_WAIT, &event);
         if (SUCCEEDED(result)) return SUCCEEDED(event->GetType(&type));
-        if (result != MF_E_NO_EVENTS_AVAILABLE || GetTickCount64() >= limit) return false;
+        if (result != MF_E_NO_EVENTS_AVAILABLE) return Fail("evento", result);
+        if (GetTickCount64() >= limit) return false;
         Sleep(1);
     }
 }
@@ -145,7 +157,8 @@ bool Encoder::Feed(const std::vector<uint8_t>& nv12) {
     LONGLONG duration = 10000000 / fps_;
     sample->SetSampleTime(frame_++ * duration);
     sample->SetSampleDuration(duration);
-    return SUCCEEDED(transform_->ProcessInput(0, sample.Get(), 0));
+    HRESULT result = transform_->ProcessInput(0, sample.Get(), 0);
+    return SUCCEEDED(result) || Fail("entrada", result);
 }
 
 bool Encoder::Drain(std::vector<uint8_t>& out, bool& isKeyframe) {
@@ -169,7 +182,8 @@ bool Encoder::Drain(std::vector<uint8_t>& out, bool& isKeyframe) {
         if (output.pSample && output.pSample != own.Get()) output.pSample->Release();
         return false;
     }
-    if (FAILED(result) || !output.pSample) return false;
+    if (result == MF_E_TRANSFORM_NEED_MORE_INPUT) return false;
+    if (FAILED(result) || !output.pSample) return Fail("saida", result);
 
     ComPtr<IMFSample> sample;
     if (output.pSample == own.Get()) sample = own; else sample.Attach(output.pSample);
@@ -199,7 +213,7 @@ bool Encoder::Encode(const std::vector<uint8_t>& nv12, bool forceKeyframe, std::
     if (isAsync_) {
         MediaEventType type;
         while (needInput_ == 0) {
-            if (!NextEvent(type, 500)) return false;
+            if (!NextEvent(type, 500)) return Fail("sem pedido de quadro", 0);
             if (type == METransformNeedInput) needInput_++;
             if (type == METransformHaveOutput) haveOutput_++;
         }
@@ -218,7 +232,7 @@ bool Encoder::Encode(const std::vector<uint8_t>& nv12, bool forceKeyframe, std::
         if (!Feed(nv12)) return false;
         while (Drain(out, isKeyframe)) {}
     }
-    if (out.empty()) return false;
+    if (out.empty()) return Fail("quadro sem saida", 0);
     if (isKeyframe && !HasParameters(out) && !parameters_.empty()) {
         out.insert(out.begin(), parameters_.begin(), parameters_.end());
     }
@@ -560,7 +574,8 @@ void VideoPipeline::EncodeLoop() {
     timeBeginPeriod(1);
     {
         Encoder encoder;
-        bool isOpen = encoder.Start(eye_ * 2, eye_, fps_, bitrate_);
+        bool allowHardware = true, hasWorked = false;
+        bool isOpen = encoder.Start(eye_ * 2, eye_, fps_, bitrate_, allowHardware);
         int failures = 0;
         std::vector<uint8_t> nv12, data;
         while (running_ && isOpen) {
@@ -582,13 +597,17 @@ void VideoPipeline::EncodeLoop() {
             bool force = wantsKeyframe_.exchange(false), isKeyframe = false;
             if (encoder.Encode(nv12, force, data, isKeyframe)) {
                 failures = 0;
+                hasWorked = true;
                 sink_(data, isKeyframe, orientation);
             } else {
                 if (force) wantsKeyframe_ = true;
-                if (++failures > 30) {
+                if (++failures > (hasWorked ? 30 : 4)) {
                     Log("vrboxos: reiniciando o codificador");
                     failures = 0;
-                    isOpen = encoder.Start(eye_ * 2, eye_, fps_, bitrate_);
+                    // Se a placa de vídeo nunca entregou um quadro, passa para o processador.
+                    if (!hasWorked) allowHardware = false;
+                    wantsKeyframe_ = true;
+                    isOpen = encoder.Start(eye_ * 2, eye_, fps_, bitrate_, allowHardware);
                 }
             }
         }
