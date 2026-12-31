@@ -25,7 +25,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Painel principal"
         case .library: "Sites em janelas e atalhos"
-        case .games: "Três jogos próprios e cinema"
+        case .games: "Quatro jogos próprios e cinema"
         case .vr: "Tela dividida para VR Box"
         case .roblox: "Entre direto nas experiências"
         case .controllers: "Modelos 3D e teste de botões"

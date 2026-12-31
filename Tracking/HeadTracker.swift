@@ -115,6 +115,12 @@ final class HeadTracker {
             let session = ARSession()
             let configuration = ARWorldTrackingConfiguration()
             configuration.worldAlignment = .gravity
+            // A ultra-angular, quando o ARKit a oferece, mantém as mãos visíveis perto do corpo.
+            if settings.handTracking, let wide = ARWorldTrackingConfiguration.supportedVideoFormats.first(
+                where: { $0.captureDeviceType == .builtInUltraWideCamera }
+            ) {
+                configuration.videoFormat = wide
+            }
             session.run(configuration)
             arSession = session
         }

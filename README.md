@@ -16,7 +16,7 @@ Tudo abaixo compila e passa nos testes automáticos no simulador. Nada foi testa
 | Roblox pelo PC | O Roblox roda em VR no computador, pelo SteamVR; a imagem vem para o headset e a cabeça, as mãos e a pinça voltam para o jogo |
 | Roblox no iPhone | Abre experiências no app oficial, que precisa estar instalado |
 | Headsets | Perfis para VR Box 2.0, VR Shinecon e Gear VR, com calibração |
-| Experiências | Neon Runner, Space Explorer, VR Arena e Cinema |
+| Experiências | Apple Gorilla Z, Neon Runner, Space Explorer, VR Arena e Cinema |
 | IPA | O CI gera uma IPA sem assinatura. O fluxo com assinatura nunca foi executado |
 
 ## Pastas
@@ -52,6 +52,18 @@ Para compilar e instalar, veja [Documentation/COMPILAR_IPA.md](Documentation/COM
 - 3DOF mede só a direção do olhar. 6DOF usa o ARKit e a câmera traseira.
 - Os fabricantes não publicam a distorção das lentes. Os valores dos perfis são estimativas para calibrar.
 - As bordas das janelas de apps seguem a lente só nos cantos.
+
+## Apple Gorilla Z
+
+Pega-pega de gorilas em três mapas próprios, com cinco adversários controlados pelo app.
+
+- **Andar:** a mão que encosta em algo gruda, e puxar leva o corpo. Empurrar com força pula. Vale para chão, parede e árvore.
+- **Rastreamento:** o jogo liga o 6DOF (ARKit) sozinho quando o iPhone permite. A câmera do headset precisa estar descoberta.
+- **Sem as mãos:** analógico esquerdo anda, direito gira e A pula. Segurar a tela também anda.
+- **Rounds:** três de 90 segundos, um por mapa. Um gorila começa em lava, e quem é pego também passa a pegar.
+- **Modelos próprios:** em Jogos, "Usar meus mapas" aceita `GorilaCanyon`, `GorilaCavernas`, `GorilaFloresta`, `GorilaLobby` e `GorilaJogador` em `.usdz`. Eles ficam só no aparelho. Colisão e caminhos saem da própria malha.
+
+Os modelos vêm de `Blender/scripts/build_gorilla.py`. A ideia de andar com os braços segue a locomoção publicada pela Another Axiom; código e arte daqui são próprios, sem ligação com ela.
 
 ## Roblox em VR pelo PC
 

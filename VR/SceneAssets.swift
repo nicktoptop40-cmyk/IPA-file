@@ -20,8 +20,10 @@ enum SceneAssets {
         if let cached = models[name] { return cached.clone() }
         let container = SCNNode()
         container.name = name
-        if let url = Bundle.main.url(forResource: name, withExtension: "usdz"),
-           let scene = try? SCNScene(url: url, options: nil) {
+        // Modelo trazido pelo usuário primeiro; se ele não abrir, vale o do app.
+        let files = [GorillaPack.url(for: name), Bundle.main.url(forResource: name, withExtension: "usdz")]
+        let scenes = files.lazy.compactMap { $0 }.compactMap { try? SCNScene(url: $0, options: nil) }
+        if let scene = scenes.first {
             for child in scene.rootNode.childNodes {
                 container.addChildNode(child)
             }
@@ -34,6 +36,9 @@ enum SceneAssets {
         models[name] = container
         return container.clone()
     }
+
+    /// Descarta a cópia em memória, para ler o arquivo de novo.
+    static func forget(_ name: String) { models[name] = nil }
 
     /// Copia uma peça do modelo, já na orientação do SceneKit e com a origem no próprio pivô.
     static func part(_ part: String, of name: String) -> SCNNode {

@@ -1,7 +1,7 @@
 import SceneKit
 
 enum ExperienceKind: String, CaseIterable, Identifiable {
-    case home, apps, pc, runner, space, arena, cinema, lens
+    case home, apps, pc, gorilla, runner, space, arena, cinema, lens
 
     var id: Self { self }
 
@@ -10,6 +10,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .home: "Central VR"
         case .apps: "Apps no VR"
         case .pc: "Roblox pelo PC"
+        case .gorilla: "Apple Gorilla Z"
         case .runner: "Neon Runner"
         case .space: "Space Explorer"
         case .arena: "VR Arena"
@@ -23,6 +24,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .home: "Painéis flutuantes e seleção pelo olhar"
         case .apps: "Sites em janelas que você move com a mão"
         case .pc: "O SteamVR do seu PC dentro do headset"
+        case .gorilla: "Ande com os braços e fuja da lava"
         case .runner: "Corrida infinita entre prédios neon"
         case .space: "Voe entre planetas e descubra todos"
         case .arena: "Teste orientação, calibração e botões"
@@ -33,13 +35,16 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
 
     var category: GameCategory? {
         switch self {
-        case .runner: .action
+        case .gorilla, .runner: .action
         case .space: .exploration
         case .arena: .training
         case .cinema: .video
         case .home, .apps, .pc, .lens: nil
         }
     }
+
+    /// Jogos em que o corpo se move pedem posição, não só giro da cabeça.
+    var prefersSixDOF: Bool { self == .gorilla }
 
     var coverName: String { "cover_\(rawValue)" }
 
@@ -49,6 +54,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .home: VRHomeExperience(context: context)
         case .apps: AppsExperience(context: context)
         case .pc: PCExperience(context: context)
+        case .gorilla: GorillaExperience(context: context)
         case .runner: RunnerExperience(context: context)
         case .space: SpaceExperience(context: context)
         case .arena: ArenaExperience(context: context)
@@ -104,6 +110,11 @@ struct FrameContext {
     var hands = HandFrame()
 }
 
+/// Onde fica o botão Sair no headset.
+enum ExitPlacement {
+    case floor, above
+}
+
 @MainActor
 protocol Experience: AnyObject {
     var scene: SCNScene { get }
@@ -111,6 +122,9 @@ protocol Experience: AnyObject {
     var gazeTargets: [GazeTarget] { get }
     /// Outra experiência pedida de dentro desta.
     var nextKind: ExperienceKind? { get }
+    /// Falso quando a experiência desenha as próprias mãos.
+    var showsControllers: Bool { get }
+    var exitPlacement: ExitPlacement { get }
     func update(_ frame: FrameContext)
     func stop()
 }
@@ -118,5 +132,7 @@ protocol Experience: AnyObject {
 extension Experience {
     var gazeTargets: [GazeTarget] { [] }
     var nextKind: ExperienceKind? { nil }
+    var showsControllers: Bool { true }
+    var exitPlacement: ExitPlacement { .floor }
     func stop() {}
 }

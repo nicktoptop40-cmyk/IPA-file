@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct GamesView: View {
     @Environment(LibraryStore.self) private var library
@@ -69,6 +70,7 @@ private struct GameCard: View {
                         router.launch(game, stereo: true)
                     }
                 }
+                if game == .gorilla { GorillaPackControls() }
             }
             .padding(16)
         }
@@ -81,8 +83,43 @@ private struct GameCard: View {
         guard best > 0 else { return nil }
         switch game {
         case .space: return "\(best) de \(SpaceFlight.planets.count) planetas descobertos"
+        case .gorilla: return "Melhor partida: \(best) pontos"
         case .arena: return "Melhor precisão: \(best) pontos"
         default: return "Recorde: \(best) pontos"
         }
+    }
+}
+
+/// Troca os mapas e o gorila pelos arquivos do usuário.
+private struct GorillaPackControls: View {
+    @State private var isPicking = false
+    @State private var message: String?
+    @State private var installed = GorillaPack.installed.count
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                SecondaryButton(title: "Usar meus mapas", symbolName: "folder") { isPicking = true }
+                if installed > 0 {
+                    SecondaryButton(title: "Voltar aos do app", symbolName: "arrow.counterclockwise") {
+                        GorillaPack.remove()
+                        refresh("Mapas do app de volta.")
+                    }
+                }
+            }
+            Text(message ?? (installed > 0 ? "\(installed) modelos seus em uso." : "Escolha os arquivos Gorila….usdz do seu pacote."))
+                .font(.footnote)
+                .foregroundStyle(NeonTheme.inkSoft)
+        }
+        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.usdz], allowsMultipleSelection: true) { result in
+            guard case .success(let files) = result else { return }
+            let count = GorillaPack.install(files)
+            refresh(count == 0 ? "Nenhum arquivo do pacote. Os nomes começam com Gorila." : "\(count) modelos instalados.")
+        }
+    }
+
+    private func refresh(_ text: String) {
+        message = text
+        installed = GorillaPack.installed.count
     }
 }

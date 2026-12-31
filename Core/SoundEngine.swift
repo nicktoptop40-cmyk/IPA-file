@@ -1,7 +1,7 @@
 import AVFoundation
 
 enum SoundEffect: CaseIterable {
-    case select, collect, jump, crash, discover
+    case select, collect, jump, crash, discover, step
 
     /// Notas em hertz, tocadas em sequência, e a duração de cada uma em segundos.
     var notes: (frequencies: [Double], length: Double) {
@@ -10,6 +10,7 @@ enum SoundEffect: CaseIterable {
         case .collect: ([1175, 1568], 0.06)
         case .jump: ([392, 523, 659], 0.04)
         case .crash: ([196, 147, 98], 0.12)
+        case .step: ([150, 95], 0.035)
         case .discover: ([523, 659, 784, 1047], 0.11)
         }
     }

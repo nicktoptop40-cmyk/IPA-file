@@ -129,8 +129,11 @@ jobs:
             rm "build/telas/$nome.png"
           }
           for tela in home library games vr roblox controllers settings; do capturar "tela-$tela" -tela "$tela"; done
-          for cena in home apps runner space arena cinema; do capturar "cena-$cena" -experiencia "$cena"; done
+          for cena in home apps gorilla runner space arena cinema; do capturar "cena-$cena" -experiencia "$cena"; done
           for cena in home apps runner space lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
+          for mapa in canyon caves forest; do capturar "gorila-$mapa" -experiencia gorilla -mapa "$mapa"; done
+          capturar vr-gorila-sala -experiencia gorilla -estereo YES
+          capturar vr-gorila -experiencia gorilla -estereo YES -mapa canyon
           capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org
           capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
           # Um PC de mentira repete um quadro gravado do driver real, pela mesma porta e protocolo.

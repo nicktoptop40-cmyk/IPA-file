@@ -1,3 +1,4 @@
+import ARKit
 import Observation
 import SceneKit
 import UIKit
@@ -27,6 +28,8 @@ final class ExperienceSession {
     @ObservationIgnored let handScene = SkyStyle.white.makeScene()
     @ObservationIgnored let handRig = ViewerRig(farPlane: 10)
 
+    /// Modo de rastreamento em uso, que pode ser outro que não o dos ajustes.
+    @ObservationIgnored private var activeTracking: TrackingMode?
     @ObservationIgnored private var hasTapped = false
     @ObservationIgnored private var pendingSwipe = 0
     @ObservationIgnored private var previousInput = ControllerInput()
@@ -58,6 +61,21 @@ final class ExperienceSession {
         self.kind = kind
         attachOverlays()
         if kind.category != nil { context.library.recordGame(kind) }
+        if let activeTracking, activeTracking != trackingSettings.trackingMode { startTracking() }
+    }
+
+    /// Ajustes do usuário, com 6DOF nos jogos que pedem e quando o iPhone permite.
+    private var trackingSettings: AppSettings {
+        var settings = context.store.settings
+        if kind.prefersSixDOF, ARWorldTrackingConfiguration.isSupported { settings.trackingMode = .sixDOF }
+        return settings
+    }
+
+    func startTracking() {
+        let settings = trackingSettings
+        activeTracking = settings.trackingMode
+        context.services.tracker.start(settings: settings)
+        context.services.hands.start(settings: settings)
     }
 
     func tap() { hasTapped = true }
@@ -98,6 +116,8 @@ final class ExperienceSession {
         models.update(
             input, hands: hands, pointers: pointers.filter { $0.source != .gaze }, showsResting: kind == .arena
         )
+        models.root.isHidden = !experience.showsControllers
+        placeExit()
         handRig.configure(lens: settings.lens, monoFieldOfView: Self.monoFieldOfView)
         handRig.body.simdTransform = rig.body.simdTransform
         handRig.apply(pose)
@@ -180,8 +200,18 @@ final class ExperienceSession {
         experience.rig.head.addChildNode(reticle)
         experience.rig.body.addChildNode(exitPanel.node)
         (windows == nil ? experience.rig.body : handRig.body).addChildNode(models.root)
-        exitPanel.node.simdPosition = SIMD3(0, -1.05, -0.75)
-        exitPanel.node.simdEulerAngles = SIMD3(-0.95, 0, 0)
+        placeExit()
+    }
+
+    private func placeExit() {
+        switch experience.exitPlacement {
+        case .floor:
+            exitPanel.node.simdPosition = SIMD3(0, -1.05, -0.75)
+            exitPanel.node.simdEulerAngles = SIMD3(-0.95, 0, 0)
+        case .above:
+            exitPanel.node.simdPosition = SIMD3(0, 1.25, -0.8)
+            exitPanel.node.simdEulerAngles = SIMD3(1, 0, 0)
+        }
     }
 
     private func updateReticle(hasHands: Bool) {

@@ -22,7 +22,10 @@ struct ExperienceView: View {
                 VRSceneView(session: session)
                     .ignoresSafeArea()
                     .accessibilityLabel(session.kind.title)
-                    .simultaneousGesture(TapGesture().onEnded { showsOverlay = true })
+                    .simultaneousGesture(SpatialTapGesture().onEnded { tap in
+                        // Nos jogos na tela, só o alto chama os botões: tocar no resto é jogar.
+                        if session.isStereo || session.kind.category == nil || tap.location.y < 90 { showsOverlay = true }
+                    })
                 overlay(session)
             }
         }
@@ -34,15 +37,14 @@ struct ExperienceView: View {
             if isClosing == true { dismiss() }
         }
         .onChange(of: store.settings.trackingMode) {
-            services.tracker.start(settings: store.settings)
-            services.hands.start(settings: store.settings)
+            session?.startTracking()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { services.tracker.recenter() }
         }
         .task(id: showsOverlay) {
-            // No headset os botões atrapalham: somem depois de alguns segundos.
-            guard showsOverlay, session?.isStereo == true, session?.kind != .lens else { return }
+            // O jogo toma a tela toda: os botões somem e voltam com um toque no alto.
+            guard showsOverlay, let session, session.isStereo || session.kind.category != nil, session.kind != .lens else { return }
             try? await Task.sleep(for: .seconds(4))
             if !Task.isCancelled { showsOverlay = false }
         }
@@ -55,7 +57,8 @@ struct ExperienceView: View {
 
     @ViewBuilder
     private func overlay(_ session: ExperienceSession) -> some View {
-        let isVisible = showsOverlay || !session.isStereo
+        let isVisible = showsOverlay || (!session.isStereo && session.kind.category == nil)
+        let isPlaying = session.kind == .arena || session.kind == .space || session.kind == .gorilla
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 OverlayButton(title: "Fechar", symbolName: "xmark") { dismiss() }
@@ -91,17 +94,17 @@ struct ExperienceView: View {
                     showsOverlay = true
                 }
             }
+            .opacity(isVisible ? 1 : 0)
+            .allowsHitTesting(isVisible)
+            .animation(.easeOut(duration: 0.25), value: isVisible)
             Spacer()
             if session.kind == .lens {
                 LensControls()
-            } else if !session.isStereo, store.settings.showsTouchControls, session.kind == .arena || session.kind == .space {
+            } else if !session.isStereo, store.settings.showsTouchControls, isPlaying {
                 TouchControls(hub: services.controllers, showsShoulders: session.kind == .arena)
             }
         }
         .padding(16)
-        .opacity(isVisible ? 1 : 0)
-        .allowsHitTesting(isVisible)
-        .animation(.easeOut(duration: 0.25), value: isVisible)
     }
 
     private func start() {
@@ -109,8 +112,7 @@ struct ExperienceView: View {
         let context = ExperienceContext(services: services, store: store, library: library, initialURL: launch.url)
         session = ExperienceSession(kind: launch.kind, isStereo: launch.isStereo, context: context)
         if launch.kind.category != nil { library.recordGame(launch.kind) }
-        services.tracker.start(settings: store.settings)
-        services.hands.start(settings: store.settings)
+        session?.startTracking()
         UIApplication.shared.isIdleTimerDisabled = true
         ScreenRotation.lockLandscape()
     }

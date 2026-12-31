@@ -123,12 +123,80 @@ def icons():
     n.studio(.6, (0, 0, .4), (.2, -1, .25), 3.4, 45)
 
 
-COVERS = {"runner": runner, "space": space, "arena": arena, "cinema": cinema}
+def sunny(sky, energy=4, angle=(.8, .2, .6)):
+    data = bpy.data.lights.new("Sun", "SUN")
+    data.energy, data.angle = energy, .05
+    obj = bpy.data.objects.new("Sun", data)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.rotation_euler = angle
+    world(sky, .9)
+
+
+def gorilla_at(location, yaw, fur, lava=False, reach=()):
+    """`reach` gira cada braço: (peça, ângulo em X, ângulo em Y)."""
+    parts = load("Games/GorilaJogador.usdz", location, 1, (0, 0, yaw))
+    sample = next(o for k, o in parts.items() if k.startswith("AmostraLava") and o.type == "MESH")
+    for name, obj in parts.items():
+        if obj.type != "MESH" or not obj.data.materials or not obj.data.materials[0].name.startswith("Pelo"):
+            continue
+        mat = sample.data.materials[0] if lava else obj.data.materials[0].copy()
+        shader = next(x for x in mat.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+        if lava:
+            image = shader.inputs["Base Color"].links[0].from_socket
+            mat.node_tree.links.new(image, shader.inputs["Emission Color"])
+            shader.inputs["Emission Strength"].default_value = 1.2
+        else:
+            link = shader.inputs["Base Color"].links[0]
+            mix = mat.node_tree.nodes.new("ShaderNodeVectorMath")
+            mix.operation = "MULTIPLY"
+            mix.inputs[1].default_value = fur
+            mat.node_tree.links.new(link.from_socket, mix.inputs[0])
+            mat.node_tree.links.new(mix.outputs[0], shader.inputs["Base Color"])
+        obj.data.materials[0] = mat
+    # Antebraço e mão acompanham o braço.
+    for side in "ED":
+        for child, parent in (("Mao", "Antebraco"), ("Antebraco", "Braco")):
+            low, high = parts[child + side], parts[parent + side]
+            bpy.context.view_layer.update()
+            matrix = low.matrix_world.copy()
+            low.parent = high
+            low.matrix_parent_inverse = high.matrix_world.inverted()
+            low.matrix_world = matrix
+    for name, x, y in reach:
+        parts[name].rotation_euler.x += x
+        parts[name].rotation_euler.y += y
+
+
+def gorilla():
+    load("Games/GorilaCanyon.usdz")
+    gorilla_at((-.55, 4.2, 1.05), math.pi - .35, (.12, .42, .85),
+               reach=(("BracoE", .5, 2.1), ("AntebracoE", 0, .4), ("BracoD", -.5, 0)))
+    gorilla_at((.75, 5.2, .95), math.pi + .3, (1, 1, 1), lava=True,
+               reach=(("BracoD", 1.5, -.2), ("AntebracoD", .5, 0), ("BracoE", 1.2, .2)))
+    gorilla_at((2.2, 8.5, .8), math.pi + .5, (.9, .6, .08), reach=(("BracoE", -.6, 0), ("BracoD", .7, 0)))
+    sunny((.32, .6, 1), 4.5, (.9, .1, -.5))
+    n.camera((0, 1.6, 1.0), (.1, 5.2, 1.25), 24)
+
+
+def map_view(asset, location, target, sky, energy):
+    load(f"Games/{asset}.usdz")
+    sunny(sky, energy)
+    n.camera(location, target, 17)
+
+
+MAPS = {"mapa_canyon": lambda: map_view("GorilaCanyon", (3, -17, 7.5), (0, 6, 2.5), (.35, .62, 1), 4),
+        "mapa_caves": lambda: (map_view("GorilaCavernas", (4.5, -4, 1.6), (-9, 7, .6), (.35, .33, .7), 0),
+                               light((0, 0, 3.5), (.75, .7, 1), 260, 1, (0, 0, 0))),
+        "mapa_forest": lambda: map_view("GorilaFloresta", (5.5, -6, 2.4), (-6, 5, 4.4), (.4, .72, 1), 4)}
+COVERS = {"gorilla": gorilla, "runner": runner, "space": space, "arena": arena, "cinema": cinema}
 args = sys.argv[sys.argv.index("--") + 1:]
 wanted = list(COVERS) if args[0] == "todas" else [args[0]]
 for name in wanted:
     n.reset()
-    if name == "icones":
+    if name in MAPS:
+        MAPS[name]()
+        n.render(n.ASSETS / "UI" / f"{name}.jpg", 640, 360)
+    elif name == "icones":
         icons()
         n.render(Path(args[1]) / "icones.png", 900, 560)
     else:
