@@ -30,7 +30,7 @@ struct VRModeView: View {
                 Text("Gestos").font(.headline)
                 gesture("hand.point.up.left", "Apontar", "Estique o indicador: um laser sai da mão e mostra o alvo.")
                 gesture("hand.pinch", "Pinça", "Junte polegar e indicador para clicar.")
-                gesture("hand.draw", "Pinça e arraste", "Segure a moldura para mover a janela, ou a página para rolar."),
+                gesture("hand.draw", "Pinça e arraste", "Segure a moldura para mover a janela, ou a página para rolar.")
                 gesture("hand.raised.fill", "Mão aberta", "Deixe a mão aberta e parada por um instante para abrir o menu.")
                 gesture("arrow.up.left.and.arrow.down.right", "Duas pinças", "Afaste as mãos segurando a moldura para aumentar.")
                 gesture("hand.raised.fingers.spread.fill", "Punho fechado", "Pega a janela por qualquer ponto. Puxe ou empurre para mudar a distância.")

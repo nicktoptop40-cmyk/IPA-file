@@ -10,9 +10,10 @@ Tudo abaixo compila e passa nos testes automáticos no simulador. Nada foi testa
 |---|---|
 | Interface | Início, Apps, Jogos, Modo VR, Roblox, Controles e Ajustes |
 | Controles 3D | Dois modelos feitos no Blender, com cerca de 106 mil triângulos cada |
-| Mãos | Câmera traseira e Vision: os controles 3D ocupam o lugar das mãos |
-| Gestos | Pinça clica; pinça e arraste move ou rola; duas pinças mudam o tamanho |
-| Apps no VR | Sites em até três janelas flutuantes, com teclado e barra de endereço |
+| Mãos | MediaPipe Hand Landmarker com filtro One Euro: silhueta neon, esqueleto ou controles 3D |
+| Gestos | Pinça, apontar, mão aberta, punho e passada lateral. Veja [HAND_TRACKING.md](Documentation/HAND_TRACKING.md) |
+| Ambientes | Cinco cenários, foto 360° do usuário e mundo real pela câmera |
+| Apps no VR | Launcher em páginas, barra de sistema e sites em até três janelas flutuantes, com teclado e barra de endereço |
 | Roblox pelo PC | O Roblox roda em VR no computador, pelo SteamVR; a imagem vem para o headset e a cabeça, as mãos e a pinça voltam para o jogo |
 | Roblox no iPhone | Abre experiências no app oficial, que precisa estar instalado |
 | Headsets | Perfis para VR Box 2.0, VR Shinecon e Gear VR, com calibração |
@@ -39,6 +40,7 @@ Tudo abaixo compila e passa nos testes automáticos no simulador. Nada foi testa
 | `Tests/` | Testes |
 
 O projeto Xcode é gerado de `project.yml` pelo [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+É preciso o Xcode 26.4 ou mais novo, por causa do pacote do MediaPipe. O GitHub usa o `macos-26-intel`.
 Para compilar e instalar, veja [Documentation/COMPILAR_IPA.md](Documentation/COMPILAR_IPA.md).
 
 ## Limites da plataforma
@@ -48,6 +50,7 @@ Para compilar e instalar, veja [Documentation/COMPILAR_IPA.md](Documentation/COM
 - Pelo PC, o som sai no computador e a imagem não é cifrada na rede local: só o pareamento usa o código.
 - O codificador da Intel é instável no Media Foundation; nessas placas o vídeo é feito pelo processador.
 - As mãos dependem da câmera traseira descoberta. A precisão não se compara à de um Meta Quest.
+- O MediaPipe declara coletar dados de desempenho e diagnóstico. As imagens ficam no iPhone.
 - O iPhone não recebe a posição dos controles Meta Quest 3S. Controles Bluetooth informam só botões e eixos.
 - 3DOF mede só a direção do olhar. 6DOF usa o ARKit e a câmera traseira.
 - Os fabricantes não publicam a distorção das lentes. Os valores dos perfis são estimativas para calibrar.
