@@ -21,8 +21,7 @@ final class EnvironmentStage {
         model = nil
         switch value {
         case .neonWhite, .night: add("HomeEnvironment")
-        case .space: add("SpaceEnvironment")
-        case .aurora, .sunset, .photo, .passthrough: break
+        case .space, .aurora, .sunset, .photo, .passthrough: break
         }
         // Sem fundo, o que não é desenhado fica transparente e deixa ver a câmera.
         scene.background.contents = value == .passthrough ? nil : Panorama.image(value)
@@ -119,6 +118,7 @@ enum Panorama {
             if kind != .sunset { stars(context, size: size, random: &random, lowest: kind == .space ? 1 : 0.5) }
             if kind == .aurora { aurora(context, size: size, random: &random) }
             if kind == .sunset { sun(context, size: size) }
+            if kind == .space { space(context, size: size, random: &random) }
         }
     }
 
@@ -163,6 +163,47 @@ enum Panorama {
             }
         }
         context.restoreGState()
+    }
+
+    /// Nebulosas e um planeta com anel, à esquerda de quem olha para a frente.
+    private static func space(_ context: CGContext, size: CGSize, random: inout SeededRandom) {
+        context.saveGState()
+        context.setBlendMode(.plusLighter)
+        let tints = [color(0.45, 0.16, 1), color(0, 0.6, 1), color(1, 0.2, 0.6)]
+        for index in 0..<42 {
+            // Faixa inclinada, como a Via Láctea. Fica longe das bordas, para a emenda não aparecer.
+            let x = random.next(in: 0.16...0.84)
+            let center = CGPoint(x: x * size.width, y: (0.44 + 0.13 * sin(x * 7) + random.next(in: -0.05...0.05)) * size.height)
+            glow(context, tints[index % 3].withAlphaComponent(0.13), at: center, radius: random.next(in: 0.09...0.2) * size.height)
+        }
+        context.restoreGState()
+
+        let planet = CGPoint(x: size.width * 0.36, y: size.height * 0.36)
+        let radius = size.height * 0.055
+        glow(context, color(0.3, 0.7, 1, 0.4), at: planet, radius: radius * 1.7)
+        let ring = CGRect(x: planet.x - radius * 1.9, y: planet.y - radius * 0.42, width: radius * 3.8, height: radius * 0.84)
+        func drawRing(front: Bool) {
+            context.saveGState()
+            context.clip(to: CGRect(x: 0, y: front ? planet.y : 0, width: size.width, height: front ? size.height : planet.y))
+            context.setStrokeColor(color(0.75, 0.6, 1, 0.85).cgColor)
+            context.setLineWidth(radius * 0.14)
+            context.strokeEllipse(in: ring)
+            context.restoreGState()
+        }
+        drawRing(front: false)
+        context.saveGState()
+        context.addEllipse(in: CGRect(x: planet.x - radius, y: planet.y - radius, width: radius * 2, height: radius * 2))
+        context.clip()
+        fill(context, stops: [(color(0.55, 0.9, 1), 0), (color(0.25, 0.3, 0.9), 0.5), (color(0.05, 0.03, 0.2), 1)],
+             from: CGPoint(x: planet.x - radius, y: planet.y - radius), to: CGPoint(x: planet.x + radius, y: planet.y + radius))
+        context.restoreGState()
+        drawRing(front: true)
+    }
+
+    private static func glow(_ context: CGContext, _ tint: UIColor, at center: CGPoint, radius: CGFloat) {
+        let colors = [tint.cgColor, tint.withAlphaComponent(0).cgColor] as CFArray
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) else { return }
+        context.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center, endRadius: radius, options: [])
     }
 
     private static func sun(_ context: CGContext, size: CGSize) {

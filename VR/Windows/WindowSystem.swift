@@ -192,7 +192,7 @@ final class WindowSystem {
 
     private func openDock() {
         func button(_ title: String, _ symbol: String, _ action: @escaping (WindowSystem) -> Void) -> UIButton {
-            PanelButton.make(title: title, symbol: symbol, fontSize: 14, isGlass: true, placement: .top) { [weak self] in
+            PanelButton.make(title: title, symbol: symbol, fontSize: 16, isGlass: true, placement: .top) { [weak self] in
                 if let self { action(self) }
             }
         }
@@ -209,7 +209,7 @@ final class WindowSystem {
         // A barra acompanha o usuário: está sempre abaixo do olhar.
         windows.append(SpatialWindow(
             kind: .dock, content: panel, contentSize: DockPanel.size,
-            placement: WindowPlacement(yaw: 0, pitch: -0.47, distance: 1.2, width: 1), isMovable: false, isPinned: false, isGlass: true
+            placement: WindowPlacement(yaw: 0, pitch: -0.47, distance: 1.2, width: 1.15), isMovable: false, isPinned: false, isGlass: true
         ))
     }
 

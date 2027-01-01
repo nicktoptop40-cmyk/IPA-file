@@ -161,7 +161,7 @@ jobs:
           capturar() {
             local nome=$1; shift
             xcrun simctl launch --terminate-running-process "$SIM_UDID" "$BUNDLE_ID" "$@" > /dev/null
-            sleep 12
+            sleep "${ESPERA:-12}"
             xcrun simctl io "$SIM_UDID" screenshot --type=png "build/telas/$nome.png"
             sips -s format jpeg -s formatOptions 80 -Z 2200 "build/telas/$nome.png" --out "build/telas/$nome.jpg" > /dev/null
             rm "build/telas/$nome.png"
@@ -175,9 +175,9 @@ jobs:
           for ambiente in night aurora sunset space; do capturar "ambiente-$ambiente" -experiencia home -maos YES -ambiente "$ambiente"; done
           capturar vr-calibrar-maos -experiencia hands -estereo YES -maos YES
           capturar vr-gorila-sala -experiencia gorilla -estereo YES
-          capturar vr-gorila -experiencia gorilla -estereo YES -mapa canyon
-          capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org
-          capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
+          ESPERA=25 capturar vr-gorila -experiencia gorilla -estereo YES -mapa canyon
+          ESPERA=45 capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org
+          ESPERA=45 capturar vr-youtube -experiencia apps -estereo YES -site https://m.youtube.com
           # Um PC de mentira repete um quadro gravado do driver real, pela mesma porta e protocolo.
           python3 SteamVR/testes/servidor.py 12345678 Tests/Fixtures/driver.h264 > build/servidor.log 2>&1 &
           capturar vr-pc -experiencia pc -estereo YES -pc 127.0.0.1 -codigo 12345678

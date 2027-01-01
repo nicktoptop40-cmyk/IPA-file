@@ -13,7 +13,7 @@ enum HandColor {
 /// 1. só profundidade, para as partes sobrepostas não aparecerem umas através das outras;
 /// 2. preenchimento translúcido com borda clara;
 /// 3. a malha inflada vista por dentro, que vira o contorno neon;
-/// 4. outra, maior e somada à imagem, que vira o brilho.
+/// 4. outra, maior e translúcida, que vira o brilho. Cobre um pouco o fundo, para a cor aparecer também no branco.
 @MainActor
 final class HandVisual {
     private enum Pass: CaseIterable {
@@ -137,7 +137,8 @@ final class HandVisual {
     #pragma transparent
     #pragma body
     float facing = abs(dot(normalize(_surface.normal), normalize(_surface.view)));
-    _output.color = float4(glowColor.rgb * pow(facing, 1.6) * glowPower, 0.0);
+    float glow = saturate(pow(facing, 1.6) * glowPower);
+    _output.color = float4(glowColor.rgb * glow, glow * 0.75);
     """
 
     private func apply(_ style: HandStyle) {
@@ -161,7 +162,7 @@ final class HandVisual {
                 material.setValue(NSNumber(value: isSolid ? 0.0013 : 0.0005), forKey: "inflate")
             case .glow:
                 material.cullMode = .front
-                material.blendMode = .add
+                material.blendMode = .alpha
                 material.shaderModifiers = [.geometry: Self.inflate, .fragment: Self.halo]
                 material.setValue(NSNumber(value: isSolid ? 0.0085 : 0.0045), forKey: "inflate")
             }

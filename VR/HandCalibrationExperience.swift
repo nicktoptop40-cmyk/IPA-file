@@ -92,6 +92,9 @@ final class HandCalibrationExperience: Experience {
         // Sem câmera ou sem mãos à vista, a calibração não prende ninguém.
         emptyTime = hand == nil ? emptyTime + frame.elapsed : 0
         let status = context.services.hands.status
+        #if DEBUG
+        if LaunchOptions.showsDemoHands { return refresh(hasHand: true) }
+        #endif
         if emptyTime > 20 || status == .cameraDenied || status == .unavailable || status == .modelFailed { finish() }
         let scale = Float(context.store.settings.handScale)
         let gap = hand.flatMap { $0.joints.isEmpty ? nil : $0.joints.distance(.thumbTip, .indexTip) / scale }
