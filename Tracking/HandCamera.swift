@@ -1,0 +1,136 @@
+import AVFoundation
+import UIKit
+
+/// Câmera traseira numa fila própria. Entrega quadros ao MediaPipe e guarda o mais novo para o passthrough.
+/// Em 6DOF o ARKit é o dono da câmera, e as imagens dele entram por `submit`.
+final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
+    private let queue = DispatchQueue(label: "vrboxos.hands", qos: .userInteractive)
+    private let lock = NSLock()
+    private var service: HandLandmarkerService?
+    private var session: AVCaptureSession?
+    private var halfTangent = SIMD2<Float>(0.7, 0.4)
+
+    // Protegidos por `lock`.
+    private var detection: HandDetection?
+    private var image: CameraImage?
+    private var isBusy = false
+    private var interface = UIInterfaceOrientation.landscapeRight
+
+    var latest: HandDetection? { lock.withLock { detection } }
+    var latestImage: CameraImage? { lock.withLock { image } }
+
+    func setInterface(_ value: UIInterfaceOrientation) {
+        lock.withLock { interface = value }
+    }
+
+    /// Carrega o modelo. Devolve o processador em uso, ou nil se ele não abriu.
+    func startDetection(savesPower: Bool) async -> HandLandmarkerService.Backend? {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                let service = HandLandmarkerService(configuration: .init(savesPower: savesPower)) { [weak self] value in
+                    guard let self else { return }
+                    self.lock.withLock { self.detection = value }
+                }
+                if service.start() { self.service = service }
+                continuation.resume(returning: self.service?.backend)
+            }
+        }
+    }
+
+    func startCapture(framesPerSecond: Double, minimumWidth: Int32) async -> Bool {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                continuation.resume(returning: self.configure(framesPerSecond: framesPerSecond, minimumWidth: minimumWidth))
+            }
+        }
+    }
+
+    func stop() {
+        queue.async {
+            self.session?.stopRunning()
+            self.session = nil
+            self.service = nil
+            self.lock.withLock { self.image = nil }
+        }
+    }
+
+    private func configure(framesPerSecond: Double, minimumWidth: Int32) -> Bool {
+        // A ultra-angular enxerga as mãos em uma área muito maior.
+        guard let device = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back)
+                ?? AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+              let input = try? AVCaptureDeviceInput(device: device) else { return false }
+        let session = AVCaptureSession()
+        session.beginConfiguration()
+        session.sessionPreset = .inputPriority
+        let output = AVCaptureVideoDataOutput()
+        // Um quadro velho só aumentaria o atraso da mão.
+        output.alwaysDiscardsLateVideoFrames = true
+        output.videoSettings = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+            kCVPixelBufferMetalCompatibilityKey as String: true
+        ]
+        output.setSampleBufferDelegate(self, queue: queue)
+        guard session.canAddInput(input), session.canAddOutput(output) else { return false }
+        session.addInput(input)
+        session.addOutput(output)
+
+        // O menor formato que serve: o modelo reduz a imagem de qualquer jeito.
+        let usable = device.formats.filter { format in
+            let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+            return size.width >= minimumWidth && format.videoSupportedFrameRateRanges.contains { $0.maxFrameRate >= framesPerSecond }
+        }
+        let smallest = usable.min {
+            let first = CMVideoFormatDescriptionGetDimensions($0.formatDescription)
+            let second = CMVideoFormatDescriptionGetDimensions($1.formatDescription)
+            if first.width != second.width { return first.width < second.width }
+            return $0.videoFieldOfView > $1.videoFieldOfView
+        }
+        if let smallest, (try? device.lockForConfiguration()) != nil {
+            device.activeFormat = smallest
+            let duration = CMTime(value: 1, timescale: CMTimeScale(framesPerSecond))
+            device.activeVideoMinFrameDuration = duration
+            device.activeVideoMaxFrameDuration = duration
+            device.unlockForConfiguration()
+        }
+        session.commitConfiguration()
+
+        let format = device.activeFormat
+        let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+        // A correção de distorção da ultra-angular também corta um pouco o campo de visão.
+        let corrected = format.geometricDistortionCorrectedVideoFieldOfView
+        let view = device.isGeometricDistortionCorrectionEnabled && corrected > 0 ? corrected : format.videoFieldOfView
+        let horizontal = tan(view * .pi / 360)
+        halfTangent = SIMD2(horizontal, horizontal * Float(size.height) / Float(max(size.width, 1)))
+        session.startRunning()
+        self.session = session
+        return session.isRunning
+    }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard let buffer = CMSampleBufferGetImageBuffer(sample) else { return }
+        let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+        process(CameraImage(buffer: buffer, time: time, halfTangent: halfTangent))
+    }
+
+    /// Recebe a imagem do ARKit e descarta se a anterior ainda está na fila.
+    func submit(_ value: CameraImage) {
+        let canRun = lock.withLock {
+            guard !isBusy, value.time > image?.time ?? 0 else { return false }
+            isBusy = true
+            return true
+        }
+        guard canRun else { return }
+        queue.async {
+            self.process(value)
+            self.lock.withLock { self.isBusy = false }
+        }
+    }
+
+    private func process(_ value: CameraImage) {
+        let interface = lock.withLock {
+            image = value
+            return self.interface
+        }
+        service?.submit(value, interface: interface)
+    }
+}

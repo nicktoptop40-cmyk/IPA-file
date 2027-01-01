@@ -2,11 +2,11 @@ name: iOS
 
 on:
   push:
-    branches: [main]
+    branches: [main, maos-mediapipe]
     paths-ignore: ["SteamVR/**", ".github/workflows/pc.yml", "**.md"]
   workflow_dispatch:
 
-# Escrita só para publicar as capturas no branch `telas`.
+# Escrita só para publicar as capturas no branch `telas` e a IPA de teste no branch `ipa-teste`.
 permissions:
   contents: write
 
@@ -21,8 +21,8 @@ defaults:
 
 jobs:
   iphone:
-    # Intel: fila separada, para um job não esperar pelo outro.
-    runs-on: macos-15-intel
+    # Mac Intel com Xcode 26.6: o MediaPipe pede o Swift 6.3, que o macos-15-intel não tem.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +43,28 @@ jobs:
           mkdir -p build/Payload
           cp -R build/device/Build/Products/Release-iphoneos/VRBoxOS.app build/Payload/
           cd build && zip -qry VR-BOX-OS-NEON-WHITE-unsigned.ipa Payload
+
+      - name: Conferir a IPA
+        run: |
+          app=build/Payload/VRBoxOS.app
+          test -f "$app/hand_landmarker.task"
+          for binario in "$app/VRBoxOS" "$app"/Frameworks/*.framework/MediaPipe*; do
+            [ -f "$binario" ] && lipo -info "$binario"
+          done
+          otool -L "$app/VRBoxOS" | grep rpath
+          # Toda biblioteca pedida pelo app precisa ir junto, ou ele fecha ao abrir.
+          for nome in $(otool -L "$app/VRBoxOS" | grep -oE '@rpath/[^ ]+' | sed 's#@rpath/##'); do
+            test -f "$app/Frameworks/$nome" || { echo "::error::Falta $nome"; exit 1; }
+          done
+
+      - name: Publicar a IPA de teste
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          mkdir -p saida && cp build/*.ipa build/iphone.log saida/ || true
+          cd saida && git init -q -b ipa-teste && git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "IPA de $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ipa-teste
       - name: Resumir erros
         if: failure()
         run: bash .github/scripts/resumir-erros.sh
@@ -56,8 +78,14 @@ jobs:
             build/*.log
 
   simulador:
-    runs-on: macos-15
+    # Apple Silicon: o MediaPipe não tem simulador para Intel.
+    runs-on: macos-26
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Testes e capturas não dependem um do outro.
+        parte: [testes, telas]
     env:
       BUNDLE_ID: com.vrboxos.neonwhite
     steps:
@@ -102,8 +130,16 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.write(f"SIM_UDID={udid}\n")
           PY
+      - name: Compilar para as capturas
+        if: matrix.parte == 'telas' && env.SIM_UDID != ''
+        run: |
+          xcodebuild build \
+            -project VRBoxOS.xcodeproj -scheme VRBoxOS \
+            -destination "id=$SIM_UDID" -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/telas.log
+
       - name: Compilar e testar no simulador
-        if: (success() || failure()) && env.SIM_UDID != ''
+        if: matrix.parte == 'testes' && env.SIM_UDID != ''
         run: |
           xcodebuild test \
             -project VRBoxOS.xcodeproj -scheme VRBoxOS \
@@ -113,7 +149,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/testes.log
 
       - name: Capturar telas
-        if: (success() || failure()) && env.SIM_UDID != ''
+        if: matrix.parte == 'telas' && env.SIM_UDID != ''
         run: |
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl install "$SIM_UDID" build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
@@ -144,15 +180,22 @@ jobs:
           sed 's/^/::notice::/' build/servidor.log
 
       - name: Publicar telas
-        if: success() || failure()
+        if: always()
         run: |
+          mkdir -p build/telas && cp build/*.log build/telas/ || true
           cd build/telas
-          git init -q -b telas
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            [ "${{ matrix.parte }}" = telas ] || exit 0
+            rm -f ./*.log; destino=telas
+          else
+            destino="${{ matrix.parte }}-teste"
+          fi
+          git init -q -b "$destino"
           git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             add .
           git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -qm "Capturas de $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" telas
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" "$destino"
 
       - name: Resumir erros
         if: failure()
@@ -161,7 +204,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: testes
+          name: ${{ matrix.parte }}
           path: |
             build/telas/*.jpg
             build/*.log

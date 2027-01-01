@@ -21,6 +21,40 @@ enum TrackingMode: String, Codable, CaseIterable, Identifiable {
     var label: String { self == .threeDOF ? "3DOF" : "6DOF" }
 }
 
+/// Como as mãos aparecem na cena.
+enum HandStyle: String, Codable, CaseIterable, Identifiable {
+    case silhouette, skeleton, controllers
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .silhouette: "Silhueta"
+        case .skeleton: "Esqueleto"
+        case .controllers: "Controles"
+        }
+    }
+}
+
+/// O que envolve o usuário na Central VR e nos Apps.
+enum EnvironmentKind: String, Codable, CaseIterable, Identifiable {
+    case neonWhite, night, aurora, sunset, space, photo, passthrough
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .neonWhite: "Neon White"
+        case .night: "Noite"
+        case .aurora: "Aurora"
+        case .sunset: "Pôr do sol"
+        case .space: "Espaço"
+        case .photo: "Minha foto 360°"
+        case .passthrough: "Mundo real"
+        }
+    }
+}
+
 /// Posição da barra dentro da área livre da tela: 0...1 em cada eixo.
 struct BarPosition: Codable, Equatable {
     var x: Double
@@ -71,6 +105,15 @@ struct AppSettings: Codable, Equatable {
     var driftCorrection = true
 
     var handTracking = true
+    var handStyle = HandStyle.silhouette
+    /// Firmeza do filtro One Euro: 0 responde mais rápido, 1 treme menos.
+    var handSmoothing = 0.5
+    /// Tamanho da mão em relação à média do modelo.
+    var handScale = 1.0
+    var handPowerSaving = true
+    var handCalibration = HandCalibration.standard
+    var hasCalibratedHands = false
+    var environment = EnvironmentKind.neonWhite
     var showsTouchControls = true
     var gazeDwell = 1.5
     var soundEnabled = true
@@ -106,6 +149,13 @@ struct AppSettings: Codable, Equatable {
         smoothing = number(.smoothing, default: 0.25, in: 0...1)
         driftCorrection = read(.driftCorrection, default: true)
         handTracking = read(.handTracking, default: true)
+        handStyle = read(.handStyle, default: .silhouette)
+        handSmoothing = number(.handSmoothing, default: 0.5, in: 0...1)
+        handScale = number(.handScale, default: 1, in: 0.75...1.25)
+        handPowerSaving = read(.handPowerSaving, default: true)
+        handCalibration = read(.handCalibration, default: .standard)
+        hasCalibratedHands = read(.hasCalibratedHands, default: false)
+        environment = read(.environment, default: .neonWhite)
         headset = read(.headset, default: .vrBox)
         showsTouchControls = read(.showsTouchControls, default: true)
         gazeDwell = number(.gazeDwell, default: 1.5, in: 0.6...3)

@@ -2,7 +2,6 @@ import AVFoundation
 import Observation
 import QuartzCore
 import UIKit
-import Vision
 
 /// Uma mão pronta para a cena, no espaço do corpo do usuário.
 struct TrackedHand: Equatable {
@@ -10,11 +9,22 @@ struct TrackedHand: Equatable {
     var isPinching = false
     var isFist = false
     var pinchStrength: Float = 0
+    var gesture = HandGesture.none
+    /// As 21 articulações. Vazio quando só a pose é conhecida.
+    var joints: [SIMD3<Float>] = []
+    /// Desvio do raio do ombro para a direção do indicador.
+    var aim = HeadMath.identity
+    /// 0...1 enquanto a mão aberta espera para abrir o menu.
+    var menuProgress: Float = 0
 }
 
 struct HandFrame: Equatable {
     var left: TrackedHand?
     var right: TrackedHand?
+    /// Passada lateral da mão neste quadro: -1 para a esquerda, 1 para a direita.
+    var swipe = 0
+    /// A mão aberta completou o gesto de menu neste quadro.
+    var opensMenu = false
 
     subscript(_ hand: Hand) -> TrackedHand? {
         get { hand == .left ? left : right }
@@ -33,13 +43,45 @@ struct HandFrame: Equatable {
     }
 }
 
-/// Rastreia as duas mãos pela câmera traseira, com o Vision no próprio aparelho.
+/// Nota do rastreamento, para a barra e a cor do indicador.
+enum TrackingQuality: Int, Comparable {
+    case none, poor, fair, good
+
+    static func < (a: TrackingQuality, b: TrackingQuality) -> Bool { a.rawValue < b.rawValue }
+
+    var label: String {
+        switch self {
+        case .none: "Sem mãos"
+        case .poor: "Sinal fraco"
+        case .fair: "Sinal médio"
+        case .good: "Sinal ótimo"
+        }
+    }
+
+    var color: UIColor {
+        switch self {
+        case .none: UIColor(white: 0.6, alpha: 1)
+        case .poor: UIColor(red: 1, green: 0.25, blue: 0.35, alpha: 1)
+        case .fair: UIColor(red: 1, green: 0.75, blue: 0.1, alpha: 1)
+        case .good: UIColor(red: 0.1, green: 0.95, blue: 0.55, alpha: 1)
+        }
+    }
+
+    /// `score` é a certeza do modelo, `rate` os quadros por segundo e `jitter` o salto médio entre fotos, em metros.
+    static func grade(score: Float, rate: Float, jitter: Float) -> TrackingQuality {
+        if score > 0.85, rate > 20, jitter < 0.012 { return .good }
+        if score > 0.65, rate > 11, jitter < 0.03 { return .fair }
+        return .poor
+    }
+}
+
+/// Transforma as detecções do MediaPipe em mãos estáveis na cena.
 /// As imagens não são gravadas nem enviadas. A câmera do headset precisa estar descoberta.
 @MainActor
 @Observable
 final class HandTracker {
     enum Status: Equatable {
-        case off, searching, tracking(Int), cameraDenied, unavailable
+        case off, searching, tracking(Int), cameraDenied, unavailable, modelFailed
 
         var label: String {
             switch self {
@@ -48,35 +90,58 @@ final class HandTracker {
             case .tracking(let count): count == 1 ? "1 mão rastreada" : "\(count) mãos rastreadas"
             case .cameraDenied: "Câmera sem permissão"
             case .unavailable: "Câmera indisponível"
+            case .modelFailed: "Modelo das mãos não abriu"
             }
         }
     }
 
     private struct HandState {
-        var filter = HandFilter()
-        var gestures = HandGestures()
-        var raw: HandPose?
+        var filter: HandFilter
+        var gestures: HandGestures
+        var swipe = SwipeDetector()
+        var hold = PalmHold()
+        var aim = RayAim()
+        var score: Float = 0
+        var jitter: Float = 0
         var lastSeen: TimeInterval = -10
     }
 
     private(set) var status = Status.off
+    private(set) var quality = TrackingQuality.none
+    /// GPU ou CPU, e o atraso médio do modelo em milissegundos.
+    private(set) var backend: HandLandmarkerService.Backend?
+    private(set) var latency = 0
 
     /// A câmera fica à frente dos olhos quando o iPhone está no headset.
     private static let cameraOffset = SIMD3<Float>(0, 0, -0.07)
+    /// Tempo que a mão continua na cena depois de sumir da imagem.
     private static let memory: TimeInterval = 0.35
 
     @ObservationIgnored private var camera: HandCamera?
     @ObservationIgnored private var states: [Hand: HandState] = [:]
+    @ObservationIgnored private var sides = HandSides()
     @ObservationIgnored private var headHistory: [(time: TimeInterval, pose: HeadPose)] = []
     @ObservationIgnored private var lastDetection: TimeInterval = 0
+    @ObservationIgnored private var lastUpdate: TimeInterval = 0
+    @ObservationIgnored private var lastPublish: TimeInterval = 0
+    @ObservationIgnored private var rate: Float = 0
+    @ObservationIgnored private var delay: Double = 0
+    @ObservationIgnored private var pendingSwipe = 0
     @ObservationIgnored private var request = 0
+    @ObservationIgnored private var settings = AppSettings()
+
+    /// A câmera serve às mãos e ao passthrough, juntos ou separados.
+    static func needsCamera(_ settings: AppSettings) -> Bool {
+        settings.handTracking || settings.environment == .passthrough
+    }
 
     func start(settings: AppSettings) {
         stop()
-        guard settings.handTracking else { return }
+        self.settings = settings
+        guard Self.needsCamera(settings) else { return }
         request += 1
         let current = request
-        status = .searching
+        status = settings.handTracking ? .searching : .off
         Task {
             let isGranted = await AVCaptureDevice.requestAccess(for: .video)
             guard current == request else { return }
@@ -87,7 +152,10 @@ final class HandTracker {
             let camera = HandCamera()
             // Em 6DOF o ARKit já é dono da câmera e entrega as imagens.
             if settings.trackingMode == .threeDOF {
-                let isRunning = await camera.start(framesPerSecond: settings.quality == .ultra ? 60 : 30)
+                let isRunning = await camera.startCapture(
+                    framesPerSecond: settings.quality == .ultra && !settings.powerSaving ? 60 : 30,
+                    minimumWidth: settings.environment == .passthrough ? 1920 : 1280
+                )
                 guard current == request else {
                     camera.stop()
                     return
@@ -98,6 +166,11 @@ final class HandTracker {
                 }
             }
             self.camera = camera
+            guard settings.handTracking else { return }
+            let backend = await camera.startDetection(savesPower: settings.handPowerSaving)
+            guard current == request else { return }
+            self.backend = backend
+            if backend == nil { status = .modelFailed }
         }
     }
 
@@ -106,224 +179,137 @@ final class HandTracker {
         camera?.stop()
         camera = nil
         states = [:]
+        sides = HandSides()
         headHistory = []
+        lastDetection = 0
+        rate = 0
+        pendingSwipe = 0
         status = .off
+        quality = .none
+        backend = nil
+    }
+
+    /// Imagem da câmera e a pose da cabeça no instante da foto, para o passthrough.
+    var passthrough: (image: CameraImage, head: HeadPose)? {
+        guard let image = camera?.latestImage else { return nil }
+        return (image, head(at: image.time))
+    }
+
+    /// Aplica ajustes que não exigem reabrir a câmera.
+    func apply(_ settings: AppSettings) {
+        self.settings = settings
     }
 
     func update(head: HeadPose, arImage: CameraImage?, interface: UIInterfaceOrientation) -> HandFrame {
         guard let camera else { return HandFrame() }
         let now = CACurrentMediaTime()
+        let elapsed = Float(min(max(now - lastUpdate, 0), 0.1))
+        lastUpdate = now
         headHistory.append((now, head))
         if headHistory.count > 40 { headHistory.removeFirst() }
         camera.setInterface(interface)
         if let arImage { camera.submit(arImage) }
 
         if let detection = camera.latest, detection.time > lastDetection {
+            let gap = Float(detection.time - lastDetection)
+            if gap < 1 { rate += (1 / max(gap, 0.005) - rate) * 0.1 }
             lastDetection = detection.time
+            delay += (detection.latency - delay) * 0.1
             absorb(detection)
         }
+        let frame = makeFrame(now: now, head: head, elapsed: elapsed)
+        publish(frame, now: now)
+        return frame
+    }
 
+    private func makeFrame(now: TimeInterval, head: HeadPose, elapsed: Float) -> HandFrame {
         var frame = HandFrame()
-        for (hand, state) in states where now - state.lastSeen < Self.memory {
-            guard let pose = state.filter.predicted(after: Float(now - state.lastSeen)) else { continue }
+        frame.swipe = pendingSwipe
+        pendingSwipe = 0
+        for hand in Hand.allCases {
+            guard var state = states[hand], now - state.lastSeen < Self.memory,
+                  let joints = state.filter.predicted(after: Float(now - state.lastSeen)),
+                  let pose = HandPose(joints: joints) else { continue }
+            let gesture = state.gestures.gesture
+            // Dedos para cima, na altura do olhar: uma mão em repouso no colo não abre o menu.
+            let isUpright = pose.orientation.act(SIMD3(0, 0, -1)).y > 0.6
+            let isComplete = state.hold.update(
+                isOpen: gesture == .openPalm, isUpright: isUpright, speed: simd_length(state.filter.speed), elapsed: elapsed
+            )
+            if isComplete { frame.opensMenu = true }
+            let finger = joints[.indexTip] - joints[.indexMCP]
+            state.aim.update(
+                base: Pointer.shoulderRay(hand, pose: pose, head: head),
+                finger: gesture == .point && simd_length(finger) > 0.02 ? simd_normalize(finger) : nil,
+                isHeld: state.gestures.pinchStrength > 0.45 || state.gestures.isFist, elapsed: elapsed
+            )
+            states[hand] = state
             frame[hand] = TrackedHand(
-                pose: pose, isPinching: state.gestures.isPinching,
-                isFist: state.gestures.isFist, pinchStrength: state.gestures.pinchStrength
+                pose: pose, isPinching: state.gestures.isPinching, isFist: state.gestures.isFist,
+                pinchStrength: state.gestures.pinchStrength, gesture: gesture, joints: joints,
+                aim: state.aim.offset, menuProgress: state.hold.progress
             )
         }
-        let count = (frame.left == nil ? 0 : 1) + (frame.right == nil ? 0 : 1)
-        let value: Status = count == 0 ? .searching : .tracking(count)
-        if status != value { status = value }
         return frame
+    }
+
+    private func head(at time: TimeInterval) -> HeadPose {
+        headHistory.min { abs($0.time - time) < abs($1.time - time) }?.pose ?? HeadPose()
     }
 
     private func absorb(_ detection: HandDetection) {
         // Usa a pose da cabeça no instante da foto, para a mão não escorregar quando a cabeça gira.
-        let head = headHistory.min { abs($0.time - detection.time) < abs($1.time - detection.time) }?.pose ?? HeadPose()
-        for (hand, landmarks) in detection.hands {
-            var state = states[hand] ?? HandState()
-            let isRecent = detection.time - state.lastSeen < Self.memory
-            if !isRecent { state = HandState() }
-            guard let pose = HandPoseSolver.solve(landmarks, previous: isRecent ? state.raw : nil) else { continue }
-            state.raw = pose
-            state.gestures.update(landmarks, depth: -pose.position.z)
-            let inBody = HandPose(
-                position: head.position + head.orientation.act(pose.position + Self.cameraOffset),
-                orientation: head.orientation * pose.orientation
-            )
-            _ = state.filter.add(inBody, elapsed: Float(detection.time - state.lastSeen))
+        let head = head(at: detection.time)
+        let right = HeadMath.rotation(HeadMath.angles(of: head.orientation).yaw, 0, 1, 0).act(SIMD3(1, 0, 0))
+        for (hand, landmarks) in sides.assign(detection.hands) {
+            guard let raw = HandGeometry.depth(of: landmarks) else { continue }
+            var state = states[hand] ?? makeState()
+            let elapsed = Float(detection.time - state.lastSeen)
+            if elapsed > Float(Self.memory) { state = makeState() }
+            state.gestures.calibration = settings.handCalibration
+            state.gestures.update(landmarks.world)
+
+            let depth = state.filter.add(depth: raw, elapsed: elapsed)
+            let joints = HandGeometry.joints(landmarks, depth: depth, scale: Float(settings.handScale)).map {
+                head.position + head.orientation.act($0 + Self.cameraOffset)
+            }
+            let before = state.filter.predicted(after: elapsed)
+            state.filter.add(joints, elapsed: elapsed)
+            if let before {
+                let miss = zip(before, joints).reduce(Float(0)) { $0 + simd_distance($1.0, $1.1) } / Float(joints.count)
+                state.jitter += (miss - state.jitter) * 0.15
+            }
+            state.score += (landmarks.score - state.score) * (state.score == 0 ? 1 : 0.2)
             state.lastSeen = detection.time
+            let gesture = state.gestures.gesture
+            let swipe = state.swipe.update(
+                position: joints[.middleMCP], right: right, time: detection.time,
+                isAllowed: gesture == .openPalm || gesture == .none
+            )
+            if swipe != 0 { pendingSwipe = swipe }
             states[hand] = state
         }
     }
-}
 
-/// Imagem da câmera com a abertura em tangente do meio ângulo, na orientação do sensor.
-struct CameraImage {
-    var buffer: CVPixelBuffer
-    var time: TimeInterval
-    var halfTangent: SIMD2<Float>
-}
-
-struct HandDetection {
-    var time: TimeInterval
-    var hands: [Hand: HandLandmarks]
-}
-
-/// Captura e detecção em uma fila própria. Só a detecção mais nova é guardada.
-final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
-    private let queue = DispatchQueue(label: "vrboxos.hands", qos: .userInteractive)
-    private let lock = NSLock()
-    private var stored: HandDetection?
-    private var isBusy = false
-    private var interface = UIInterfaceOrientation.landscapeRight
-    private var session: AVCaptureSession?
-    private var halfTangent = SIMD2<Float>(0.7, 0.4)
-
-    var latest: HandDetection? {
-        lock.withLock { stored }
+    private func makeState() -> HandState {
+        HandState(
+            filter: HandFilter(smoothing: Float(settings.handSmoothing)),
+            gestures: HandGestures(calibration: settings.handCalibration)
+        )
     }
 
-    func setInterface(_ value: UIInterfaceOrientation) {
-        lock.withLock { interface = value }
-    }
-
-    func start(framesPerSecond: Double) async -> Bool {
-        await withCheckedContinuation { continuation in
-            queue.async { continuation.resume(returning: self.configure(framesPerSecond: framesPerSecond)) }
-        }
-    }
-
-    func stop() {
-        queue.async {
-            self.session?.stopRunning()
-            self.session = nil
-        }
-    }
-
-    private func configure(framesPerSecond: Double) -> Bool {
-        // A ultra-angular enxerga as mãos em uma área muito maior.
-        guard let device = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back)
-                ?? AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-              let input = try? AVCaptureDeviceInput(device: device) else { return false }
-        let session = AVCaptureSession()
-        session.beginConfiguration()
-        session.sessionPreset = .inputPriority
-        let output = AVCaptureVideoDataOutput()
-        output.alwaysDiscardsLateVideoFrames = true
-        output.videoSettings = [
-            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
-        ]
-        output.setSampleBufferDelegate(self, queue: queue)
-        guard session.canAddInput(input), session.canAddOutput(output) else { return false }
-        session.addInput(input)
-        session.addOutput(output)
-
-        let usable = device.formats.filter { format in
-            let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
-            return size.width >= 1024 && format.videoSupportedFrameRateRanges.contains { $0.maxFrameRate >= framesPerSecond }
-        }
-        let smallest = usable.min {
-            let first = CMVideoFormatDescriptionGetDimensions($0.formatDescription)
-            let second = CMVideoFormatDescriptionGetDimensions($1.formatDescription)
-            if first.width != second.width { return first.width < second.width }
-            return $0.videoFieldOfView > $1.videoFieldOfView
-        }
-        if let smallest, (try? device.lockForConfiguration()) != nil {
-            device.activeFormat = smallest
-            let duration = CMTime(value: 1, timescale: CMTimeScale(framesPerSecond))
-            device.activeVideoMinFrameDuration = duration
-            device.activeVideoMaxFrameDuration = duration
-            device.unlockForConfiguration()
-        }
-        session.commitConfiguration()
-
-        let size = CMVideoFormatDescriptionGetDimensions(device.activeFormat.formatDescription)
-        let horizontal = tan(device.activeFormat.videoFieldOfView * .pi / 360)
-        halfTangent = SIMD2(horizontal, horizontal * Float(size.height) / Float(max(size.width, 1)))
-        session.startRunning()
-        self.session = session
-        return session.isRunning
-    }
-
-    func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let buffer = CMSampleBufferGetImageBuffer(sample) else { return }
-        let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
-        detect(CameraImage(buffer: buffer, time: time, halfTangent: halfTangent))
-    }
-
-    /// Recebe a imagem do ARKit e descarta se a anterior ainda está em análise.
-    func submit(_ image: CameraImage) {
-        let canRun = lock.withLock {
-            guard !isBusy, image.time > stored?.time ?? 0 else { return false }
-            isBusy = true
-            return true
-        }
-        guard canRun else { return }
-        queue.async {
-            self.detect(image)
-            self.lock.withLock { self.isBusy = false }
-        }
-    }
-
-    private func detect(_ image: CameraImage) {
-        let interface = lock.withLock { self.interface }
-        // O Vision acerta mais com a imagem em pé, e os pontos já saem no referencial da cabeça.
-        let orientation: CGImagePropertyOrientation = switch interface {
-        case .landscapeLeft: .down
-        case .portrait: .right
-        case .portraitUpsideDown: .left
-        default: .up
-        }
-        let isRotated = orientation == .right || orientation == .left
-        let half = isRotated ? SIMD2(image.halfTangent.y, image.halfTangent.x) : image.halfTangent
-        let request = VNDetectHumanHandPoseRequest()
-        request.maximumHandCount = 2
-        try? VNImageRequestHandler(cvPixelBuffer: image.buffer, orientation: orientation).perform([request])
-
-        let found = (request.results ?? []).compactMap { observation -> (VNChirality, HandLandmarks)? in
-            guard let points = try? observation.recognizedPoints(.all) else { return nil }
-            var result: [HandJoint: SIMD2<Float>] = [:]
-            for joint in HandJoint.allCases {
-                guard let point = points[joint.visionName], point.confidence > 0.35 else { continue }
-                result[joint] = (SIMD2(Float(point.location.x), Float(point.location.y)) * 2 - 1) * half
-            }
-            return (observation.chirality, HandLandmarks(points: result))
-        }
-        let detection = HandDetection(time: image.time, hands: Self.assign(found))
-        lock.withLock { stored = detection }
-    }
-
-    /// Separa as mãos. Se o Vision repetir o lado, vale a posição na imagem.
-    static func assign(_ found: [(VNChirality, HandLandmarks)]) -> [Hand: HandLandmarks] {
-        func x(_ hand: HandLandmarks) -> Float { hand[.wrist]?.x ?? hand[.middleBase]?.x ?? 0 }
-        if found.count == 2, found[0].0 == found[1].0 || found.contains(where: { $0.0 == .unknown }) {
-            let sorted = found.map(\.1).sorted { x($0) < x($1) }
-            return [.left: sorted[0], .right: sorted[1]]
-        }
-        var result: [Hand: HandLandmarks] = [:]
-        for (chirality, hand) in found {
-            let side: Hand = chirality == .unknown ? (x(hand) < 0 ? .left : .right) : (chirality == .left ? .left : .right)
-            result[side] = hand
-        }
-        return result
-    }
-}
-
-private extension HandJoint {
-    var visionName: VNHumanHandPoseObservation.JointName {
-        switch self {
-        case .wrist: .wrist
-        case .thumbBase: .thumbCMC
-        case .thumbTip: .thumbTip
-        case .indexBase: .indexMCP
-        case .indexTip: .indexTip
-        case .middleBase: .middleMCP
-        case .middleTip: .middleTip
-        case .ringBase: .ringMCP
-        case .ringTip: .ringTip
-        case .littleBase: .littleMCP
-        case .littleTip: .littleTip
-        }
+    /// Estado para a interface, cinco vezes por segundo: o SwiftUI não precisa de mais.
+    private func publish(_ frame: HandFrame, now: TimeInterval) {
+        guard settings.handTracking, status != .modelFailed else { return }
+        let count = (frame.left == nil ? 0 : 1) + (frame.right == nil ? 0 : 1)
+        let value: Status = count == 0 ? .searching : .tracking(count)
+        if status != value { status = value }
+        guard now - lastPublish > 0.2 else { return }
+        lastPublish = now
+        let visible = Hand.allCases.filter { frame[$0] != nil }.compactMap { states[$0] }
+        let grade = visible.map { TrackingQuality.grade(score: $0.score, rate: rate, jitter: $0.jitter) }.min() ?? .none
+        if quality != grade { quality = grade }
+        let milliseconds = Int((delay * 1000).rounded())
+        if latency != milliseconds { latency = milliseconds }
     }
 }

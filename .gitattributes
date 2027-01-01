@@ -4,3 +4,5 @@
 *.usdz binary
 *.glb binary
 *.h264 binary
+*.jpg binary
+*.task binary

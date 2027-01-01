@@ -12,15 +12,24 @@ struct Pointer: Equatable {
     var direction: SIMD3<Float>
     /// Pinça, gatilho ou toque mantido.
     var isDown: Bool
+    /// Punho fechado: pega a janela por qualquer ponto.
+    var isGrabbing = false
 
-    /// Aponta do ombro através da mão: treme muito menos do que usar o giro do pulso.
     static func hand(_ hand: Hand, _ tracked: TrackedHand, head: HeadPose) -> Pointer {
+        // O nó do indicador quase não se mexe durante a pinça, então o cursor fica parado no clique.
+        let origin = tracked.joints.isEmpty ? tracked.pose.position : tracked.joints[.indexMCP]
+        return Pointer(
+            source: .hand(hand), origin: origin,
+            direction: simd_normalize(tracked.aim.act(shoulderRay(hand, pose: tracked.pose, head: head))),
+            isDown: tracked.isPinching, isGrabbing: tracked.isFist
+        )
+    }
+
+    /// Do ombro através da palma: treme muito menos do que o giro do pulso.
+    static func shoulderRay(_ hand: Hand, pose: HandPose, head: HeadPose) -> SIMD3<Float> {
         let yaw = HeadMath.angles(of: head.orientation).yaw
         let turn = simd_quatf(angle: yaw, axis: SIMD3(0, 1, 0))
         let shoulder = head.position + turn.act(SIMD3(hand.side * 0.15, -0.17, 0.04))
-        return Pointer(
-            source: .hand(hand), origin: tracked.pose.position,
-            direction: simd_normalize(tracked.pose.position - shoulder), isDown: tracked.isPinching
-        )
+        return simd_normalize(pose.position - shoulder)
     }
 }

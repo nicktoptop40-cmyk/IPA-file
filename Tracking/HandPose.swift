@@ -1,20 +1,31 @@
 import Foundation
 import simd
 
-enum HandJoint: CaseIterable {
-    case wrist, thumbBase, thumbTip, indexBase, indexTip, middleBase, middleTip, ringBase, ringTip, littleBase, littleTip
+/// As 21 articulações do MediaPipe, na mesma ordem do modelo.
+enum HandJoint: Int, CaseIterable {
+    case wrist
+    case thumbCMC, thumbMCP, thumbIP, thumbTip
+    case indexMCP, indexPIP, indexDIP, indexTip
+    case middleMCP, middlePIP, middleDIP, middleTip
+    case ringMCP, ringPIP, ringDIP, ringTip
+    case littleMCP, littlePIP, littleDIP, littleTip
 }
 
-/// Uma mão vista pela câmera. Cada ponto é a tangente do ângulo: X para a direita, Y para cima, raio (x, y, -1).
+extension Array where Element == SIMD3<Float> {
+    subscript(_ joint: HandJoint) -> SIMD3<Float> { self[joint.rawValue] }
+
+    func distance(_ a: HandJoint, _ b: HandJoint) -> Float { simd_distance(self[a], self[b]) }
+}
+
+/// Uma mão vista pela câmera, no referencial da cabeça: X para a direita, Y para cima, -Z para a frente.
 struct HandLandmarks {
-    var points: [HandJoint: SIMD2<Float>]
-
-    subscript(_ joint: HandJoint) -> SIMD2<Float>? { points[joint] }
-
-    func distance(_ a: HandJoint, _ b: HandJoint) -> Float? {
-        guard let first = points[a], let second = points[b] else { return nil }
-        return simd_distance(first, second)
-    }
+    /// Tangente do ângulo de cada ponto: o raio dele é (x, y, -1).
+    var image: [SIMD2<Float>]
+    /// Forma da mão em metros, com origem no centro dela.
+    var world: [SIMD3<Float>]
+    /// Lado indicado pelo modelo e a certeza dele.
+    var label: Hand
+    var score: Float
 }
 
 /// Posição do centro da palma e giro da mão.
@@ -22,217 +33,88 @@ struct HandLandmarks {
 struct HandPose: Equatable {
     var position = SIMD3<Float>.zero
     var orientation = HeadMath.identity
-}
 
-/// Recupera a pose 3D da palma a partir dos pontos 2D, por mínimos quadrados (Levenberg-Marquardt).
-/// A escala vem das medidas de uma mão adulta média: mãos menores parecem um pouco mais distantes.
-enum HandPoseSolver {
-    static let palm: [(joint: HandJoint, point: SIMD3<Float>)] = [
-        (.wrist, SIMD3(0, 0, 0.055)), (.thumbBase, SIMD3(0, 0.026, 0.028)),
-        (.indexBase, SIMD3(0, 0.028, -0.037)), (.middleBase, SIMD3(0, 0.006, -0.040)),
-        (.ringBase, SIMD3(0, -0.014, -0.033)), (.littleBase, SIMD3(0, -0.032, -0.023))
-    ]
-    /// Erro médio aceito, em tangente do ângulo.
-    static let maximumError: Float = 0.045
-
-    static func solve(_ hand: HandLandmarks, previous: HandPose?) -> HandPose? {
-        let pairs = palm.compactMap { item in hand[item.joint].map { (item.point, $0) } }
-        guard pairs.count >= 4,
-              let wrist = hand[.wrist],
-              let knuckle = hand[.middleBase] ?? hand[.ringBase] ?? hand[.indexBase] else { return nil }
-
-        var starts: [HandPose] = []
-        if let previous { starts.append(previous) }
-        let length = max(simd_distance(wrist, knuckle), 0.02)
-        let depth = min(max(0.095 / length, 0.12), 1.2)
-        let middle = (wrist + knuckle) / 2
-        let position = SIMD3(middle.x * depth, middle.y * depth, -depth)
-        let fingers = simd_normalize(SIMD3(knuckle - wrist, 0))
-        // O lado do polegar em relação aos dedos diz se vemos a palma ou o dorso.
-        var side = SIMD3(-fingers.y, fingers.x, 0)
-        if let index = hand[.indexBase], let little = hand[.littleBase],
-           simd_dot(SIMD3(index - little, 0), side) < 0 {
-            side = -side
-        }
-        let flat = simd_quatf(simd_float3x3(simd_cross(fingers, side), side, -fingers))
-        for tilt in [0, 0.6, -0.6] as [Float] {
-            starts.append(HandPose(position: position, orientation: flat * simd_quatf(angle: tilt, axis: SIMD3(0, 1, 0))))
-            if tilt != 0 {
-                starts.append(HandPose(position: position, orientation: flat * simd_quatf(angle: tilt, axis: SIMD3(0, 0, 1))))
-            }
-        }
-
-        var best: (pose: HandPose, error: Float)?
-        for (index, start) in starts.enumerated() {
-            let result = refine(start, pairs: pairs)
-            // Duas inclinações explicam quase os mesmos pontos: a continuidade desempata.
-            let bias: Float = previous != nil && index > 0 ? 1.35 : 1
-            if result.error * bias < best?.error ?? .infinity { best = (result.pose, result.error * bias) }
-        }
-        guard let best, best.error < maximumError, best.pose.position.z < -0.08 else { return nil }
-        return best.pose
+    init(position: SIMD3<Float> = .zero, orientation: simd_quatf = HeadMath.identity) {
+        self.position = position
+        self.orientation = orientation
     }
 
-    static func project(_ point: SIMD3<Float>) -> SIMD2<Float> {
-        SIMD2(point.x, point.y) / max(-point.z, 0.01)
-    }
-
-    private static func error(_ pose: HandPose, _ pairs: [(SIMD3<Float>, SIMD2<Float>)]) -> Float {
-        let sum = pairs.reduce(Float(0)) { total, pair in
-            total + simd_length_squared(project(pose.orientation.act(pair.0) + pose.position) - pair.1)
-        }
-        return (sum / Float(pairs.count)).squareRoot()
-    }
-
-    private static func refine(
-        _ start: HandPose, pairs: [(SIMD3<Float>, SIMD2<Float>)]
-    ) -> (pose: HandPose, error: Float) {
-        var pose = start
-        var current = error(pose, pairs)
-        var damping: Float = 0.001
-        for _ in 0..<14 {
-            var normal = [[Float]](repeating: [Float](repeating: 0, count: 6), count: 6)
-            var gradient = [Float](repeating: 0, count: 6)
-            for (model, seen) in pairs {
-                let arm = pose.orientation.act(model)
-                let point = arm + pose.position
-                let depth = max(-point.z, 0.01)
-                let residual = seen - project(point)
-                // Derivadas da projeção em relação a x, y e z.
-                let rowX = SIMD3<Float>(1 / depth, 0, point.x / (depth * depth))
-                let rowY = SIMD3<Float>(0, 1 / depth, point.y / (depth * depth))
-                for (row, value) in [(rowX, residual.x), (rowY, residual.y)] {
-                    let turn = simd_cross(arm, row)
-                    let line = [turn.x, turn.y, turn.z, row.x, row.y, row.z]
-                    for i in 0..<6 {
-                        gradient[i] += line[i] * value
-                        for j in 0..<6 { normal[i][j] += line[i] * line[j] }
-                    }
-                }
-            }
-            for i in 0..<6 { normal[i][i] += damping * (normal[i][i] + 0.0001) }
-            guard let step = solveLinear(normal, gradient) else { break }
-            let turn = SIMD3(step[0], step[1], step[2])
-            let angle = simd_length(turn)
-            var next = pose
-            if angle > 0.000001 {
-                next.orientation = simd_normalize(simd_quatf(angle: min(angle, 0.8), axis: turn / angle) * pose.orientation)
-            }
-            next.position += SIMD3(step[3], step[4], step[5])
-            next.position.z = min(next.position.z, -0.05)
-            let value = error(next, pairs)
-            if value < current {
-                let gain = current - value
-                pose = next
-                current = value
-                damping = max(damping * 0.3, 0.0000001)
-                if gain < 0.000001 { break }
-            } else {
-                damping *= 8
-            }
-        }
-        return (pose, current)
-    }
-
-    /// Eliminação de Gauss com pivô.
-    private static func solveLinear(_ matrix: [[Float]], _ vector: [Float]) -> [Float]? {
-        var a = matrix
-        var b = vector
-        let count = b.count
-        for column in 0..<count {
-            guard let pivot = (column..<count).max(by: { abs(a[$0][column]) < abs(a[$1][column]) }),
-                  abs(a[pivot][column]) > 0.000000001 else { return nil }
-            a.swapAt(column, pivot)
-            b.swapAt(column, pivot)
-            for row in (column + 1)..<count {
-                let factor = a[row][column] / a[column][column]
-                for k in column..<count { a[row][k] -= factor * a[column][k] }
-                b[row] -= factor * b[column]
-            }
-        }
-        var x = [Float](repeating: 0, count: count)
-        for row in stride(from: count - 1, through: 0, by: -1) {
-            var sum = b[row]
-            for k in (row + 1)..<count { sum -= a[row][k] * x[k] }
-            x[row] = sum / a[row][row]
-        }
-        return x
+    init?(joints: [SIMD3<Float>]) {
+        guard joints.count == HandJoint.allCases.count else { return nil }
+        let fingers = joints[.middleMCP] - joints[.wrist]
+        guard simd_length(fingers) > 0.01 else { return nil }
+        let back = -simd_normalize(fingers)
+        let across = joints[.indexMCP] - joints[.littleMCP]
+        let side = across - back * simd_dot(across, back)
+        guard simd_length(side) > 0.005 else { return nil }
+        let up = simd_normalize(side)
+        position = (joints[.wrist] + joints[.middleMCP]) / 2
+        orientation = simd_quatf(simd_float3x3(simd_cross(up, back), up, back))
     }
 }
 
-/// Reconhece pinça e punho com histerese, para o clique não piscar no limite.
-struct HandGestures: Equatable {
-    static let pinchClose: Float = 0.026
-    static let pinchOpen: Float = 0.043
+/// Junta os pontos da imagem com a forma em metros para saber onde a mão está.
+enum HandGeometry {
+    static let range: ClosedRange<Float> = 0.08...1.6
 
-    private(set) var isPinching = false
-    private(set) var isFist = false
-    /// 0 com os dedos afastados, 1 com eles encostados.
-    private(set) var pinchStrength: Float = 0
-    private var closedFrames = 0
-
-    /// `depth` é a distância da mão em metros, usada para converter ângulo em medida real.
-    mutating func update(_ hand: HandLandmarks, depth: Float) {
-        updateFist(hand)
-        guard let gap = hand.distance(.thumbTip, .indexTip).map({ $0 * depth }) else { return }
-        pinchStrength = min(max((0.075 - gap) / 0.05, 0), 1)
-        if isPinching {
-            if gap > Self.pinchOpen { isPinching = false }
-        } else if gap < Self.pinchClose, !isFist {
-            // Dois quadros seguidos evitam o clique por um ponto mal detectado.
-            closedFrames += 1
-            if closedFrames >= 2 { isPinching = true }
-        } else {
-            closedFrames = 0
+    /// Distância do centro da mão até a câmera, por mínimos quadrados em solução direta.
+    /// Procura a translação que faz a forma em metros cair sobre os 21 pontos da imagem.
+    static func depth(of hand: HandLandmarks) -> Float? {
+        guard hand.image.count == HandJoint.allCases.count, hand.world.count == hand.image.count else { return nil }
+        let goals = zip(hand.image, hand.world).map { seen, shape in -(SIMD2(shape.x, shape.y) + seen * shape.z) }
+        let count = Float(goals.count)
+        let seenMiddle = hand.image.reduce(.zero, +) / count
+        let goalMiddle = goals.reduce(.zero, +) / count
+        var top: Float = 0
+        var bottom: Float = 0
+        for (seen, goal) in zip(hand.image, goals) {
+            top += simd_dot(seen - seenMiddle, goal - goalMiddle)
+            bottom += simd_length_squared(seen - seenMiddle)
         }
-        if isPinching { closedFrames = 0 }
+        guard bottom > 0.000001 else { return nil }
+        let depth = -top / bottom
+        return range.contains(depth) ? depth : nil
     }
 
-    private mutating func updateFist(_ hand: HandLandmarks) {
-        guard let palm = hand.distance(.wrist, .middleBase), palm > 0.01 else { return }
-        let reaches = [HandJoint.indexTip, .middleTip, .ringTip, .littleTip].compactMap { hand.distance(.wrist, $0) }
-        guard reaches.count >= 3 else { return }
-        let reach = (reaches.max() ?? 0) / palm
-        isFist = isFist ? reach < 1.45 : reach < 1.2
+    /// Articulações em 3D. Cada uma fica exatamente sobre o ponto visto na imagem.
+    /// `scale` corrige mãos maiores ou menores que a média do modelo.
+    static func joints(_ hand: HandLandmarks, depth: Float, scale: Float = 1) -> [SIMD3<Float>] {
+        zip(hand.image, hand.world).map { seen, shape in
+            let distance = max((depth - shape.z) * scale, 0.05)
+            return SIMD3(seen.x * distance, seen.y * distance, -distance)
+        }
     }
 }
 
-/// Filtro One Euro: firme com a mão parada, rápido com ela em movimento.
-struct HandFilter {
-    private(set) var pose: HandPose?
-    private var speed = SIMD3<Float>.zero
+/// Decide qual mão é qual sem trocar de lado quando o modelo hesita por alguns quadros.
+struct HandSides {
+    private var last: [Hand: SIMD2<Float>] = [:]
+    private var doubts: [Hand: Int] = [:]
 
-    mutating func add(_ value: HandPose, elapsed: Float) -> HandPose {
-        guard let last = pose, elapsed > 0.0001, elapsed < 0.4 else {
-            pose = value
-            speed = .zero
-            return value
+    mutating func assign(_ found: [HandLandmarks]) -> [Hand: HandLandmarks] {
+        let hands = Array(found.filter { !$0.image.isEmpty }.prefix(2))
+        var result: [Hand: HandLandmarks] = [:]
+        if hands.count == 2 {
+            let straight = cost(hands[0], .left) + cost(hands[1], .right)
+            let crossed = cost(hands[0], .right) + cost(hands[1], .left)
+            result = straight <= crossed ? [.left: hands[0], .right: hands[1]] : [.left: hands[1], .right: hands[0]]
+        } else if let hand = hands.first {
+            result = cost(hand, .left) < cost(hand, .right) ? [.left: hand] : [.right: hand]
         }
-        let raw = (value.position - last.position) / elapsed
-        speed += (raw - speed) * Self.weight(cutoff: 1.5, elapsed: elapsed)
-        let move = Self.weight(cutoff: 1.6 + 9 * simd_length(speed), elapsed: elapsed)
-        let angle = abs((last.orientation.inverse * value.orientation).angle)
-        let turnSpeed = min(angle, 2 * .pi - angle) / elapsed
-        let turn = Self.weight(cutoff: 1.4 + 1.1 * turnSpeed, elapsed: elapsed)
-        let result = HandPose(
-            position: last.position + (value.position - last.position) * move,
-            orientation: simd_slerp(last.orientation, value.orientation, turn)
-        )
-        pose = result
+        for side in Hand.allCases {
+            last[side] = result[side]?.image[0]
+            let isDoubtful = result[side].map { $0.label != side } ?? false
+            doubts[side] = isDoubtful ? (doubts[side] ?? 0) + 1 : 0
+        }
         return result
     }
 
-    /// Antecipa o atraso da câmera, com limite para não ultrapassar a mão.
-    func predicted(after time: Float) -> HandPose? {
-        guard var result = pose else { return nil }
-        var lead = speed * min(time, 0.06)
-        let length = simd_length(lead)
-        if length > 0.05 { lead *= 0.05 / length }
-        result.position += lead
-        return result
-    }
-
-    private static func weight(cutoff: Float, elapsed: Float) -> Float {
-        1 - exp(-2 * .pi * cutoff * elapsed)
+    /// Mudar de lugar custa, e discordar do modelo custa cada vez mais.
+    private func cost(_ hand: HandLandmarks, _ side: Hand) -> Float {
+        let travel = last[side].map { min(simd_distance($0, hand.image[0]), 0.4) } ?? 0.1
+        guard hand.label != side else { return travel }
+        // Sem histórico nenhum, vale o que o modelo diz.
+        let doubt = last.isEmpty ? 1 : 0.06 + 0.012 * Float(doubts[side] ?? 0)
+        return travel + doubt * hand.score
     }
 }

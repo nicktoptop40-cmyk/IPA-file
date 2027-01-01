@@ -6,6 +6,12 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+packages:
+  # Pacote Swift oficial do Google. Pede Xcode 26.4 ou mais novo (Swift 6.3).
+  MediaPipeTasks:
+    url: https://github.com/google-ai-edge/mediapipe
+    exactVersion: 1.5.0
+
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -29,7 +35,14 @@ targets:
       - Link
       - Roblox
       - Settings
-      - Assets
+      - path: Assets
+        excludes: [Tracking]
+      # Modelo do MediaPipe, copiado como está para dentro do app.
+      - path: Assets/Tracking/hand_landmarker.task
+        buildPhase: resources
+    dependencies:
+      - package: MediaPipeTasks
+        product: MediaPipeTasksVision
     info:
       path: App/Info.plist
       properties:
@@ -38,6 +51,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: pt-BR
         LSRequiresIPhoneOS: true
+        # Mantém o visual próprio do app quando compilado com o SDK do iOS 26.
+        UIDesignRequiresCompatibility: true
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: A câmera rastreia suas mãos e, no modo 6DOF, seus movimentos. Nenhuma imagem é gravada ou enviada.
         NSLocalNetworkUsageDescription: O app se conecta ao SteamVR do seu PC para mostrar os jogos no headset.
@@ -59,6 +74,8 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+        # O MediaPipe só existe em arm64, no iPhone e no simulador.
+        EXCLUDED_ARCHS: x86_64
     scheme:
       testTargets:
         - VRBoxOSTests
