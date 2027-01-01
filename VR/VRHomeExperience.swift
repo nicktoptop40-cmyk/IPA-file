@@ -15,6 +15,7 @@ final class VRHomeExperience: Experience {
     let scene = SkyStyle.white.makeScene()
     let rig = ViewerRig(farPlane: 160)
     private(set) var nextKind: ExperienceKind?
+    private(set) lazy var stage: EnvironmentStage? = EnvironmentStage(scene: scene)
 
     private let context: ExperienceContext
     private var cards: [Card] = []
@@ -26,7 +27,7 @@ final class VRHomeExperience: Experience {
 
     init(context: ExperienceContext) {
         self.context = context
-        scene.rootNode.addChildNode(SceneAssets.model("HomeEnvironment"))
+        stage?.apply(context.store.settings.environment)
         scene.rootNode.addChildNode(rig.body)
         rig.body.simdPosition = SIMD3(0, 1.6, 0)
 

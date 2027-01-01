@@ -77,7 +77,7 @@ final class StereoWindowsView: UIView {
         // Sem esta escala, a cópia do olho direito sai serrilhada.
         window.view.layer.rasterizationScale = 2
         window.view.layer.minificationFilter = .trilinear
-        slot.layer.zPosition = -CGFloat(window.placement.distance)
+        slot.layer.zPosition = -CGFloat(window.depthOrder)
         window.view.layer.transform = first.transform
         guard let replicator = slot.layer as? CAReplicatorLayer else { return }
         replicator.instanceCount = maps.count

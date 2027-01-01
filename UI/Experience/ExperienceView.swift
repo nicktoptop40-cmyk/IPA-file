@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -64,7 +65,10 @@ struct ExperienceView: View {
                 OverlayButton(title: "Fechar", symbolName: "xmark") { dismiss() }
                 Spacer()
                 if store.settings.handTracking, services.hands.status != .off {
-                    Label(services.hands.status.label, systemImage: "hand.raised.fill")
+                    HStack(spacing: 8) {
+                        Label(services.hands.status.label, systemImage: "hand.raised.fill")
+                        QualityBars(quality: services.hands.quality)
+                    }
                         .font(.footnote.weight(.semibold))
                         .lineLimit(1)
                         .padding(.horizontal, 12)
@@ -109,9 +113,13 @@ struct ExperienceView: View {
 
     private func start() {
         guard session == nil else { return }
-        let context = ExperienceContext(services: services, store: store, library: library, initialURL: launch.url)
-        session = ExperienceSession(kind: launch.kind, isStereo: launch.isStereo, context: context)
-        if launch.kind.category != nil { library.recordGame(launch.kind) }
+        var context = ExperienceContext(services: services, store: store, library: library, initialURL: launch.url)
+        // Na primeira entrada no headset, alguns segundos de calibração vêm antes.
+        let calibrates = launch.isStereo && launch.kind != .lens && launch.kind != .hands && store.settings.handTracking
+            && !store.settings.hasCalibratedHands && AVCaptureDevice.default(for: .video) != nil
+        if calibrates { context.afterCalibration = launch.kind }
+        session = ExperienceSession(kind: calibrates ? .hands : launch.kind, isStereo: launch.isStereo, context: context)
+        if !calibrates, launch.kind.category != nil { library.recordGame(launch.kind) }
         session?.startTracking()
         UIApplication.shared.isIdleTimerDisabled = true
         ScreenRotation.lockLandscape()
@@ -122,6 +130,23 @@ struct ExperienceView: View {
         session = nil
         UIApplication.shared.isIdleTimerDisabled = false
         ScreenRotation.unlock()
+    }
+}
+
+/// Três barras na cor da qualidade do rastreamento.
+private struct QualityBars: View {
+    let quality: TrackingQuality
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 3) {
+            ForEach(0..<3, id: \.self) { index in
+                Capsule()
+                    .fill(index < quality.rawValue ? Color(uiColor: quality.color) : NeonTheme.ink.opacity(0.15))
+                    .frame(width: 4, height: CGFloat(7 + index * 5))
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(quality.label)
     }
 }
 

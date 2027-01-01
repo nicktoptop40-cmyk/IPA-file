@@ -63,6 +63,7 @@ enum Hand: CaseIterable {
 
     var modelName: String { self == .left ? "LeftController" : "RightController" }
     var side: Float { self == .left ? -1 : 1 }
+    var other: Hand { self == .left ? .right : .left }
 }
 
 /// Peças móveis dos modelos. Os nomes são os objetos criados no Blender.

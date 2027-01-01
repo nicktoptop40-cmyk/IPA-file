@@ -46,12 +46,14 @@ final class InterfaceTests: XCTestCase {
         let batteries = [0, 25, 50, 75, 100].map { BatteryReading(percent: $0).symbolName }
         let networks: [NetworkStatus] = [.checking, .offline, .wifi, .cellular, .other]
         let trackings: [TrackingStatus] = [.active3DOF, .active6DOF, .unavailable]
-        let names = AppSection.allCases.map(\.symbolName) + batteries + AppShortcut.catalog.map(\.symbolName)
+        let names = ExperienceKind.allCases.map(\.symbolName) + AppSection.allCases.map(\.symbolName) + batteries + AppShortcut.catalog.map(\.symbolName)
             + networks.map(\.symbolName) + trackings.map(\.symbolName)
             + [BatteryReading(percent: 50, isCharging: true).symbolName]
             + ["iphone", "scope", "circle.grid.cross", "figure.seated.side", "rectangle.split.2x1",
                "rectangle.split.2x1.fill", "circle.dashed", "speaker.wave.2", "arrow.counterclockwise",
                "eyeglasses", "macwindow", "desktopcomputer", "questionmark.circle", "hand.pinch", "hand.draw", "hand.point.up.left", "hand.raised.fill",
+               "hand.raised.fingers.spread.fill", "arrow.left.and.right", "square.grid.2x2", "mountain.2.fill", "camera.viewfinder",
+               "pin.fill", "pin.slash", "xmark", "chevron.left", "chevron.right", "photo",
                "arrow.up.left.and.arrow.down.right", "arrow.up.forward.app", "arrow.down.circle", "keyboard", "shift",
                "delete.left", "rectangle.portrait.and.arrow.right", "exclamationmark.triangle.fill"]
         for name in names {

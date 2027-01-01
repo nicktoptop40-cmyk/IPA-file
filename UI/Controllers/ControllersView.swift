@@ -20,9 +20,9 @@ struct ControllersView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 Text("Origem dos comandos").font(.headline)
-                source("Modelos 3D", "Visuais. Com a câmera ligada, ocupam o lugar das mãos.", isActive: true)
+                source("Modelos 3D", "Visuais. Escolha o estilo Controles nos Ajustes para vê-los no lugar das mãos.", isActive: true)
                 source("Controle por toque", "Os botões acima e os que aparecem nos jogos.", isActive: true)
-                source("Mãos pela câmera", "A pinça é o gatilho e o punho fechado é o Grip.", isActive: store.settings.handTracking)
+                source("Mãos pela câmera", "Pinça é o gatilho, punho é o Grip. Funcionam junto com o controle Bluetooth.", isActive: store.settings.handTracking)
                 source(
                     "Controle Bluetooth",
                     services.controllers.names.first ?? "Nenhum conectado. Pareie nos Ajustes do iPhone.",

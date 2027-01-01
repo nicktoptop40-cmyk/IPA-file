@@ -8,7 +8,7 @@ enum KeyboardKey: Equatable {
 @MainActor
 enum PanelButton {
     static func make(
-        title: String? = nil, symbol: String? = nil, fontSize: CGFloat = 17, isDark: Bool = false,
+        title: String? = nil, symbol: String? = nil, fontSize: CGFloat = 17, isDark: Bool = false, isGlass: Bool = false,
         placement: NSDirectionalRectEdge = .leading, action: @escaping () -> Void
     ) -> UIButton {
         var style = UIButton.Configuration.filled()
@@ -28,8 +28,17 @@ enum PanelButton {
         let button = UIButton(configuration: style, primaryAction: UIAction { _ in action() })
         button.configurationUpdateHandler = { button in
             let isActive = button.isHighlighted
-            button.configuration?.baseBackgroundColor = isActive ? NeonUIColor.cyan : (isDark ? NeonUIColor.ink : .white)
-            button.configuration?.baseForegroundColor = isDark && !isActive ? .white : NeonUIColor.ink
+            let rest = isGlass ? UIColor.white.withAlphaComponent(0.13) : (isDark ? NeonUIColor.ink : .white)
+            button.configuration?.baseBackgroundColor = isActive ? NeonUIColor.cyan : rest
+            button.configuration?.baseForegroundColor = (isDark || isGlass) && !isActive ? .white : NeonUIColor.ink
+            // Cresce e brilha sob o raio, para o alvo ficar claro antes da pinça.
+            button.layer.shadowColor = NeonUIColor.cyan.cgColor
+            button.layer.shadowRadius = 10
+            button.layer.shadowOffset = .zero
+            UIView.animate(withDuration: 0.12, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                button.transform = isActive ? CGAffineTransform(scaleX: 1.06, y: 1.06) : .identity
+                button.layer.shadowOpacity = isActive ? 0.9 : 0
+            }
         }
         return button
     }
@@ -64,6 +73,143 @@ final class GridPanel: UIView {
                 y: spacing + CGFloat(index / columns) * (height + spacing), width: width, height: height
             )
         }
+    }
+}
+
+/// Launcher em páginas, trocadas com a passada da mão ou com as setas.
+@MainActor
+final class LauncherPanel: UIView {
+    static let size = CGSize(width: 640, height: 300)
+    static let perPage = 8
+    private static let columns = 4
+
+    private let pages: [[UIButton]]
+    private(set) var page = 0
+    private let dots = UILabel()
+    private lazy var back = PanelButton.make(symbol: "chevron.left", fontSize: 15, isGlass: true) { [weak self] in self?.turn(by: -1) }
+    private lazy var forward = PanelButton.make(symbol: "chevron.right", fontSize: 15, isGlass: true) { [weak self] in self?.turn(by: 1) }
+
+    var pageCount: Int { pages.count }
+
+    /// Cada seção começa em uma página nova.
+    init(sections: [[UIButton]]) {
+        pages = sections.flatMap { buttons in
+            stride(from: 0, to: buttons.count, by: Self.perPage).map { Array(buttons[$0..<min($0 + Self.perPage, buttons.count)]) }
+        }
+        super.init(frame: CGRect(origin: .zero, size: Self.size))
+        dots.textAlignment = .center
+        pages.first?.forEach(addSubview)
+        [back, forward, dots].forEach(addSubview)
+        refresh()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("Use init(sections:)")
+    }
+
+    /// Devolve falso na primeira ou na última página.
+    @discardableResult
+    func turn(by step: Int) -> Bool {
+        let goal = page + step
+        guard pages.indices.contains(goal) else { return false }
+        pages[page].forEach { $0.removeFromSuperview() }
+        page = goal
+        for (index, button) in pages[page].enumerated() { insertSubview(button, at: index) }
+        refresh()
+        setNeedsLayout()
+        layoutIfNeeded()
+        // A página entra pelo lado para onde a mão puxou.
+        for button in pages[page] {
+            let slide = CABasicAnimation(keyPath: "transform.translation.x")
+            slide.fromValue = CGFloat(step.signum()) * 160
+            slide.toValue = 0
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 0
+            fade.toValue = 1
+            for animation in [slide, fade] {
+                animation.duration = 0.24
+                animation.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                button.layer.add(animation, forKey: animation.keyPath)
+            }
+        }
+        return true
+    }
+
+    private func refresh() {
+        let text = NSMutableAttributedString()
+        for index in pages.indices {
+            text.append(NSAttributedString(string: " ● ", attributes: [
+                .font: UIFont.systemFont(ofSize: 13),
+                .foregroundColor: index == page ? NeonUIColor.cyan : UIColor.white.withAlphaComponent(0.35)
+            ]))
+        }
+        dots.attributedText = text
+        back.isEnabled = page > 0
+        forward.isEnabled = page < pages.count - 1
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let gap: CGFloat = 12
+        let footer: CGFloat = 40
+        let width = (bounds.width - gap * CGFloat(Self.columns + 1)) / CGFloat(Self.columns)
+        let height = (bounds.height - footer - gap * 3) / 2
+        guard pages.indices.contains(page) else { return }
+        for (index, button) in pages[page].enumerated() {
+            button.bounds = CGRect(x: 0, y: 0, width: width, height: height)
+            button.center = CGPoint(
+                x: gap + CGFloat(index % Self.columns) * (width + gap) + width / 2,
+                y: gap + CGFloat(index / Self.columns) * (height + gap) + height / 2
+            )
+        }
+        let y = bounds.height - footer
+        back.frame = CGRect(x: gap, y: y, width: 70, height: 32)
+        forward.frame = CGRect(x: bounds.width - gap - 70, y: y, width: 70, height: 32)
+        dots.frame = CGRect(x: 90, y: y, width: bounds.width - 180, height: 32)
+    }
+}
+
+/// Barra de sistema translúcida: hora, bateria, sinal das mãos e atalhos.
+@MainActor
+final class DockPanel: UIView {
+    static let size = CGSize(width: 820, height: 62)
+    private let status = UILabel()
+    private let bars = (0..<3).map { _ in UIView() }
+    private let grid: GridPanel
+
+    init(buttons: [UIButton]) {
+        grid = GridPanel(buttons: buttons, columns: buttons.count, spacing: 7)
+        super.init(frame: CGRect(origin: .zero, size: Self.size))
+        status.font = .monospacedDigitSystemFont(ofSize: 15, weight: .semibold)
+        status.textColor = .white
+        status.numberOfLines = 2
+        bars.forEach { $0.layer.cornerRadius = 2.5 }
+        ([status, grid] + bars).forEach(addSubview)
+        show(time: "", battery: "", quality: .none)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("Use init(buttons:)")
+    }
+
+    /// Três barras, como o sinal do celular, na cor da qualidade do rastreamento.
+    func show(time: String, battery: String, quality: TrackingQuality) {
+        status.text = "\(time)\n\(battery)"
+        for (index, bar) in bars.enumerated() {
+            bar.backgroundColor = index < quality.rawValue ? quality.color : UIColor.white.withAlphaComponent(0.22)
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        status.frame = CGRect(x: 18, y: 4, width: 62, height: bounds.height - 8)
+        for (index, bar) in bars.enumerated() {
+            let height = CGFloat(10 + index * 8)
+            bar.frame = CGRect(x: 86 + CGFloat(index) * 10, y: bounds.midY + 13 - height, width: 6, height: height)
+        }
+        grid.frame = CGRect(x: 122, y: 0, width: bounds.width - 128, height: bounds.height)
     }
 }
 
@@ -150,11 +296,15 @@ final class WindowBar: UIView {
     private let address: UIButton
     private let buttons: [UIButton]
 
-    init(back: @escaping () -> Void, reload: @escaping () -> Void, edit: @escaping () -> Void, close: @escaping () -> Void) {
+    init(
+        back: @escaping () -> Void, reload: @escaping () -> Void, edit: @escaping () -> Void, pin: @escaping () -> Void,
+        close: @escaping () -> Void
+    ) {
         address = PanelButton.make(title: "Abrindo...", symbol: "magnifyingglass", fontSize: 15, action: edit)
         buttons = [
             PanelButton.make(symbol: "chevron.left", fontSize: 15, action: back),
             PanelButton.make(symbol: "arrow.clockwise", fontSize: 15, action: reload),
+            PanelButton.make(symbol: "pin.fill", fontSize: 15, action: pin),
             PanelButton.make(symbol: "xmark", fontSize: 15, isDark: true, action: close)
         ]
         super.init(frame: .zero)
@@ -163,11 +313,15 @@ final class WindowBar: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("Use init(back:reload:edit:close:)")
+        fatalError("Use init(back:reload:edit:pin:close:)")
     }
 
     func show(title: String) {
         address.configuration?.title = title
+    }
+
+    func show(isPinned: Bool) {
+        buttons[2].configuration?.image = UIImage(systemName: isPinned ? "pin.fill" : "pin.slash")
     }
 
     override func layoutSubviews() {
@@ -175,8 +329,9 @@ final class WindowBar: UIView {
         let height = bounds.height - 10
         buttons[0].frame = CGRect(x: 10, y: 5, width: 48, height: height)
         buttons[1].frame = CGRect(x: 64, y: 5, width: 48, height: height)
-        buttons[2].frame = CGRect(x: bounds.width - 58, y: 5, width: 48, height: height)
+        buttons[2].frame = CGRect(x: bounds.width - 112, y: 5, width: 48, height: height)
+        buttons[3].frame = CGRect(x: bounds.width - 58, y: 5, width: 48, height: height)
         // O espaço livre dos lados do endereço serve para arrastar a janela.
-        address.frame = CGRect(x: 150, y: 5, width: bounds.width - 246, height: height)
+        address.frame = CGRect(x: 150, y: 5, width: bounds.width - 300, height: height)
     }
 }

@@ -118,6 +118,93 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(window.placement.width, width * 1.5, accuracy: 0.05)
     }
 
+    func testFistDragsFromAnywhereAndChangesDistance() throws {
+        let system = WindowSystem(shortcuts: [page], initialURL: URL(string: "about:blank"))
+        let window = try XCTUnwrap(system.webWindows.first)
+        let start = window.placement
+        let goal = window.placement.position(of: CGPoint(x: window.size.width / 2, y: window.size.height / 2), size: window.size)
+        let ray = simd_normalize(goal)
+        func fist(_ reach: Float, closed: Bool) -> Pointer {
+            Pointer(source: .hand(.right), origin: ray * reach, direction: ray, isDown: false, isGrabbing: closed)
+        }
+        step(system, [fist(0.4, closed: false)])
+        step(system, [fist(0.4, closed: true)])
+        step(system, [fist(0.3, closed: true)])
+        XCTAssertLessThan(window.placement.distance, start.distance - 0.3, "puxar aproxima")
+        step(system, [fist(0.55, closed: true)])
+        XCTAssertGreaterThan(window.placement.distance, start.distance + 0.3, "empurrar afasta")
+        XCTAssertEqual(window.placement.yaw, start.yaw, accuracy: 0.02)
+        step(system, [fist(0.55, closed: false)])
+        XCTAssertEqual(system.webWindows.count, 1, "o punho não clica")
+    }
+
+    func testFistNeverPressesSystemBar() throws {
+        let system = WindowSystem(shortcuts: [page], initialURL: nil)
+        var exits = 0
+        system.onExit = { exits += 1 }
+        let dock = try XCTUnwrap(system.windows.first { $0.kind == .dock })
+        dock.view.layoutIfNeeded()
+        let buttons = CGPoint(x: dock.size.width - 40, y: dock.size.height / 2)
+        XCTAssertNotNil(dock.button(at: buttons))
+        var fist = pointer(at: dock, buttons, down: false)
+        fist.isGrabbing = true
+        step(system, [fist])
+        fist.isGrabbing = false
+        step(system, [fist])
+        XCTAssertEqual(exits, 0)
+        step(system, [pointer(at: dock, buttons, down: true)])
+        step(system, [pointer(at: dock, buttons, down: false)])
+        XCTAssertEqual(exits, 1)
+    }
+
+    func testLastTouchedWindowComesToFront() throws {
+        let system = WindowSystem(shortcuts: [page], initialURL: nil)
+        let first = system.open(URL(string: "about:blank")!)
+        let second = system.open(URL(string: "about:blank")!)
+        second.placement = first.placement
+        let center = CGPoint(x: first.size.width / 2, y: first.size.height / 2)
+        XCTAssertTrue(system.hit(pointer(at: first, center, down: false))?.window === second)
+        second.placement.distance += 1
+        step(system, [pointer(at: first, center, down: true)])
+        step(system, [pointer(at: first, center, down: false)])
+        second.placement = first.placement
+        XCTAssertTrue(system.hit(pointer(at: first, center, down: false))?.window === first)
+    }
+
+    func testPinnedWindowStaysAndLooseWindowFollows() throws {
+        let system = WindowSystem(shortcuts: [page], initialURL: URL(string: "about:blank"))
+        let window = try XCTUnwrap(system.webWindows.first)
+        let head = HeadPose(position: SIMD3(1, 0, 0), orientation: simd_quatf(angle: 1.2, axis: SIMD3(0, 1, 0)))
+        func wait() { for _ in 0..<200 { system.update(pointers: [], scroll: 0, elapsed: 0.016, dwell: 1, head: head) } }
+        step(system, [])
+        wait()
+        XCTAssertEqual(window.placement.yaw, 0, accuracy: 0.001, "fixa no espaço")
+        system.update(pointers: [], scroll: 0, elapsed: 0.016, dwell: 1)
+        system.togglePin(window)
+        wait()
+        XCTAssertEqual(window.placement.yaw, 1.2, accuracy: 0.05)
+        XCTAssertEqual(window.placement.origin.x, 1, accuracy: 0.02)
+    }
+
+    func testLauncherPagesTurnAndStopAtTheEnds() throws {
+        let system = WindowSystem(shortcuts: Array(repeating: page, count: 10), initialURL: nil)
+        let panel = try XCTUnwrap(system.windows.first { $0.kind == .launcher }?.content as? LauncherPanel)
+        XCTAssertEqual(panel.pageCount, 3, "duas de apps e uma de experiências")
+        XCTAssertFalse(system.turnLauncherPage(by: -1))
+        XCTAssertTrue(system.turnLauncherPage(by: 1))
+        XCTAssertTrue(system.turnLauncherPage(by: 1))
+        XCTAssertEqual(panel.page, 2)
+        XCTAssertFalse(system.turnLauncherPage(by: 1))
+    }
+
+    func testPadButtonsWorkAtTheHandPointer() {
+        let hand = Pointer(source: .hand(.right), origin: .zero, direction: SIMD3(0, 0, -1), isDown: false)
+        let left = ControllerInput(left: HandInput(trigger: 1), right: HandInput())
+        XCTAssertTrue(hand.pressed(by: left, isOnlyHand: true).isDown)
+        XCTAssertFalse(hand.pressed(by: left, isOnlyHand: false).isDown)
+        XCTAssertTrue(hand.pressed(by: ControllerInput(left: HandInput(), right: HandInput(grip: 1)), isOnlyHand: false).isGrabbing)
+    }
+
     func testWindowLimitClosesOldest() {
         let system = WindowSystem(shortcuts: [page], initialURL: nil)
         let first = system.open(URL(string: "about:blank")!)

@@ -1,4 +1,5 @@
 import AVFoundation
+import PhotosUI
 import SwiftUI
 
 struct SettingsView: View {
@@ -6,6 +7,9 @@ struct SettingsView: View {
     @Environment(AppServices.self) private var services
     @Environment(AppRouter.self) private var router
     @State private var isConfirmingReset = false
+    @State private var photo: PhotosPickerItem?
+    @State private var hasPhoto = EnvironmentPhoto.exists
+    @State private var photoFailed = false
 
     var body: some View {
         @Bindable var store = store
@@ -23,9 +27,34 @@ struct SettingsView: View {
                 ValueSlider(title: "Suavização", value: $store.settings.smoothing, range: 0...1, format: ValueFormat.percent)
                 Toggle("Reduzir deriva com a bússola", isOn: $store.settings.driftCorrection)
             }
-            SettingsGroup("Controles") {
+            SettingsGroup("Mãos") {
                 Toggle("Usar as mãos pela câmera", isOn: $store.settings.handTracking)
-                SettingsNote("Os controles 3D ocupam o lugar das suas mãos. A pinça clica, e o punho fechado aciona o Grip. As imagens ficam no iPhone.")
+                SettingsNote("Pinça clica, indicador aponta, punho segura janelas e mão aberta parada abre o menu. As imagens ficam no iPhone.")
+                Picker("Aparência das mãos", selection: $store.settings.handStyle) {
+                    ForEach(HandStyle.allCases) { style in
+                        Text(style.label).tag(style)
+                    }
+                }
+                .pickerStyle(.segmented)
+                ValueSlider(title: "Estabilidade", value: $store.settings.handSmoothing, range: 0...1, format: ValueFormat.percent)
+                ValueSlider(title: "Tamanho da mão", value: $store.settings.handScale, range: 0.75...1.25, format: ValueFormat.percent)
+                Toggle("Economizar bateria sem mãos à vista", isOn: $store.settings.handPowerSaving)
+                SecondaryButton(title: "Calibrar mãos", symbolName: "hand.raised.fill") { router.launch(.hands, stereo: true) }
+            }
+            SettingsGroup("Ambiente") {
+                Picker("Ambiente da Central e dos Apps", selection: $store.settings.environment) {
+                    ForEach(EnvironmentKind.allCases.filter { $0 != .photo || hasPhoto }) { kind in
+                        Text(kind.label).tag(kind)
+                    }
+                }
+                PhotosPicker(selection: $photo, matching: .images) {
+                    Label("Escolher foto 360°", systemImage: "photo")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                SettingsNote(photoFailed ? "Não foi possível abrir essa foto. Tente outra."
+                    : "Use uma foto panorâmica com o dobro da largura em relação à altura. Ela fica só neste iPhone.")
+            }
+            SettingsGroup("Controles") {
                 Toggle("Mostrar controles na tela", isOn: $store.settings.showsTouchControls)
                 ValueSlider(title: "Tempo de seleção pelo olhar", value: $store.settings.gazeDwell, range: 0.6...3, format: ValueFormat.seconds)
                 SecondaryButton(title: "Ver e testar controles", symbolName: "dpad") { router.open(.controllers) }
@@ -84,6 +113,18 @@ struct SettingsView: View {
                     isConfirmingReset = true
                 }
                 .frame(minHeight: 44)
+            }
+        }
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                let isSaved = data.map(EnvironmentPhoto.save) ?? false
+                photoFailed = !isSaved
+                photo = nil
+                guard isSaved else { return }
+                hasPhoto = true
+                store.settings.environment = .photo
             }
         }
         .confirmationDialog(

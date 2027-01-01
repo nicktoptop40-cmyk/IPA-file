@@ -52,7 +52,7 @@ private struct HeroPanel: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Suas mãos viram controles")
+                Text("Suas mãos controlam tudo")
                     .font(NeonTheme.display(.title2))
                 Text("Aponte e faça uma pinça para clicar.")
                     .font(.subheadline)

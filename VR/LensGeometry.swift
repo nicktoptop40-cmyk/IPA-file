@@ -1,3 +1,4 @@
+import UIKit
 import simd
 
 /// Mesmo layout de `LensUniforms` em Lens.metal.
@@ -15,6 +16,19 @@ struct StreamUniforms {
     var view: SIMD2<Float>
     var frame: SIMD2<Float>
     var side: Float
+}
+
+extension StreamUniforms {
+    /// Câmera real atrás das janelas: gira a foto para onde a cabeça está agora, o que esconde o atraso da câmera.
+    static func passthrough(
+        now: simd_quatf, captured: simd_quatf, interface: UIInterfaceOrientation, view: SIMD2<Float>, frame: SIMD2<Float>
+    ) -> StreamUniforms {
+        // As colunas levam da foto para a tela; a transposta faz o caminho de volta.
+        let x = HandLandmarkerService.turn(SIMD2(1, 0), interface)
+        let y = HandLandmarkerService.turn(SIMD2(0, 1), interface)
+        let toImage = simd_float3x3(SIMD3(x.x, x.y, 0), SIMD3(y.x, y.y, 0), SIMD3(0, 0, 1)).transpose
+        return StreamUniforms(turn: toImage * simd_float3x3(captured.inverse * now), view: view, frame: frame, side: 0)
+    }
 }
 
 enum Eye: CaseIterable {

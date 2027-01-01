@@ -78,3 +78,34 @@ fragment float4 stream_fragment(LensVertex in [[stage_in]],
     color = select(pow((color + 0.055) / 1.055, 2.4), color / 12.92, color <= 0.04045);
     return float4(color * inside, 1);
 }
+
+// Mundo real: a câmera atrás e a cena, com fundo transparente, por cima.
+fragment float4 passthrough_fragment(LensVertex in [[stage_in]],
+                                     texture2d<float> luma [[texture(0)]],
+                                     texture2d<float> chroma [[texture(1)]],
+                                     texture2d<float> eye [[texture(2)]],
+                                     constant LensUniforms &lens [[buffer(0)]],
+                                     constant StreamUniforms &stream [[buffer(1)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    float2 stretch = float2(lens.aspect, 1);
+    float2 point = (in.uv - lens.center) * stretch;
+    float r2 = dot(point, point) * 4;
+    float2 source = 0.5 + point * (1 + lens.k1 * r2 + lens.k2 * r2 * r2) / lens.scale / stretch;
+    float2 margin = min(source, 1 - source);
+    float inside = saturate(min(margin.x, margin.y) * 80 + 0.5);
+
+    float3 ray = stream.turn * float3((source.x * 2 - 1) * stream.view.x, (1 - source.y * 2) * stream.view.y, -1);
+    float2 slope = ray.xy / max(-ray.z, 0.01) / stream.frame;
+    float2 uv = float2(slope.x, -slope.y) * 0.5 + 0.5;
+    float2 edge = min(uv, 1 - uv);
+    // Onde a câmera não alcança, a imagem escurece aos poucos.
+    float seen = saturate(min(edge.x, edge.y) * 12 + 0.5) * (ray.z < 0 ? 1 : 0);
+
+    // BT.709, faixa completa.
+    float y = luma.sample(linear, uv).r;
+    float2 c = chroma.sample(linear, uv).rg - 128.0 / 255;
+    float3 color = saturate(float3(y + 1.5748 * c.y, y - 0.1873 * c.x - 0.4681 * c.y, y + 1.8556 * c.x));
+    color = select(pow((color + 0.055) / 1.055, 2.4), color / 12.92, color <= 0.04045);
+    float4 front = eye.sample(linear, source);
+    return float4((front.rgb + color * seen * (1 - front.a)) * inside, 1);
+}

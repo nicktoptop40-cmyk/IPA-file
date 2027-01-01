@@ -12,6 +12,8 @@ final class ControllerHub {
     @ObservationIgnored var touch = ControllerInput()
     /// Gestos lidos pela câmera: pinça e punho.
     @ObservationIgnored var hands = ControllerInput()
+    /// Só o controle Bluetooth, para somar os botões dele à mira da mão.
+    @ObservationIgnored private(set) var pad = ControllerInput()
     @ObservationIgnored private var subscriptions: Set<AnyCancellable> = []
 
     func start() {
@@ -27,6 +29,7 @@ final class ControllerHub {
 
     func read() -> ControllerInput {
         guard let pad = (GCController.current ?? GCController.controllers().first)?.extendedGamepad else {
+            pad = ControllerInput()
             return touch.merged(with: hands)
         }
         var input = ControllerInput()
@@ -44,6 +47,7 @@ final class ControllerHub {
         )
         let arrows = HandInput(stick: SIMD2(pad.dpad.xAxis.value, pad.dpad.yAxis.value))
         input.left = input.left.merged(with: arrows)
+        self.pad = input
         return input.merged(with: touch).merged(with: hands)
     }
 

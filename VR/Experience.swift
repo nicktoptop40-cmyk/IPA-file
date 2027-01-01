@@ -1,7 +1,7 @@
 import SceneKit
 
 enum ExperienceKind: String, CaseIterable, Identifiable {
-    case home, apps, pc, gorilla, runner, space, arena, cinema, lens
+    case home, apps, pc, gorilla, runner, space, arena, cinema, lens, hands
 
     var id: Self { self }
 
@@ -16,6 +16,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .arena: "VR Arena"
         case .cinema: "Cinema"
         case .lens: "Calibração das lentes"
+        case .hands: "Calibração das mãos"
         }
     }
 
@@ -30,6 +31,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .arena: "Teste orientação, calibração e botões"
         case .cinema: "Seus vídeos em uma tela gigante"
         case .lens: "Ajuste a imagem ao seu headset"
+        case .hands: "Meça sua mão aberta e sua pinça"
         }
     }
 
@@ -39,12 +41,30 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .space: .exploration
         case .arena: .training
         case .cinema: .video
-        case .home, .apps, .pc, .lens: nil
+        case .home, .apps, .pc, .lens, .hands: nil
         }
     }
 
     /// Jogos em que o corpo se move pedem posição, não só giro da cabeça.
     var prefersSixDOF: Bool { self == .gorilla }
+
+    /// Nos jogos a mão aberta faz parte da ação, então ela não abre o menu.
+    var allowsPalmMenu: Bool { self == .home || self == .apps || self == .cinema }
+
+    var symbolName: String {
+        switch self {
+        case .home: "house.fill"
+        case .apps: "macwindow"
+        case .pc: "desktopcomputer"
+        case .gorilla: "figure.climbing"
+        case .runner: "figure.run"
+        case .space: "moon.stars.fill"
+        case .arena: "scope"
+        case .cinema: "film"
+        case .lens: "circle.grid.cross"
+        case .hands: "hand.raised.fill"
+        }
+    }
 
     var coverName: String { "cover_\(rawValue)" }
 
@@ -60,6 +80,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .arena: ArenaExperience(context: context)
         case .cinema: CinemaExperience(context: context)
         case .lens: LensExperience()
+        case .hands: HandCalibrationExperience(context: context)
         }
     }
 }
@@ -87,6 +108,8 @@ struct ExperienceContext {
     var library: LibraryStore
     /// Site aberto em Apps no VR, ou jogo do Roblox aberto no PC.
     var initialURL: URL?
+    /// Para onde a calibração das mãos segue ao terminar.
+    var afterCalibration = ExperienceKind.home
 
     func play(_ effect: SoundEffect) {
         services.sound.play(effect, settings: store.settings)
@@ -125,6 +148,8 @@ protocol Experience: AnyObject {
     /// Falso quando a experiência desenha as próprias mãos.
     var showsControllers: Bool { get }
     var exitPlacement: ExitPlacement { get }
+    /// Ambiente trocável. Nil quando a experiência tem cenário próprio.
+    var stage: EnvironmentStage? { get }
     func update(_ frame: FrameContext)
     func stop()
 }
@@ -134,5 +159,6 @@ extension Experience {
     var nextKind: ExperienceKind? { nil }
     var showsControllers: Bool { true }
     var exitPlacement: ExitPlacement { .floor }
+    var stage: EnvironmentStage? { nil }
     func stop() {}
 }

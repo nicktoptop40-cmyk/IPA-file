@@ -10,12 +10,15 @@ struct WindowPlacement: Equatable {
     /// Metros.
     var distance: Float
     var width: Float
+    /// Ponto em volta do qual a janela fica. Só muda em 6DOF, nas janelas que acompanham o usuário.
+    var origin = SIMD3<Float>.zero
 
+    static let distanceRange: ClosedRange<Float> = 0.7...4
     static let pitchLimit: Float = 1.0
     static let widthRange: ClosedRange<Float> = 0.5...3.2
 
     var orientation: simd_quatf { HeadMath.orientation(HeadAngles(yaw: yaw, pitch: pitch)) }
-    var center: SIMD3<Float> { orientation.act(SIMD3(0, 0, -distance)) }
+    var center: SIMD3<Float> { origin + orientation.act(SIMD3(0, 0, -distance)) }
 
     /// Ponto 3D de uma posição da janela, em pontos do UIKit, com Y para baixo.
     func position(of point: CGPoint, size: CGSize) -> SIMD3<Float> {

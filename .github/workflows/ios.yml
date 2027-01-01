@@ -168,6 +168,10 @@ jobs:
           for cena in home apps gorilla runner space arena cinema; do capturar "cena-$cena" -experiencia "$cena"; done
           for cena in home apps runner space lens; do capturar "vr-$cena" -experiencia "$cena" -estereo YES; done
           for mapa in canyon caves forest; do capturar "gorila-$mapa" -experiencia gorilla -mapa "$mapa"; done
+          for estilo in silhouette skeleton controllers; do capturar "maos-$estilo" -experiencia apps -maos YES -estilo "$estilo"; done
+          capturar vr-maos -experiencia apps -estereo YES -maos YES -ambiente aurora
+          for ambiente in night aurora sunset space; do capturar "ambiente-$ambiente" -experiencia home -maos YES -ambiente "$ambiente"; done
+          capturar vr-calibrar-maos -experiencia hands -estereo YES -maos YES
           capturar vr-gorila-sala -experiencia gorilla -estereo YES
           capturar vr-gorila -experiencia gorilla -estereo YES -mapa canyon
           capturar vr-site -experiencia apps -estereo YES -site https://pt.m.wikipedia.org

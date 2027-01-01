@@ -28,6 +28,7 @@ final class VRMetalView: MTKView {
     private let sceneRenderer: SCNRenderer
     private var lensPipeline: MTLRenderPipelineState?
     private var streamPipeline: MTLRenderPipelineState?
+    private var passthroughPipeline: MTLRenderPipelineState?
     private var textureCache: CVMetalTextureCache?
     private var eyeTargets: [Eye: EyeTarget] = [:]
     private var lastTime = CACurrentMediaTime()
@@ -46,6 +47,7 @@ final class VRMetalView: MTKView {
         sceneRenderer.autoenablesDefaultLighting = false
         lensPipeline = makePipeline("lens_fragment")
         streamPipeline = makePipeline("stream_fragment")
+        passthroughPipeline = makePipeline("passthrough_fragment")
         if let device { CVMetalTextureCacheCreate(nil, nil, device, nil, &textureCache) }
     }
 
@@ -85,8 +87,12 @@ final class VRMetalView: MTKView {
 
         // Com a imagem do PC, a cena do app não é desenhada.
         let stream = role == .scene ? (session.experience as? PCExperience)?.frame : nil
-        let planes = stream.map { streamPlanes($0.image) } ?? []
-        let showsStream = planes.count == 2 && streamPipeline != nil
+        // No modo Mundo real a câmera entra atrás da cena, que é desenhada sem fundo.
+        let isPassthrough = role == .scene && session.experience.stage?.isPassthrough == true
+        let real = isPassthrough ? session.context.services.hands.passthrough : nil
+        let planes = (stream?.image ?? real?.image.buffer).map { streamPlanes($0) } ?? []
+        let showsStream = stream != nil && planes.count == 2 && streamPipeline != nil
+        let showsReal = real != nil && planes.count == 2 && passthroughPipeline != nil
 
         for eye in eyes where !showsStream {
             guard let target = target(for: eye, size: size) else { return }
@@ -94,7 +100,7 @@ final class VRMetalView: MTKView {
             sceneRenderer.render(
                 atTime: now,
                 viewport: CGRect(x: 0, y: 0, width: target.color.width, height: target.color.height),
-                commandBuffer: buffer, passDescriptor: pass(for: target)
+                commandBuffer: buffer, passDescriptor: pass(for: target, isClear: isPassthrough)
             )
         }
 
@@ -103,7 +109,8 @@ final class VRMetalView: MTKView {
             buffer.commit()
             return
         }
-        encoder.setRenderPipelineState(showsStream ? streamPipeline ?? lensPipeline : lensPipeline)
+        let special = showsStream ? streamPipeline : (showsReal ? passthroughPipeline : nil)
+        encoder.setRenderPipelineState(special ?? lensPipeline)
         let lens = session.context.store.settings.lens
         for (index, eye) in eyes.enumerated() {
             var uniforms = LensUniforms()
@@ -117,11 +124,23 @@ final class VRMetalView: MTKView {
                 originX: Double(CGFloat(index) * eyeWidth), originY: 0,
                 width: Double(eyeWidth), height: Double(size.height), znear: 0, zfar: 1
             ))
-            if showsStream, let stream {
-                let vertical = Float(tan((isStereo ? lens.fieldOfView : ExperienceSession.monoFieldOfView) * .pi / 360))
+            let vertical = Float(tan((isStereo ? lens.fieldOfView : ExperienceSession.monoFieldOfView) * .pi / 360))
+            let view = SIMD2(vertical * Float(size.width / size.height), vertical)
+            if showsReal, let real {
+                var realUniforms = StreamUniforms.passthrough(
+                    now: rig.head.simdOrientation, captured: real.head.orientation,
+                    interface: window?.windowScene?.interfaceOrientation ?? .landscapeRight,
+                    view: view, frame: real.image.halfTangent
+                )
+                for (plane, texture) in planes.enumerated() {
+                    encoder.setFragmentTexture(CVMetalTextureGetTexture(texture), index: plane)
+                }
+                encoder.setFragmentTexture(eyeTargets[eye]?.color, index: 2)
+                encoder.setFragmentBytes(&realUniforms, length: MemoryLayout<StreamUniforms>.stride, index: 1)
+            } else if showsStream, let stream {
                 var streamUniforms = StreamUniforms(
                     turn: simd_float3x3(stream.orientation.inverse * rig.head.simdOrientation),
-                    view: SIMD2(vertical * Float(size.width / size.height), vertical),
+                    view: view,
                     frame: stream.tangent, side: eye == .left ? 0 : 1
                 )
                 for (plane, texture) in planes.enumerated() {
@@ -136,7 +155,7 @@ final class VRMetalView: MTKView {
         }
         encoder.endEncoding()
         // As texturas do vídeo precisam existir até a placa terminar.
-        if showsStream { buffer.addCompletedHandler { _ in withExtendedLifetime(planes) {} } }
+        if special != nil { buffer.addCompletedHandler { _ in withExtendedLifetime(planes) {} } }
         if presentsWithTransaction {
             // Cena e janelas do Core Animation aparecem no mesmo quadro.
             buffer.commit()
@@ -161,7 +180,7 @@ final class VRMetalView: MTKView {
         }
     }
 
-    private func pass(for target: EyeTarget) -> MTLRenderPassDescriptor {
+    private func pass(for target: EyeTarget, isClear: Bool) -> MTLRenderPassDescriptor {
         let pass = MTLRenderPassDescriptor()
         if let multisample = target.multisample {
             pass.colorAttachments[0].texture = multisample
@@ -172,7 +191,7 @@ final class VRMetalView: MTKView {
             pass.colorAttachments[0].storeAction = .store
         }
         pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].clearColor = clearColor
+        pass.colorAttachments[0].clearColor = isClear ? MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0) : clearColor
         pass.depthAttachment.texture = target.depth
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare

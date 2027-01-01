@@ -37,6 +37,10 @@ final class ExperienceSession {
     @ObservationIgnored private let models = ControllerModels()
     @ObservationIgnored private let reticle = SCNNode()
     @ObservationIgnored private let exitPanel = TextPanel(width: 0.5, height: 0.2, fontSize: 110)
+    @ObservationIgnored private let pinchTap = UIImpactFeedbackGenerator(style: .light)
+    @ObservationIgnored private let selectTap = UIImpactFeedbackGenerator(style: .medium)
+    @ObservationIgnored private var previousHands = HandFrame()
+    @ObservationIgnored private var hadPassthrough = false
     @ObservationIgnored private var frameCount = 0
     @ObservationIgnored private var frameTime: Float = 0
 
@@ -61,21 +65,45 @@ final class ExperienceSession {
         self.kind = kind
         attachOverlays()
         if kind.category != nil { context.library.recordGame(kind) }
-        if let activeTracking, activeTracking != trackingSettings.trackingMode { startTracking() }
+        if let activeTracking, activeTracking != trackingSettings.trackingMode { startTracking() } else { updatePassthrough() }
     }
 
     /// Ajustes do usuário, com 6DOF nos jogos que pedem e quando o iPhone permite.
     private var trackingSettings: AppSettings {
         var settings = context.store.settings
         if kind.prefersSixDOF, ARWorldTrackingConfiguration.isSupported { settings.trackingMode = .sixDOF }
+        // Fora da Central e dos Apps o cenário é do jogo: a câmera não precisa de alta resolução.
+        if experience.stage == nil { settings.environment = .neonWhite }
         return settings
     }
 
     func startTracking() {
         let settings = trackingSettings
         activeTracking = settings.trackingMode
+        hadPassthrough = settings.environment == .passthrough
         context.services.tracker.start(settings: settings)
         context.services.hands.start(settings: settings)
+    }
+
+    /// Entrar ou sair do mundo real troca a resolução da câmera.
+    private func updatePassthrough() {
+        let settings = trackingSettings
+        guard activeTracking != nil, hadPassthrough != (settings.environment == .passthrough) else { return }
+        hadPassthrough.toggle()
+        context.services.hands.start(settings: settings)
+    }
+
+    /// Toque leve ao fechar a pinça e mais firme ao segurar com o punho.
+    private func giveHaptics(_ hands: HandFrame, settings: AppSettings) {
+        defer { previousHands = hands }
+        guard settings.hapticsEnabled else { return }
+        for hand in Hand.allCases {
+            guard let now = hands[hand], let before = previousHands[hand] else { continue }
+            if now.isPinching, !before.isPinching { pinchTap.impactOccurred(intensity: 0.7) }
+            if now.isFist, !before.isFist { selectTap.impactOccurred(intensity: 0.6) }
+            // Aquece o motor antes de a pinça fechar: sem isso o primeiro toque atrasa.
+            if now.pinchStrength > 0.4, !now.isPinching { pinchTap.prepare() }
+        }
     }
 
     func tap() { hasTapped = true }
@@ -98,7 +126,14 @@ final class ExperienceSession {
         let pose = services.tracker.update(elapsed: elapsed, interface: interface, settings: settings)
         rig.apply(pose)
 
-        let hands = services.hands.update(head: pose, arImage: services.tracker.cameraImage, interface: interface)
+        experience.stage?.apply(settings.environment)
+        updatePassthrough()
+        services.hands.apply(settings)
+        var hands = services.hands.update(head: pose, arImage: services.tracker.cameraImage, interface: interface)
+        #if DEBUG
+        if LaunchOptions.showsDemoHands { hands = DemoHands.frame(head: pose) }
+        #endif
+        giveHaptics(hands, settings: settings)
         services.controllers.hands = hands.input
         let input = services.controllers.read()
         if input.left.menu && !previousInput.left.menu { services.tracker.recenter() }
@@ -106,7 +141,10 @@ final class ExperienceSession {
 
         let pointers = makePointers(hands: hands, head: pose, input: input)
         let activated = select(pointers: pointers, rig: rig, isSelecting: isSelecting, elapsed: elapsed, settings: settings)
-        if activated != nil { context.play(.select) }
+        if activated != nil {
+            context.play(.select)
+            if settings.hapticsEnabled { selectTap.impactOccurred() }
+        }
 
         experience.update(FrameContext(
             elapsed: elapsed, pose: pose, input: input, previousInput: previousInput,
@@ -114,7 +152,8 @@ final class ExperienceSession {
             activatedTarget: activated, pointers: pointers, hands: hands
         ))
         models.update(
-            input, hands: hands, pointers: pointers.filter { $0.source != .gaze }, showsResting: kind == .arena
+            input, hands: hands, pointers: pointers.filter { $0.source != .gaze }, showsResting: kind == .arena,
+            style: settings.handStyle, scale: Float(settings.handScale), elapsed: elapsed
         )
         models.root.isHidden = !experience.showsControllers
         placeExit()
@@ -131,6 +170,10 @@ final class ExperienceSession {
             wantsToClose = true
         } else if let next = experience.nextKind {
             open(next)
+        } else if hands.opensMenu, kind.allowsPalmMenu, kind != .apps {
+            // Nos Apps, a própria área de trabalho abre e fecha o launcher.
+            context.play(.discover)
+            open(.apps)
         }
     }
 
@@ -138,10 +181,9 @@ final class ExperienceSession {
 
     /// Mãos têm prioridade. Sem elas, vale o dedo na tela cheia ou o olhar no headset.
     private func makePointers(hands: HandFrame, head: HeadPose, input: ControllerInput) -> [Pointer] {
-        var result: [Pointer] = []
-        for hand in Hand.allCases {
-            guard let tracked = hands[hand] else { continue }
-            result.append(.hand(hand, tracked, head: head))
+        let pad = context.services.controllers.pad
+        let result = Hand.allCases.compactMap { hand in
+            hands[hand].map { Pointer.hand(hand, $0, head: head).pressed(by: pad, isOnlyHand: hands[hand.other] == nil) }
         }
         guard result.isEmpty else { return result }
         if isStereo {

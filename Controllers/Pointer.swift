@@ -25,6 +25,17 @@ struct Pointer: Equatable {
         )
     }
 
+    /// Controle Bluetooth e mão juntos: a mão mira, e os botões do controle clicam ou seguram.
+    /// Com uma só mão à vista, valem os botões dos dois lados.
+    func pressed(by pad: ControllerInput, isOnlyHand: Bool) -> Pointer {
+        guard case .hand(let hand) = source else { return self }
+        let sides = isOnlyHand ? [pad.left, pad.right] : [hand == .left ? pad.left : pad.right]
+        var result = self
+        result.isDown = isDown || sides.contains { $0.trigger > 0.5 || $0.primary }
+        result.isGrabbing = isGrabbing || sides.contains { $0.grip > 0.5 }
+        return result
+    }
+
     /// Do ombro através da palma: treme muito menos do que o giro do pulso.
     static func shoulderRay(_ hand: Hand, pose: HandPose, head: HeadPose) -> SIMD3<Float> {
         let yaw = HeadMath.angles(of: head.orientation).yaw

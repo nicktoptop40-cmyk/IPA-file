@@ -18,26 +18,41 @@ final class SpatialWindow {
     var placement: WindowPlacement
     /// Janelas de sistema não podem ser fechadas.
     let isMovable: Bool
+    /// Fixa no espaço. Solta, a janela acompanha o usuário quando ele se vira ou anda.
+    var isPinned: Bool
+    /// Direção em relação à cabeça, nas janelas soltas.
+    var followYaw: Float
+    var isCatchingUp = false
+    /// Ordem da última vez que foi pega: desempata janelas empilhadas.
+    var raised = 0
     private let handle = UIView()
+    private let body = UIView()
+    private let isGlass: Bool
+
+    /// Menor fica na frente. Faixas de 20 cm decidem primeiro; dentro delas, vale a última tocada.
+    var depthOrder: Float { (placement.distance * 5).rounded() / 5 - 0.0005 * Float(raised) }
 
     var web: WebWindow? { content as? WebWindow }
 
-    init(kind: Kind, content: UIView, contentSize: CGSize, placement: WindowPlacement, bar: UIView? = nil, isMovable: Bool = true) {
+    init(kind: Kind, content: UIView, contentSize: CGSize, placement: WindowPlacement, bar: UIView? = nil, isMovable: Bool = true,
+         isPinned: Bool = true, isGlass: Bool = false) {
         self.kind = kind
         self.content = content
         self.placement = placement
         self.isMovable = isMovable
+        self.isPinned = isPinned
+        self.isGlass = isGlass
+        followYaw = placement.yaw
         let top = bar == nil ? 0 : Self.barHeight
         let bottom = isMovable ? Self.handleHeight : 0
         size = CGSize(width: contentSize.width, height: contentSize.height + top + bottom)
         view = UIView(frame: CGRect(origin: .zero, size: size))
 
-        let body = UIView(frame: CGRect(x: 0, y: 0, width: size.width, height: contentSize.height + top))
-        body.backgroundColor = UIColor(red: 0.95, green: 0.97, blue: 1, alpha: 0.97)
+        body.frame = CGRect(x: 0, y: 0, width: size.width, height: contentSize.height + top)
+        body.backgroundColor = isGlass
+            ? UIColor(red: 0.05, green: 0.07, blue: 0.17, alpha: 0.55) : UIColor(red: 0.95, green: 0.97, blue: 1, alpha: 0.97)
         body.layer.cornerRadius = 22
         body.layer.cornerCurve = .continuous
-        body.layer.borderWidth = 1.5
-        body.layer.borderColor = NeonUIColor.cyan.withAlphaComponent(0.8).cgColor
         body.clipsToBounds = true
         view.addSubview(body)
         if let bar {
@@ -53,10 +68,15 @@ final class SpatialWindow {
             handle.layer.cornerRadius = 4
             view.addSubview(handle)
         }
+        setHandleActive(false)
     }
 
     func setHandleActive(_ isActive: Bool) {
         handle.backgroundColor = isActive ? NeonUIColor.cyan : UIColor.white.withAlphaComponent(0.85)
+        // A moldura acende enquanto a janela está na mão.
+        body.layer.borderWidth = isActive ? 4 : 1.5
+        let rest = isGlass ? UIColor.white.withAlphaComponent(0.28) : NeonUIColor.cyan.withAlphaComponent(0.8)
+        body.layer.borderColor = (isActive ? NeonUIColor.cyan : rest).cgColor
     }
 
     func contains(_ point: CGPoint) -> Bool {

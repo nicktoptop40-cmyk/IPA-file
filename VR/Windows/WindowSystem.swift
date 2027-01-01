@@ -20,7 +20,8 @@ enum WebAddress {
 final class WindowSystem {
     private enum PressMode {
         case button(UIButton)
-        case drag(start: WindowPlacement, yaw: Float, pitch: Float)
+        /// `reach` é a distância da mão ao corpo no início: o punho também empurra e puxa.
+        case drag(start: WindowPlacement, yaw: Float, pitch: Float, reach: Float)
         case content
         case nothing
     }
@@ -46,6 +47,9 @@ final class WindowSystem {
     private(set) var didActivate = false
     var onRecenter: () -> Void = {}
     var onExit: () -> Void = {}
+    var onExperience: (ExperienceKind) -> Void = { _ in }
+    var onEnvironment: () -> Void = {}
+    var onPassthrough: () -> Void = {}
 
     private let shortcuts: [AppShortcut]
     private var presses: [Pointer.Source: Press] = [:]
@@ -58,6 +62,8 @@ final class WindowSystem {
     private var typingTarget: TypingTarget?
     private var typed = ""
     private weak var keyboard: KeyboardPanel?
+    private weak var dock: DockPanel?
+    private var raiseCount = 0
 
     init(shortcuts: [AppShortcut], initialURL: URL?) {
         self.shortcuts = shortcuts.filter { $0.webURL != nil }
@@ -72,8 +78,9 @@ final class WindowSystem {
     @discardableResult
     func open(_ url: URL) -> SpatialWindow {
         if webWindows.count >= Self.maximumWebWindows, let oldest = webWindows.first { close(oldest) }
-        let taken = webWindows.map(\.placement.yaw)
-        let yaw = Self.slots.first { slot in !taken.contains { abs($0 - slot) < 0.5 } } ?? 0
+        // Abre à frente de quem está olhando, no primeiro lugar livre.
+        let taken = webWindows.map { atan2(sin($0.placement.yaw - headYaw), cos($0.placement.yaw - headYaw)) }
+        let yaw = headYaw + (Self.slots.first { slot in !taken.contains { abs($0 - slot) < 0.5 } } ?? 0)
         let content = WebWindow(url: url)
         // Os botões são criados antes da janela existir, então a referência entra depois.
         weak var reference: SpatialWindow?
@@ -81,16 +88,18 @@ final class WindowSystem {
             back: { [weak content] in content?.webView.goBack() },
             reload: { [weak content] in content?.webView.reload() },
             edit: { [weak self] in if let window = reference { self?.type(into: .address(window)) } },
+            pin: { [weak self] in if let window = reference { self?.togglePin(window) } },
             close: { [weak self] in if let window = reference { self?.close(window) } }
         )
         let window = SpatialWindow(
             kind: .web(url.absoluteString), content: content, contentSize: Self.webSize,
-            placement: WindowPlacement(yaw: yaw, pitch: 0.05, distance: 1.7, width: 1.55), bar: bar
+            placement: WindowPlacement(yaw: yaw, pitch: 0.05, distance: 1.7, width: 1.55, origin: headPosition), bar: bar
         )
         reference = window
         content.onChange = { [weak bar, weak content] in bar?.show(title: content?.title ?? "") }
         content.onTextField = { [weak self, weak window] in if let window { self?.type(into: .page(window)) } }
         windows.append(window)
+        raise(window)
         if let launcher = windows.first(where: { $0.kind == .launcher }) { close(launcher) }
         return window
     }
@@ -111,33 +120,96 @@ final class WindowSystem {
         windows.forEach(close)
     }
 
-    func toggleLauncher() {
+    /// A mais recente fica na frente das que estão à mesma distância.
+    private func raise(_ window: SpatialWindow) {
+        raiseCount += 1
+        window.raised = raiseCount
+    }
+
+    func togglePin(_ window: SpatialWindow) {
+        window.isPinned.toggle()
+        window.followYaw = window.placement.yaw - headYaw
+        window.isCatchingUp = false
+        (window.view.subviews.first?.subviews.first { $0 is WindowBar } as? WindowBar)?.show(isPinned: window.isPinned)
+    }
+
+    private var headYaw: Float = 0
+    private var headPosition = SIMD3<Float>.zero
+
+    /// Janelas soltas alcançam o usuário com calma, só depois que ele se vira bastante.
+    private func follow(_ head: HeadPose, elapsed: Float) {
+        headYaw = HeadMath.angles(of: head.orientation).yaw
+        headPosition = head.position
+        let step = 1 - exp(-5 * elapsed)
+        for window in windows where !window.isPinned {
+            let isHeld = presses.values.contains { $0.window === window }
+            guard !isHeld else { continue }
+            window.placement.origin += (head.position - window.placement.origin) * step
+            let goal = headYaw + window.followYaw
+            let miss = atan2(sin(goal - window.placement.yaw), cos(goal - window.placement.yaw))
+            if abs(miss) > 0.55 { window.isCatchingUp = true }
+            guard window.isCatchingUp else { continue }
+            window.placement.yaw += miss * step
+            if abs(miss) < 0.03 { window.isCatchingUp = false }
+        }
+    }
+
+    /// Devolve verdadeiro se a página mudou.
+    @discardableResult
+    func turnLauncherPage(by step: Int) -> Bool {
+        let launcher = windows.first { $0.kind == .launcher }?.content as? LauncherPanel
+        let hasTurned = launcher?.turn(by: step) ?? false
+        if hasTurned { didActivate = true }
+        return hasTurned
+    }
+
+    func showStatus(time: String, battery: String, quality: TrackingQuality) {
+        dock?.show(time: time, battery: battery, quality: quality)
+    }
+
+    func toggleLauncher(yaw: Float = 0) {
         if let launcher = windows.first(where: { $0.kind == .launcher }) {
             close(launcher)
             return
         }
-        let buttons = shortcuts.prefix(12).map { shortcut in
+        let apps = shortcuts.map { shortcut in
             PanelButton.make(title: shortcut.name, symbol: shortcut.symbolName, fontSize: 17, placement: .top) { [weak self] in
                 if let url = shortcut.webURL { self?.open(url) }
             }
         }
-        windows.append(SpatialWindow(
-            kind: .launcher, content: GridPanel(buttons: Array(buttons), columns: 4),
-            contentSize: CGSize(width: 600, height: CGFloat((buttons.count + 3) / 4) * 116 + 12),
-            placement: WindowPlacement(yaw: 0, pitch: 0.06, distance: 1.45, width: 1.2)
-        ))
+        let places = ([.cinema, .gorilla, .runner, .space, .arena, .pc, .hands, .home] as [ExperienceKind]).map { kind in
+            PanelButton.make(title: kind.title, symbol: kind.symbolName, fontSize: 15, isGlass: true, placement: .top) { [weak self] in
+                self?.onExperience(kind)
+            }
+        }
+        let window = SpatialWindow(
+            kind: .launcher, content: LauncherPanel(sections: [apps, places]), contentSize: LauncherPanel.size,
+            placement: WindowPlacement(yaw: yaw, pitch: 0.06, distance: 1.45, width: 1.25, origin: headPosition), isGlass: true
+        )
+        windows.append(window)
+        raise(window)
     }
 
     private func openDock() {
+        func button(_ title: String, _ symbol: String, _ action: @escaping (WindowSystem) -> Void) -> UIButton {
+            PanelButton.make(title: title, symbol: symbol, fontSize: 14, isGlass: true, placement: .top) { [weak self] in
+                if let self { action(self) }
+            }
+        }
         let buttons = [
-            PanelButton.make(title: "Apps", symbol: "square.grid.2x2", isDark: true) { [weak self] in self?.toggleLauncher() },
-            PanelButton.make(title: "Teclado", symbol: "keyboard") { [weak self] in self?.toggleKeyboard() },
-            PanelButton.make(title: "Centralizar", symbol: "scope") { [weak self] in self?.onRecenter() },
-            PanelButton.make(title: "Sair", symbol: "xmark") { [weak self] in self?.onExit() }
+            button("Apps", "square.grid.2x2") { $0.toggleLauncher(yaw: $0.headYaw) },
+            button("Teclado", "keyboard") { $0.toggleKeyboard() },
+            button("Ambiente", "mountain.2.fill") { $0.onEnvironment() },
+            button("Real", "camera.viewfinder") { $0.onPassthrough() },
+            button("Centrar", "scope") { $0.onRecenter() },
+            button("Sair", "xmark") { $0.onExit() }
         ]
+        let panel = DockPanel(buttons: buttons)
+        dock = panel
+        // A barra acompanha o usuário: está sempre abaixo do olhar.
         windows.append(SpatialWindow(
-            kind: .dock, content: GridPanel(buttons: buttons, columns: 4, spacing: 8), contentSize: CGSize(width: 600, height: 66),
-            placement: WindowPlacement(yaw: 0, pitch: -0.47, distance: 1.2, width: 0.8), isMovable: false
+            kind: .dock, content: panel, contentSize: DockPanel.size,
+            placement: WindowPlacement(yaw: 0, pitch: -0.47, distance: 1.2, width: 1), isMovable: false, isPinned: false, isGlass: true
         ))
     }
 
@@ -162,7 +234,7 @@ final class WindowSystem {
             }
             windows.append(SpatialWindow(
                 kind: .keyboard, content: panel, contentSize: KeyboardPanel.size,
-                placement: WindowPlacement(yaw: yaw, pitch: -0.40, distance: 1.15, width: 0.95)
+                placement: WindowPlacement(yaw: yaw, pitch: -0.40, distance: 1.15, width: 0.95, origin: headPosition)
             ))
         }
         showTyped()
@@ -209,25 +281,27 @@ final class WindowSystem {
         var best: (window: SpatialWindow, point: CGPoint, distance: Float)?
         for window in windows {
             guard let hit = window.placement.hit(origin: pointer.origin, direction: pointer.direction, size: window.size),
-                  window.contains(hit.point), hit.distance < best?.distance ?? .infinity else { continue }
+                  window.contains(hit.point), window.depthOrder < best?.window.depthOrder ?? .infinity else { continue }
             best = (window, hit.point, hit.distance)
         }
         return best
     }
 
     /// `scroll` vem do analógico. `dwell` é o tempo para acionar um botão só com o olhar.
-    func update(pointers: [Pointer], scroll: Float, elapsed: Float, dwell: Float) {
+    func update(pointers: [Pointer], scroll: Float, elapsed: Float, dwell: Float, head: HeadPose = HeadPose()) {
         didActivate = false
+        follow(head, elapsed: elapsed)
         let sources = Set(pointers.map(\.source))
         for source in Array(wasDown.keys) where !sources.contains(source) { release(source, isCancelled: source != .touch) }
 
         for pointer in pointers {
             let target = presses[pointer.source] == nil ? hit(pointer) : nil
             let before = wasDown[pointer.source] ?? false
-            wasDown[pointer.source] = pointer.isDown
-            if pointer.isDown, !before, let target {
+            let isPressed = pointer.isDown || pointer.isGrabbing
+            wasDown[pointer.source] = isPressed
+            if isPressed, !before, let target {
                 begin(pointer, target)
-            } else if pointer.isDown {
+            } else if isPressed {
                 move(pointer)
             } else if before {
                 release(pointer.source, isCancelled: false)
@@ -243,13 +317,19 @@ final class WindowSystem {
 
     private func begin(_ pointer: Pointer, _ target: (window: SpatialWindow, point: CGPoint, distance: Float)) {
         let mode: PressMode
-        if let button = target.window.button(at: target.point) {
+        raise(target.window)
+        if pointer.isGrabbing, target.window.isMovable {
+            // O punho pega a janela por qualquer ponto, sem clicar no que está embaixo.
+            mode = drag(pointer, target.window)
+            target.window.setHandleActive(true)
+        } else if pointer.isGrabbing {
+            mode = .nothing
+        } else if let button = target.window.button(at: target.point) {
             mode = .button(button)
         } else if target.window.web != nil, target.window.contentPoint(target.point) != nil {
             mode = .content
         } else if target.window.isMovable {
-            let angles = Self.angles(pointer, distance: target.distance)
-            mode = .drag(start: target.window.placement, yaw: angles.yaw, pitch: angles.pitch)
+            mode = drag(pointer, target.window)
             target.window.setHandleActive(true)
         } else {
             mode = .nothing
@@ -257,17 +337,32 @@ final class WindowSystem {
         presses[pointer.source] = Press(window: target.window, start: target.point, last: target.point, mode: mode)
     }
 
+    private func drag(_ pointer: Pointer, _ window: SpatialWindow) -> PressMode {
+        let angles = Self.angles(pointer, window.placement)
+        return .drag(
+            start: window.placement, yaw: angles.yaw, pitch: angles.pitch,
+            reach: max(simd_distance(pointer.origin, window.placement.origin), 0.1)
+        )
+    }
+
     private func move(_ pointer: Pointer) {
         guard var press = presses[pointer.source] else { return }
         switch press.mode {
-        case .drag(let start, let yaw, let pitch):
+        case .drag(let start, let yaw, let pitch, let reach):
             guard resize == nil else { return }
-            let angles = Self.angles(pointer, distance: start.distance)
+            let angles = Self.angles(pointer, start)
             let turn = atan2(sin(angles.yaw - yaw), cos(angles.yaw - yaw))
             press.window.placement.yaw = start.yaw + turn
             press.window.placement.pitch = min(
                 max(start.pitch + angles.pitch - pitch, -WindowPlacement.pitchLimit), WindowPlacement.pitchLimit
             )
+            press.window.followYaw = press.window.placement.yaw - headYaw
+            if pointer.isGrabbing {
+                // Um braço tem meio metro: a curva leva a janela de perto até longe.
+                let pull = simd_distance(pointer.origin, start.origin) / reach
+                let range = WindowPlacement.distanceRange
+                press.window.placement.distance = min(max(start.distance * pow(pull, 1.8), range.lowerBound), range.upperBound)
+            }
         case .content:
             guard let hit = press.window.placement.hit(
                 origin: pointer.origin, direction: pointer.direction, size: press.window.size
@@ -319,8 +414,7 @@ final class WindowSystem {
             if let window = resize?.window {
                 resize = nil
                 for pointer in dragging {
-                    let angles = Self.angles(pointer, distance: window.placement.distance)
-                    presses[pointer.source]?.mode = .drag(start: window.placement, yaw: angles.yaw, pitch: angles.pitch)
+                    presses[pointer.source]?.mode = drag(pointer, window)
                 }
             }
             return
@@ -370,7 +464,8 @@ final class WindowSystem {
         if cursor.superview !== window.view { window.view.addSubview(cursor) }
         cursor.isHidden = false
         cursor.center = point
-        cursor.transform = CGAffineTransform(scaleX: pointer.isDown ? 0.6 : 1, y: pointer.isDown ? 0.6 : 1)
+        let size = pointer.isDown || pointer.isGrabbing ? 0.6 : 1
+        cursor.transform = CGAffineTransform(scaleX: size, y: size)
     }
 
     private func clearCursor(_ source: Pointer.Source) {
@@ -386,13 +481,17 @@ final class WindowSystem {
         view.layer.borderWidth = 3
         view.layer.borderColor = UIColor.white.cgColor
         view.backgroundColor = source == .hand(.right) ? NeonUIColor.violet : NeonUIColor.cyan
+        view.layer.shadowColor = view.backgroundColor?.cgColor
+        view.layer.shadowOpacity = 1
+        view.layer.shadowRadius = 8
+        view.layer.shadowOffset = .zero
         cursors[source] = view
         return view
     }
 
-    /// Direção, vista dos olhos, do ponto que está a `distance` no raio.
-    private static func angles(_ pointer: Pointer, distance: Float) -> (yaw: Float, pitch: Float) {
-        let point = pointer.origin + pointer.direction * distance
+    /// Direção, vista do centro da janela, do ponto do raio que está à mesma distância que ela.
+    private static func angles(_ pointer: Pointer, _ placement: WindowPlacement) -> (yaw: Float, pitch: Float) {
+        let point = pointer.origin + pointer.direction * placement.distance - placement.origin
         return (atan2(-point.x, -point.z), asin(min(max(point.y / max(simd_length(point), 0.001), -1), 1)))
     }
 }

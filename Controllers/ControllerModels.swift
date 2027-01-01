@@ -1,7 +1,7 @@
 import SceneKit
 
-/// Os dois controles 3D dentro de uma cena, com peças que seguem os comandos.
-/// Com o rastreamento de mãos eles ocupam o lugar das mãos. Sem ele, ficam em uma pose de repouso.
+/// As mãos do usuário dentro de uma cena: silhueta, esqueleto ou os controles 3D, com peças que seguem os comandos.
+/// No estilo Controles eles ocupam o lugar das mãos. Sem ele, ficam em uma pose de repouso.
 @MainActor
 final class ControllerModels {
     private struct MovingPart {
@@ -20,6 +20,7 @@ final class ControllerModels {
     private var holders: [Hand: SCNNode] = [:]
     private var rays: [Hand: SCNNode] = [:]
     private var parts: [MovingPart] = []
+    private let visuals: [Hand: HandVisual] = [.left: HandVisual(.left), .right: HandVisual(.right)]
 
     init() {
         for hand in Hand.allCases {
@@ -36,6 +37,7 @@ final class ControllerModels {
             let ray = Self.makeRay(hand)
             root.addChildNode(ray)
             rays[hand] = ray
+            if let visual = visuals[hand] { root.addChildNode(visual.root) }
         }
         update(ControllerInput())
     }
@@ -43,9 +45,19 @@ final class ControllerModels {
     var partCount: Int { parts.count }
 
     /// `showsResting` mantém na tela o controle cuja mão não está visível.
-    func update(_ input: ControllerInput, hands: HandFrame = HandFrame(), pointers: [Pointer] = [], showsResting: Bool = true) {
+    func update(
+        _ input: ControllerInput, hands: HandFrame = HandFrame(), pointers: [Pointer] = [], showsResting: Bool = true,
+        style: HandStyle = .controllers, scale: Float = 1, elapsed: Float = 1 / 60
+    ) {
         for hand in Hand.allCases {
             guard let holder = holders[hand] else { continue }
+            if let tracked = hands[hand], style != .controllers, !tracked.joints.isEmpty {
+                holder.isHidden = true
+                visuals[hand]?.update(tracked, style: style, scale: scale, elapsed: elapsed)
+                place(ray: rays[hand], pointer: pointers.first { $0.source == .hand(hand) })
+                continue
+            }
+            visuals[hand]?.hide()
             if let tracked = hands[hand] {
                 let turn = tracked.pose.orientation * Self.gripTilt
                 let palm = tracked.pose.orientation.act(SIMD3(-hand.side * 0.022, 0, 0))
@@ -78,7 +90,9 @@ final class ControllerModels {
         let start = pointer.origin + pointer.direction * 0.09
         ray.simdPosition = start + pointer.direction * 0.35
         ray.simdOrientation = simd_quatf(from: SIMD3(0, 1, 0), to: pointer.direction)
-        ray.opacity = pointer.isDown ? 1 : 0.55
+        ray.opacity = pointer.isDown || pointer.isGrabbing ? 1 : 0.55
+        // O laser engrossa no clique.
+        ray.simdScale = pointer.isDown ? SIMD3(1.9, 1, 1.9) : SIMD3(repeating: 1)
     }
 
     private static func makeRay(_ hand: Hand) -> SCNNode {
@@ -86,8 +100,7 @@ final class ControllerModels {
         shape.radialSegmentCount = 10
         let material = SCNMaterial()
         material.lightingModel = .constant
-        material.diffuse.contents = hand == .left
-            ? UIColor(red: 0.1, green: 0.85, blue: 1, alpha: 1) : UIColor(red: 0.68, green: 0.4, blue: 1, alpha: 1)
+        material.diffuse.contents = HandColor.main(hand)
         material.writesToDepthBuffer = false
         shape.materials = [material]
         let node = SCNNode(geometry: shape)
