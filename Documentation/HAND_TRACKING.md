@@ -11,6 +11,7 @@ AVCaptureSession ou ARKit → HandCamera → HandLandmarkerService (MediaPipe, G
 |---|---|
 | `Tracking/HandCamera.swift` | Câmera ultra-angular em fila própria. Em 6DOF usa as imagens do ARKit |
 | `Tracking/HandLandmarkerService.swift` | `LIVE_STREAM` com `detectAsync`, GPU e, se ela falhar, CPU |
+| `Tracking/HandStability.swift` | Comprimento dos ossos aprendido, recusa de saltos impossíveis e teto de exposição |
 | `Tracking/OneEuroFilter.swift` | Um filtro por articulação e um para a profundidade, com previsão curta |
 | `Tracking/HandPose.swift` | 21 pontos da imagem para metros, pose da palma e mão esquerda ou direita |
 | `Tracking/HandGestures.swift` | Gestos, passada lateral, mão parada e mira |
@@ -47,6 +48,13 @@ O alfinete na barra da janela a mantém no espaço. Solta, ela acompanha o usuá
 fixa exige 6DOF; em 3DOF ela fica fixa só na direção.
 
 Com um controle Bluetooth, a mão mira e o gatilho ou A clica. O botão de ombro segura a janela.
+
+## Estabilidade
+
+- **Ossos de tamanho fixo.** As primeiras 30 fotos medem os ossos de quem usa. Depois, cada osso é puxado a meio caminho da média. A ideia e a força de 0,5 vêm de um [estudo de 2026 com MediaPipe](https://doi.org/10.3390/s26123730), em que a variação dos ossos caiu de 2,07 para 1,20 mm. Ele usava câmera de profundidade; aqui o ganho ainda não foi medido com pessoas.
+- **A palma manda na distância.** Ela é rígida, então dobrar os dedos não empurra a mão para a frente.
+- **Saltos recusados.** Uma posição a mais de 5 m/s da prevista é ignorada, por no máximo duas fotos.
+- **Foto de até 1/120 s.** Menos borrão em gestos rápidos. No escuro o teto sai sozinho.
 
 ## Desempenho no iPhone
 

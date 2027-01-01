@@ -14,7 +14,8 @@ Tudo abaixo compila e passa nos testes automáticos no simulador. Nada foi testa
 | Gestos | Pinça, apontar, mão aberta, punho e passada lateral. Veja [HAND_TRACKING.md](Documentation/HAND_TRACKING.md) |
 | Ambientes | Cinco cenários, foto 360° do usuário e mundo real pela câmera |
 | Apps no VR | Launcher em páginas, barra de sistema e sites em até três janelas flutuantes, com teclado e barra de endereço |
-| Roblox pelo PC | O Roblox roda em VR no computador, pelo SteamVR; a imagem vem para o headset e a cabeça, as mãos e a pinça voltam para o jogo |
+| Cilla | Jogo WebXR em VR com as mãos, incluído por script |
+| Roblox VR | O Roblox roda em VR no computador, pelo SteamVR; a imagem vem para o headset e a cabeça, as mãos e a pinça voltam para o jogo |
 | Roblox no iPhone | Abre experiências no app oficial, que precisa estar instalado |
 | Headsets | Perfis para VR Box 2.0, VR Shinecon e Gear VR, com calibração |
 | Experiências | Apple Gorilla Z, Neon Runner, Space Explorer, VR Arena e Cinema |
@@ -45,6 +46,7 @@ Para compilar e instalar, veja [Documentation/COMPILAR_IPA.md](Documentation/COM
 
 ## Limites da plataforma
 
+- Um APK não abre no iOS: o código é para Android e o iOS não tem as bibliotecas nem o sistema de que ele precisa.
 - O iOS não executa outros apps instalados dentro deste. As janelas mostram os sites dos serviços, e alguns recusam o login.
 - No iPhone, o Roblox abre em tela cheia no próprio app, sem imagem dividida. Em VR, só pelo PC.
 - Pelo PC, o som sai no computador e a imagem não é cifrada na rede local: só o pareamento usa o código.
@@ -67,6 +69,16 @@ Pega-pega de gorilas em três mapas próprios, com cinco adversários controlado
 - **Modelos próprios:** em Jogos, "Usar meus mapas" aceita `GorilaCanyon`, `GorilaCavernas`, `GorilaFloresta`, `GorilaLobby` e `GorilaJogador` em `.usdz`. Eles ficam só no aparelho. Colisão e caminhos saem da própria malha.
 
 Os modelos vêm de `Blender/scripts/build_gorilla.py`. A ideia de andar com os braços segue a locomoção publicada pela Another Axiom; código e arte daqui são próprios, sem ligação com ela.
+
+## Cilla
+
+O Cilla é um jogo WebXR de outro autor. Os arquivos dele não ficam neste repositório, então a IPA do GitHub vem sem o jogo. Para incluir:
+
+```
+python Scripts/adicionar_cilla.py VR-BOX-OS-NEON-WHITE-unsigned.ipa Cilla.ipa
+```
+
+Assine a IPA que sai desse comando. O Safari do iPhone não tem WebXR: `Assets/Web/webxr.js` cria essa API na página, com a cabeça, as mãos e os controles do app. Punho fechado agarra, pinça é o gatilho, e as duas mãos abertas voltam para a Central.
 
 ## Roblox em VR pelo PC
 
