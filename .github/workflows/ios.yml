@@ -32,6 +32,8 @@ jobs:
           mkdir -p build
           brew install xcodegen
           xcodegen generate
+          # No Xcode 26 o compilador de shaders é baixado à parte.
+          xcrun metal --version > /dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
 
       - name: Compilar para iPhone (sem assinatura)
         run: |

@@ -174,7 +174,7 @@ final class WindowTests: XCTestCase {
     func testPinnedWindowStaysAndLooseWindowFollows() throws {
         let system = WindowSystem(shortcuts: [page], initialURL: URL(string: "about:blank"))
         let window = try XCTUnwrap(system.webWindows.first)
-        let head = HeadPose(position: SIMD3(1, 0, 0), orientation: simd_quatf(angle: 1.2, axis: SIMD3(0, 1, 0)))
+        let head = HeadPose(orientation: simd_quatf(angle: 1.2, axis: SIMD3(0, 1, 0)), position: SIMD3(1, 0, 0))
         func wait() { for _ in 0..<200 { system.update(pointers: [], scroll: 0, elapsed: 0.016, dwell: 1, head: head) } }
         step(system, [])
         wait()
