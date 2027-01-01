@@ -101,6 +101,8 @@ final class HandTracker {
         var swipe = SwipeDetector()
         var hold = PalmHold()
         var aim = RayAim()
+        var bones = HandBones()
+        var jumps = JumpGuard()
         var score: Float = 0
         var jitter: Float = 0
         var lastSeen: TimeInterval = -10
@@ -261,11 +263,25 @@ final class HandTracker {
         // Usa a pose da cabeça no instante da foto, para a mão não escorregar quando a cabeça gira.
         let head = head(at: detection.time)
         let right = HeadMath.rotation(HeadMath.angles(of: head.orientation).yaw, 0, 1, 0).act(SIMD3(1, 0, 0))
-        for (hand, landmarks) in sides.assign(detection.hands) {
-            guard let raw = HandGeometry.depth(of: landmarks) else { continue }
+        for (hand, seen) in sides.assign(detection.hands) {
+            var landmarks = seen
             var state = states[hand] ?? makeState()
+            landmarks.world = state.bones.steady(landmarks.world)
+            guard let raw = HandGeometry.depth(of: landmarks) else { continue }
             let elapsed = Float(detection.time - state.lastSeen)
-            if elapsed > Float(Self.memory) { state = makeState() }
+            if elapsed > Float(Self.memory) {
+                // A mão é da mesma pessoa: os ossos aprendidos continuam valendo.
+                let bones = state.bones
+                state = makeState()
+                state.bones = bones
+            } else if let expected = state.filter.predicted(after: elapsed) {
+                let found = HandGeometry.joints(landmarks, depth: raw, scale: Float(settings.handScale))[HandJoint.middleMCP]
+                let place = head.position + head.orientation.act(found + Self.cameraOffset)
+                if !state.jumps.accepts(miss: simd_distance(place, expected[.middleMCP]), elapsed: elapsed) {
+                    states[hand] = state
+                    continue
+                }
+            }
             state.gestures.calibration = settings.handCalibration
             state.gestures.update(landmarks.world)
 

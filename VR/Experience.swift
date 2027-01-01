@@ -1,7 +1,7 @@
 import SceneKit
 
 enum ExperienceKind: String, CaseIterable, Identifiable {
-    case home, apps, pc, gorilla, runner, space, arena, cinema, lens, hands
+    case home, apps, pc, cilla, gorilla, runner, space, arena, cinema, lens, hands
 
     var id: Self { self }
 
@@ -9,7 +9,8 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Central VR"
         case .apps: "Apps no VR"
-        case .pc: "Roblox pelo PC"
+        case .pc: "Roblox VR"
+        case .cilla: "Cilla"
         case .gorilla: "Apple Gorilla Z"
         case .runner: "Neon Runner"
         case .space: "Space Explorer"
@@ -25,6 +26,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .home: "Painéis flutuantes e seleção pelo olhar"
         case .apps: "Sites em janelas que você move com a mão"
         case .pc: "O SteamVR do seu PC dentro do headset"
+        case .cilla: "Corra com os braços e fuja, online"
         case .gorilla: "Ande com os braços e fuja da lava"
         case .runner: "Corrida infinita entre prédios neon"
         case .space: "Voe entre planetas e descubra todos"
@@ -37,7 +39,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
 
     var category: GameCategory? {
         switch self {
-        case .gorilla, .runner: .action
+        case .cilla, .gorilla, .runner: .action
         case .space: .exploration
         case .arena: .training
         case .cinema: .video
@@ -46,7 +48,12 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
     }
 
     /// Jogos em que o corpo se move pedem posição, não só giro da cabeça.
-    var prefersSixDOF: Bool { self == .gorilla }
+    var prefersSixDOF: Bool { self == .gorilla || self == .cilla }
+
+    /// Jogos da biblioteca. O Cilla só aparece quando os arquivos dele estão no app.
+    static var games: [ExperienceKind] { allCases.filter { $0.category != nil && $0.isAvailable } }
+
+    var isAvailable: Bool { self != .cilla || WebGameFiles.cilla != nil }
 
     /// Nos jogos a mão aberta faz parte da ação, então ela não abre o menu.
     var allowsPalmMenu: Bool { self == .home || self == .apps || self == .cinema }
@@ -56,6 +63,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .home: "house.fill"
         case .apps: "macwindow"
         case .pc: "desktopcomputer"
+        case .cilla: "hare.fill"
         case .gorilla: "figure.climbing"
         case .runner: "figure.run"
         case .space: "moon.stars.fill"
@@ -74,6 +82,7 @@ enum ExperienceKind: String, CaseIterable, Identifiable {
         case .home: VRHomeExperience(context: context)
         case .apps: AppsExperience(context: context)
         case .pc: PCExperience(context: context)
+        case .cilla: WebGameExperience(context: context, title: title, folder: WebGameFiles.cilla)
         case .gorilla: GorillaExperience(context: context)
         case .runner: RunnerExperience(context: context)
         case .space: SpaceExperience(context: context)
@@ -131,6 +140,8 @@ struct FrameContext {
     var activatedTarget: String?
     var pointers: [Pointer] = []
     var hands = HandFrame()
+    /// Imagem dividida para o headset.
+    var isStereo = true
 }
 
 /// Onde fica o botão Sair no headset.
@@ -150,6 +161,8 @@ protocol Experience: AnyObject {
     var exitPlacement: ExitPlacement { get }
     /// Ambiente trocável. Nil quando a experiência tem cenário próprio.
     var stage: EnvironmentStage? { get }
+    /// Verdadeiro quando outra imagem cobre a cena e esconde o botão Sair.
+    var coversScene: Bool { get }
     func update(_ frame: FrameContext)
     func stop()
 }
@@ -160,5 +173,6 @@ extension Experience {
     var showsControllers: Bool { true }
     var exitPlacement: ExitPlacement { .floor }
     var stage: EnvironmentStage? { nil }
+    var coversScene: Bool { false }
     func stop() {}
 }

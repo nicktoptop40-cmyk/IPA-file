@@ -174,10 +174,10 @@ final class WindowSystem {
         }
         let apps = shortcuts.map { shortcut in
             PanelButton.make(title: shortcut.name, symbol: shortcut.symbolName, fontSize: 17, placement: .top) { [weak self] in
-                if let url = shortcut.webURL { self?.open(url) }
+                if let kind = shortcut.experience { self?.onExperience(kind) } else if let url = shortcut.webURL { self?.open(url) }
             }
         }
-        let places = ([.cinema, .gorilla, .runner, .space, .arena, .pc, .hands, .home] as [ExperienceKind]).map { kind in
+        let places = ([.cilla, .gorilla, .runner, .space, .arena, .cinema, .pc, .hands, .home] as [ExperienceKind]).filter(\.isAvailable).map { kind in
             PanelButton.make(title: kind.title, symbol: kind.symbolName, fontSize: 15, isGlass: true, placement: .top) { [weak self] in
                 self?.onExperience(kind)
             }

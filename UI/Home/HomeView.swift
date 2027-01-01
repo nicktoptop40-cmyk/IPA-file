@@ -112,6 +112,7 @@ private struct TrailingIconLabelStyle: LabelStyle {
 
 private struct AppsRow: View {
     @Environment(AppRouter.self) private var router
+    @Environment(SettingsStore.self) private var store
     @Environment(LibraryStore.self) private var library
 
     var body: some View {
@@ -121,7 +122,7 @@ private struct AppsRow: View {
                 HStack(spacing: 12) {
                     ForEach(library.shortcuts.filter { $0.webURL != nil }) { shortcut in
                         Button {
-                            if let url = shortcut.webURL { router.launch(.apps, stereo: true, url: url) }
+                            router.openInVR(shortcut, hasPC: store.settings.hasPC)
                         } label: {
                             VStack(spacing: 8) {
                                 Image(systemName: shortcut.symbolName)
@@ -158,7 +159,7 @@ private struct GamesRow: View {
             SectionTitle(title: "Jogos", section: .games)
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 14) {
-                    ForEach(ExperienceKind.allCases.filter { $0.category != nil }) { game in
+                    ForEach(ExperienceKind.games) { game in
                         Button {
                             router.launch(game, stereo: true)
                         } label: {

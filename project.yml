@@ -36,9 +36,12 @@ targets:
       - Roblox
       - Settings
       - path: Assets
-        excludes: [Tracking]
+        excludes: [Tracking, Web]
       # Modelo do MediaPipe, copiado como está para dentro do app.
       - path: Assets/Tracking/hand_landmarker.task
+        buildPhase: resources
+      # Camada WebXR dos jogos web.
+      - path: Assets/Web/webxr.js
         buildPhase: resources
     dependencies:
       - package: MediaPipeTasks
@@ -55,6 +58,7 @@ targets:
         UIDesignRequiresCompatibility: true
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: A câmera rastreia suas mãos e, no modo 6DOF, seus movimentos. Nenhuma imagem é gravada ou enviada.
+        NSMicrophoneUsageDescription: O microfone serve só para falar com outros jogadores dentro do jogo Cilla, quando você liga a voz.
         NSLocalNetworkUsageDescription: O app se conecta ao SteamVR do seu PC para mostrar os jogos no headset.
         NSBonjourServices:
           - _vrboxos._tcp

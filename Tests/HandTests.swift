@@ -103,6 +103,44 @@ final class HandTests: XCTestCase {
         XCTAssertEqual(filter.value?.x ?? 0, 0.45, accuracy: 0.03)
     }
 
+    func testBonesStopFingersFromBreathing() {
+        let truth = SampleHand.world(curl: [0, 0.2, 0.4, 0.8])
+        func length(_ hand: [SIMD3<Float>]) -> Float { hand.distance(.indexMCP, .indexPIP) }
+        var bones = HandBones()
+        var raw: Float = 0
+        var steady: Float = 0
+        for index in 0..<120 {
+            let noisy = truth.map { $0 * (index.isMultiple(of: 2) ? 1.08 : 0.92) }
+            let result = bones.steady(noisy)
+            XCTAssertLessThan(simd_length(result.reduce(.zero, +) / 21), 0.0001, "a origem continua no centro")
+            guard index > 40 else { continue }
+            raw = max(raw, abs(length(noisy) - length(truth)))
+            steady = max(steady, abs(length(result) - length(truth)))
+        }
+        XCTAssertLessThan(steady, raw * 0.6)
+        // Dobrar os dedos muda ângulos, não ossos: o gesto passa inteiro.
+        let fist = SampleHand.world(curl: [0, 0.2, 0.4, 0.8]).map { simd_quatf(angle: 1, axis: SIMD3(0, 0, 1)).act($0) }
+        for (a, b) in zip(bones.steady(fist), fist) { XCTAssertLessThan(simd_distance(a, b), 0.004) }
+    }
+
+    func testTeleportsAreRefusedButNotForever() {
+        var jumps = JumpGuard()
+        XCTAssertTrue(jumps.accepts(miss: 0.13, elapsed: 1 / 30), "braço rápido passa")
+        XCTAssertFalse(jumps.accepts(miss: 0.6, elapsed: 1 / 30))
+        XCTAssertFalse(jumps.accepts(miss: 0.6, elapsed: 2 / 30))
+        XCTAssertTrue(jumps.accepts(miss: 0.6, elapsed: 3 / 30), "a mão está mesmo no lugar novo")
+    }
+
+    func testExposureRelaxesInTheDark() {
+        var limit = ExposureLimit()
+        XCTAssertFalse(limit.update(gain: 0.5))
+        XCTAssertTrue(limit.update(gain: 0.95))
+        XCTAssertFalse(limit.isShort)
+        XCTAssertFalse(limit.update(gain: 0.5), "sem ficar trocando no meio do caminho")
+        XCTAssertTrue(limit.update(gain: 0.2))
+        XCTAssertTrue(limit.isShort)
+    }
+
     func testSwipeNeedsSpeedAndRestsAfterwards() {
         func run(step: Float, vertical: Float = 0, isAllowed: Bool = true) -> [Int] {
             var detector = SwipeDetector()

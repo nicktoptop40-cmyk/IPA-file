@@ -18,8 +18,8 @@ struct GamesView: View {
     }
 
     private var games: [ExperienceKind] {
-        ExperienceKind.allCases
-            .filter { $0.category != nil && (category == nil || $0.category == category) }
+        ExperienceKind.games
+            .filter { (category == nil || $0.category == category) }
             .sorted { rank($0) > rank($1) }
     }
 

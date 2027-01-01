@@ -25,7 +25,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Painel principal"
         case .library: "Sites em janelas e atalhos"
-        case .games: "Quatro jogos próprios e cinema"
+        case .games: "Jogos em VR e cinema"
         case .vr: "Tela dividida para VR Box"
         case .roblox: "Entre direto nas experiências"
         case .controllers: "Modelos 3D e teste de botões"
@@ -68,5 +68,14 @@ final class AppRouter {
 
     func launch(_ kind: ExperienceKind, stereo: Bool, url: URL? = nil) {
         launched = ExperienceLaunch(kind: kind, isStereo: stereo, url: url)
+    }
+
+    /// Botão de um app. O Roblox entra em tela cheia, e sem um PC configurado abre a área que o prepara.
+    func openInVR(_ shortcut: AppShortcut, hasPC: Bool) {
+        if let kind = shortcut.experience {
+            if hasPC { launch(kind, stereo: true) } else { open(.roblox) }
+        } else if let url = shortcut.webURL {
+            launch(.apps, stereo: true, url: url)
+        }
     }
 }

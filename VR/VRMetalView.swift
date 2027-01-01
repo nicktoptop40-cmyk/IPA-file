@@ -74,6 +74,8 @@ final class VRMetalView: MTKView {
             session.viewAspect = Float(drawableSize.width / drawableSize.height)
             session.step(elapsed: elapsed, interface: window?.windowScene?.interfaceOrientation ?? .landscapeRight)
             onStep?()
+            // O jogo web cobre tudo: desenhar a cena embaixo só gastaria bateria.
+            if session.experience is WebGameExperience, session.experience.coversScene { return }
         }
 
         guard let buffer = commandQueue?.makeCommandBuffer(), let lensPipeline else { return }

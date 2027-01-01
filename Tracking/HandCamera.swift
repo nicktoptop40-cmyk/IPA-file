@@ -8,6 +8,9 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
     private let lock = NSLock()
     private var service: HandLandmarkerService?
     private var session: AVCaptureSession?
+    private var device: AVCaptureDevice?
+    private var exposure = ExposureLimit()
+    private var lastExposureCheck: TimeInterval = 0
     private var halfTangent = SIMD2<Float>(0.7, 0.4)
 
     // Protegidos por `lock`.
@@ -49,6 +52,7 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         queue.async {
             self.session?.stopRunning()
             self.session = nil
+            self.device = nil
             self.service = nil
             self.lock.withLock { self.image = nil }
         }
@@ -90,6 +94,7 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
             let duration = CMTime(value: 1, timescale: CMTimeScale(framesPerSecond))
             device.activeVideoMinFrameDuration = duration
             device.activeVideoMaxFrameDuration = duration
+            applyExposure(to: device)
             device.unlockForConfiguration()
         }
         session.commitConfiguration()
@@ -103,13 +108,33 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         halfTangent = SIMD2(horizontal, horizontal * Float(size.height) / Float(max(size.width, 1)))
         session.startRunning()
         self.session = session
+        self.device = device
         return session.isRunning
+    }
+
+    /// Precisa do `lockForConfiguration`. A exposição continua automática, só com um teto.
+    private func applyExposure(to device: AVCaptureDevice) {
+        let limit = CMTime(seconds: ExposureLimit.short, preferredTimescale: 100_000)
+        let format = device.activeFormat
+        let isPossible = limit >= format.minExposureDuration && limit <= format.maxExposureDuration
+        device.activeMaxExposureDuration = exposure.isShort && isPossible ? limit : .invalid
+    }
+
+    /// Uma vez por segundo, vê se a sala escureceu ou clareou.
+    private func checkExposure(at time: TimeInterval) {
+        guard let device, time - lastExposureCheck > 1 else { return }
+        lastExposureCheck = time
+        guard exposure.update(gain: device.iso / max(device.activeFormat.maxISO, 1)),
+              (try? device.lockForConfiguration()) != nil else { return }
+        applyExposure(to: device)
+        device.unlockForConfiguration()
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
         guard let buffer = CMSampleBufferGetImageBuffer(sample) else { return }
         let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
         process(CameraImage(buffer: buffer, time: time, halfTangent: halfTangent))
+        checkExposure(at: time)
     }
 
     /// Recebe a imagem do ARKit e descarta se a anterior ainda está na fila.

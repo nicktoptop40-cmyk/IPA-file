@@ -59,11 +59,16 @@ struct ExperienceView: View {
     @ViewBuilder
     private func overlay(_ session: ExperienceSession) -> some View {
         let isVisible = showsOverlay || (!session.isStereo && session.kind.category == nil)
+        let keepsClose = session.kind == .cilla && !session.isStereo
         let isPlaying = session.kind == .arena || session.kind == .space || session.kind == .gorilla
         VStack(spacing: 0) {
             HStack(spacing: 10) {
+                // Na tela inteira o jogo web fica com todos os toques, então o Fechar não some.
                 OverlayButton(title: "Fechar", symbolName: "xmark") { dismiss() }
+                    .opacity(isVisible ? 1 : (keepsClose ? 0.5 : 0))
+                    .allowsHitTesting(isVisible || keepsClose)
                 Spacer()
+                Group {
                 if store.settings.handTracking, services.hands.status != .off {
                     HStack(spacing: 8) {
                         Label(services.hands.status.label, systemImage: "hand.raised.fill")
@@ -97,9 +102,10 @@ struct ExperienceView: View {
                     session.isStereo.toggle()
                     showsOverlay = true
                 }
+                }
+                .opacity(isVisible ? 1 : 0)
+                .allowsHitTesting(isVisible)
             }
-            .opacity(isVisible ? 1 : 0)
-            .allowsHitTesting(isVisible)
             .animation(.easeOut(duration: 0.25), value: isVisible)
             Spacer()
             if session.kind == .lens {

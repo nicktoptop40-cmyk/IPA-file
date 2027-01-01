@@ -34,6 +34,7 @@ final class PCExperience: Experience {
     private var walk = FistStick()
 
     var frame: LinkFrame? { context.services.pc.frame }
+    var coversScene: Bool { frame != nil }
 
     init(context: ExperienceContext) {
         self.context = context
@@ -86,10 +87,7 @@ final class PCExperience: Experience {
         }
         // Com um controle Bluetooth, as mãos descansam à frente do corpo.
         guard !context.services.controllers.names.isEmpty else { return nil }
-        let turn = simd_quatf(angle: yaw, axis: SIMD3(0, 1, 0))
-        return HandPose(
-            position: frame.pose.position + turn.act(SIMD3(hand.side * 0.2, -0.35, -0.35)), orientation: frame.pose.orientation
-        )
+        return .resting(hand, head: frame.pose)
     }
 
     func stop() {

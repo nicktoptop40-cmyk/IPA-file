@@ -50,6 +50,7 @@ jobs:
         run: |
           app=build/Payload/VRBoxOS.app
           test -f "$app/hand_landmarker.task"
+          test -f "$app/webxr.js"
           for binario in "$app/VRBoxOS" "$app"/Frameworks/*.framework/MediaPipe*; do
             [ -f "$binario" ] && lipo -info "$binario"
           done

@@ -33,6 +33,9 @@ struct AppShortcut: Codable, Identifiable, Equatable {
         return address.hasPrefix("http") ? url : nil
     }
 
+    /// O Roblox não abre como janela: vai direto para o jogo em tela cheia.
+    var experience: ExperienceKind? { id == "roblox" ? .pc : nil }
+
     static let catalog = [
         AppShortcut(id: "google", name: "Google", address: "https://www.google.com", symbolName: "magnifyingglass", category: .tools),
         AppShortcut(id: "youtube", name: "YouTube", address: "youtube://", web: "https://m.youtube.com", symbolName: "play.rectangle.fill", category: .media),

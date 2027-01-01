@@ -53,23 +53,38 @@ struct HandPose: Equatable {
     }
 }
 
+extension HandPose {
+    /// Mãos à frente do corpo, para quem joga só com um controle Bluetooth.
+    static func resting(_ hand: Hand, head: HeadPose) -> HandPose {
+        let turn = HeadMath.rotation(HeadMath.angles(of: head.orientation).yaw, 0, 1, 0)
+        return HandPose(position: head.position + turn.act(SIMD3(hand.side * 0.2, -0.35, -0.35)), orientation: head.orientation)
+    }
+}
+
 /// Junta os pontos da imagem com a forma em metros para saber onde a mão está.
 enum HandGeometry {
     static let range: ClosedRange<Float> = 0.08...1.6
+    /// A palma é rígida e o modelo a acerta melhor: ela manda na distância, e dobrar os dedos não empurra a mão.
+    static let weights: [Float] = HandJoint.allCases.map { joint in
+        switch joint {
+        case .wrist, .thumbCMC, .indexMCP, .middleMCP, .ringMCP, .littleMCP: 3
+        default: 1
+        }
+    }
 
     /// Distância do centro da mão até a câmera, por mínimos quadrados em solução direta.
     /// Procura a translação que faz a forma em metros cair sobre os 21 pontos da imagem.
     static func depth(of hand: HandLandmarks) -> Float? {
         guard hand.image.count == HandJoint.allCases.count, hand.world.count == hand.image.count else { return nil }
         let goals = zip(hand.image, hand.world).map { seen, shape in -(SIMD2(shape.x, shape.y) + seen * shape.z) }
-        let count = Float(goals.count)
-        let seenMiddle = hand.image.reduce(.zero, +) / count
-        let goalMiddle = goals.reduce(.zero, +) / count
+        let total = weights.reduce(0, +)
+        let seenMiddle = zip(hand.image, weights).reduce(SIMD2<Float>.zero) { $0 + $1.0 * $1.1 } / total
+        let goalMiddle = zip(goals, weights).reduce(SIMD2<Float>.zero) { $0 + $1.0 * $1.1 } / total
         var top: Float = 0
         var bottom: Float = 0
-        for (seen, goal) in zip(hand.image, goals) {
-            top += simd_dot(seen - seenMiddle, goal - goalMiddle)
-            bottom += simd_length_squared(seen - seenMiddle)
+        for ((seen, goal), weight) in zip(zip(hand.image, goals), weights) {
+            top += weight * simd_dot(seen - seenMiddle, goal - goalMiddle)
+            bottom += weight * simd_length_squared(seen - seenMiddle)
         }
         guard bottom > 0.000001 else { return nil }
         let depth = -top / bottom

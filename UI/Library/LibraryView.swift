@@ -75,6 +75,7 @@ struct LibraryView: View {
 }
 
 private struct ShortcutRow: View {
+    @Environment(SettingsStore.self) private var store
     @Environment(LibraryStore.self) private var library
     @Environment(AppRouter.self) private var router
     @Environment(\.openURL) private var openURL
@@ -127,6 +128,7 @@ private struct ShortcutRow: View {
 
     private var detail: String {
         guard let date = library.lastUse(of: LibraryStore.key(for: shortcut)) else {
+            if shortcut.experience == .pc { return "Tela cheia no VR, pelo seu PC" }
             return shortcut.webURL == nil ? "Abre no iPhone" : "Janela no VR"
         }
         return "Aberto " + date.formatted(.relative(presentation: .named).locale(Locale(identifier: "pt_BR")))
@@ -134,12 +136,12 @@ private struct ShortcutRow: View {
 
     /// Quem tem versão web abre dentro do VR BOX OS.
     private func openPreferred() {
-        guard let url = shortcut.webURL else {
+        guard shortcut.webURL != nil else {
             open()
             return
         }
         library.recordApp(shortcut)
-        router.launch(.apps, stereo: true, url: url)
+        router.openInVR(shortcut, hasPC: store.settings.hasPC)
     }
 
     private func open() {

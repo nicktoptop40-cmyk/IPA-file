@@ -78,6 +78,7 @@ final class VRContainerView: UIView {
     private let sceneView: VRMetalView
     private let windowsView = StereoWindowsView(frame: .zero)
     private let handsView: VRMetalView
+    private var webGame: UIView?
 
     init(session: ExperienceSession) {
         self.session = session
@@ -94,7 +95,10 @@ final class VRContainerView: UIView {
             view.isUserInteractionEnabled = false
             addSubview(view)
         }
-        sceneView.onStep = { [weak self] in self?.syncWindows() }
+        sceneView.onStep = { [weak self] in
+            self?.syncWindows()
+            self?.syncWebGame()
+        }
     }
 
     @available(*, unavailable)
@@ -122,6 +126,7 @@ final class VRContainerView: UIView {
         }
         sceneView.onStep = nil
         windowsView.clear()
+        webGame?.removeFromSuperview()
     }
 
     private func syncWindows() {
@@ -137,6 +142,25 @@ final class VRContainerView: UIView {
             return
         }
         windowsView.update(windows: windows.windows, eyes: eyes())
+    }
+
+    /// Enquanto abre, a página fica atrás da cena. Escondida de vez, o iOS a pausaria.
+    private func syncWebGame() {
+        let game = session.experience as? WebGameExperience
+        if webGame !== game?.webView {
+            webGame?.removeFromSuperview()
+            webGame = game?.webView
+            if let webGame {
+                webGame.frame = bounds
+                insertSubview(webGame, at: 0)
+            }
+        }
+        guard let webGame, let game else { return }
+        if game.coversScene, subviews.last !== webGame {
+            bringSubviewToFront(webGame)
+        } else if !game.coversScene, subviews.first !== webGame {
+            sendSubviewToBack(webGame)
+        }
     }
 
     private func eyes() -> [EyeView] {
