@@ -6,10 +6,15 @@ import XCTest
 final class GorillaTests: XCTestCase {
     private typealias Triangle = CollisionWorld.Triangle
 
-    /// Chão de 40 m com uma parede em X = 3.
-    private func room() -> CollisionWorld {
+    /// Chão de 40 m com uma parede em X = 3. Fechada, tem parede também nas outras bordas: em 20 s de saltos dá para chegar nelas.
+    private func room(isClosed: Bool = false) -> CollisionWorld {
         let s: Float = 20
-        return CollisionWorld(triangles: [
+        let corners: [(SIMD3<Float>, SIMD3<Float>)] = [
+            (SIMD3(-s, 0, -s), SIMD3(-s, 0, s)), (SIMD3(-s, 0, -s), SIMD3(s, 0, -s)), (SIMD3(-s, 0, s), SIMD3(s, 0, s))
+        ]
+        let up = SIMD3<Float>(0, 30, 0)
+        let walls = isClosed ? corners.flatMap { [Triangle(a: $0, b: $1, c: $1 + up), Triangle(a: $0, b: $1 + up, c: $0 + up)] } : []
+        return CollisionWorld(triangles: walls + [
             Triangle(a: SIMD3(-s, 0, -s), b: SIMD3(-s, 0, s), c: SIMD3(s, 0, s)),
             Triangle(a: SIMD3(-s, 0, -s), b: SIMD3(s, 0, s), c: SIMD3(s, 0, -s)),
             Triangle(a: SIMD3(3, 0, -s), b: SIMD3(3, 0, s), c: SIMD3(3, 8, s)),
@@ -86,7 +91,7 @@ final class GorillaTests: XCTestCase {
 
     /// Um erro enorme do rastreamento não atravessa a parede nem arremessa o jogador.
     func testTrackingGlitchesStayInsideTheRoom() {
-        let world = room()
+        let world = room(isClosed: true)
         var body = standing(in: world)
         var generator = SeededGenerator(seed: 9)
         for _ in 0..<1200 {
@@ -161,6 +166,7 @@ final class GorillaTests: XCTestCase {
         for map in GorillaMap.allCases {
             let arena = GorillaArena(assetName: map.assetName)
             XCTAssertGreaterThan(arena.world.triangles.count, 5000, map.title)
+            print("DIAGNOSTICO", map.title, arena.world.triangles.count, arena.world.low, arena.world.high, arena.nav.nodes.count, arena.nav.pieces)
             XCTAssertGreaterThan(arena.nav.nodes.count, 250, map.title)
             let field = arena.nav.distances(from: [0])
             XCTAssertFalse(field.contains(NavGraph.unreachable), map.title)

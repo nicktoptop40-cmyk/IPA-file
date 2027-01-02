@@ -11,6 +11,10 @@ struct NavGraph {
 
     private(set) var nodes: [SIMD3<Float>] = []
     private(set) var links: [[Int]] = []
+    /// Tamanho de cada área separada do mapa, da maior para a menor.
+    private(set) var pieces: [Int] = []
+    /// Chão quase plano embaixo: serve para nascer. Em uma ladeira o jogador escorregaria.
+    private(set) var isLevel: [Bool] = []
 
     init(world: CollisionWorld) {
         struct Column: Hashable { var x: Int, z: Int }
@@ -62,11 +66,19 @@ struct NavGraph {
         }
         guard let largest = groups.max(by: { $0.count < $1.count }),
               let center = points.indices.min(by: { simd_length(points[$0]) < simd_length(points[$1]) }) else { return }
+        pieces = groups.map(\.count).sorted(by: >)
         let home = groups[group[center]]
         let chosen = (home.count * 10 >= largest.count * 3 ? home : largest).sorted()
         var renamed = [Int](repeating: -1, count: points.count)
         for (index, member) in chosen.enumerated() { renamed[member] = index }
         nodes = chosen.map { points[$0] }
+        isLevel = nodes.map { node in
+            let around: [SIMD3<Float>] = [.zero, SIMD3(0.4, 0, 0), SIMD3(-0.4, 0, 0), SIMD3(0, 0, 0.4), SIMD3(0, 0, -0.4)]
+            return around.allSatisfy { offset in
+                let floors = world.floors(x: node.x + offset.x, z: node.z + offset.z)
+                return floors.contains { abs($0 + Self.lift - node.y) < 0.2 }
+            }
+        }
         // A ordem do dicionário varia: ordenar mantém as partidas repetíveis.
         links = chosen.map { member in edges[member].map { renamed[$0] }.sorted() }
     }
@@ -100,12 +112,14 @@ struct NavGraph {
     /// Pontos de nascimento espalhados: cada um é o mais longe dos anteriores, começando perto da origem.
     func spawns(count: Int) -> [Int] {
         guard !nodes.isEmpty else { return [] }
-        var chosen = [nearestNode(to: SIMD3(0, Self.lift, 0))]
+        let open = nodes.indices.filter { links[$0].count >= 4 && isLevel[$0] }
+        let home = SIMD3<Float>(0, Self.lift, 0)
+        var chosen = [open.min { simd_distance(nodes[$0], home) < simd_distance(nodes[$1], home) } ?? nearestNode(to: home)]
         while chosen.count < count {
             let field = distances(from: chosen)
             // Longe, mas sem mandar todos para os cantos do mapa.
             let reach = nodes.indices.map { min(field[$0], 9) }
-            let best = nodes.indices.filter { links[$0].count >= 4 }.max { reach[$0] < reach[$1] } ?? chosen[0]
+            let best = open.max { reach[$0] < reach[$1] } ?? chosen[0]
             chosen.append(best)
         }
         return chosen

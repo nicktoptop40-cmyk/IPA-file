@@ -188,8 +188,11 @@ final class ColorTracker {
         let columns = max(Int(low.x - margin), 0)...max(min(Int(high.x + margin), grid.width - 1), 0)
         let rows = max(Int(low.y - margin), 0)...max(min(Int(high.y + margin), grid.height - 1), 0)
         guard columns.count > 3, rows.count > 3, columns.lowerBound < grid.width, rows.lowerBound < grid.height else { return nil }
-        let bones = HandBones.parents.enumerated().dropFirst().map { (places[$0.element], places[$0.offset]) }
-            + [(places[.indexMCP], places[.littleMCP]), (places[.thumbCMC], places[.middleMCP])]
+        var bones = HandBones.parents.enumerated().dropFirst().map { (places[$0.element], places[$0.offset]) }
+        // Duas linhas cruzam a palma, que nenhum osso cobre.
+        for (a, b) in [(HandJoint.indexMCP, HandJoint.littleMCP), (.thumbCMC, .middleMCP)] {
+            bones.append((places[a.rawValue], places[b.rawValue]))
+        }
         var inside: [(x: Int, y: Int)] = []
         var outside: [UInt16] = []
         let stride = max(columns.count * rows.count / 2400 + 1, 1)

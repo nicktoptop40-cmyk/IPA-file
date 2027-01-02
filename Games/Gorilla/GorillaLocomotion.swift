@@ -13,6 +13,8 @@ struct GorillaLocomotion {
     static let gravity: Float = 9.8
     static let maximumSpeed: Float = 7.5
     static let jumpMultiplier: Float = 1.15
+    /// Folga para a mão continuar presa depois de encostar.
+    static let grip: Float = 0.06
     /// Distância em que a mão presa se solta sozinha.
     static let unstickDistance: Float = 1
     static let walkSpeed: Float = 4.8
@@ -111,6 +113,12 @@ struct GorillaLocomotion {
         if !hand.isTracked {
             // A mão reaparece sempre do lado de cá da parede.
             hand = HandState(position: world.sweep(from: head, to: target, radius: Self.handRadius).position, isTracked: true)
+        }
+        if hand.isTouching, world.nearest(to: target, within: Self.handRadius + Self.grip) != nil,
+           simd_distance(hand.position, target) < Self.unstickDistance {
+            // Presa: o ponto de apoio não muda até a mão se afastar da superfície. Sem esta folga,
+            // o próprio corpo subindo soltava a mão no quadro seguinte.
+            return (hand.position - target, nil)
         }
         let from = hand.position
         let result = world.sweep(from: from, to: target, radius: Self.handRadius)
