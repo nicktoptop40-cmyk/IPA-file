@@ -1,11 +1,11 @@
 import UIKit
 import WebKit
 
-/// Janela flutuante: moldura de vidro com título, botões e um conteúdo UIKit.
+/// Janela flutuante: moldura escura com um conteúdo UIKit, a barra embaixo dele e a alça para arrastar.
 @MainActor
 final class SpatialWindow {
     enum Kind: Equatable {
-        case launcher, dock, keyboard, web(String)
+        case launcher, dock, keyboard, settings, web(String)
     }
 
     static let barHeight: CGFloat = 46
@@ -43,23 +43,24 @@ final class SpatialWindow {
         self.isPinned = isPinned
         self.isGlass = isGlass
         followYaw = placement.yaw
-        let top = bar == nil ? 0 : Self.barHeight
+        let strip = bar == nil ? 0 : Self.barHeight
         let bottom = isMovable ? Self.handleHeight : 0
-        size = CGSize(width: contentSize.width, height: contentSize.height + top + bottom)
+        size = CGSize(width: contentSize.width, height: contentSize.height + strip + bottom)
         view = UIView(frame: CGRect(origin: .zero, size: size))
 
-        body.frame = CGRect(x: 0, y: 0, width: size.width, height: contentSize.height + top)
+        body.frame = CGRect(x: 0, y: 0, width: size.width, height: contentSize.height + strip)
         body.backgroundColor = isGlass
-            ? UIColor(red: 0.05, green: 0.07, blue: 0.17, alpha: 0.55) : UIColor(red: 0.95, green: 0.97, blue: 1, alpha: 0.97)
-        body.layer.cornerRadius = 22
+            ? PanelColor.glass : PanelColor.window
+        body.layer.cornerRadius = kind == .dock ? 34 : 26
         body.layer.cornerCurve = .continuous
         body.clipsToBounds = true
         view.addSubview(body)
         if let bar {
-            bar.frame = CGRect(x: 0, y: 0, width: size.width, height: top)
+            bar.frame = CGRect(x: 0, y: contentSize.height, width: size.width, height: strip)
+            bar.backgroundColor = PanelColor.bar
             body.addSubview(bar)
         }
-        content.frame = CGRect(x: 0, y: top, width: size.width, height: contentSize.height)
+        content.frame = CGRect(x: 0, y: 0, width: size.width, height: contentSize.height)
         body.addSubview(content)
 
         if isMovable {
@@ -75,7 +76,7 @@ final class SpatialWindow {
         handle.backgroundColor = isActive ? NeonUIColor.cyan : UIColor.white.withAlphaComponent(0.85)
         // A moldura acende enquanto a janela está na mão.
         body.layer.borderWidth = isActive ? 4 : 1.5
-        let rest = isGlass ? UIColor.white.withAlphaComponent(0.28) : NeonUIColor.cyan.withAlphaComponent(0.8)
+        let rest = UIColor.white.withAlphaComponent(isGlass ? 0.16 : 0.2)
         body.layer.borderColor = (isActive ? NeonUIColor.cyan : rest).cgColor
     }
 

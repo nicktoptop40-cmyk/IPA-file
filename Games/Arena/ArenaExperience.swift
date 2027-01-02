@@ -19,7 +19,7 @@ final class ArenaExperience: Experience {
 
     init(context: ExperienceContext) {
         self.context = context
-        scene.rootNode.addChildNode(SceneAssets.model("HomeEnvironment"))
+        _ = EnvironmentStage.dress(scene, .station)
         scene.rootNode.addChildNode(rig.body)
         rig.body.simdPosition = SIMD3(0, 1.6, 0)
         target.simdScale = SIMD3(repeating: 0.8)

@@ -197,6 +197,34 @@ final class WindowTests: XCTestCase {
         XCTAssertFalse(system.turnLauncherPage(by: 1))
     }
 
+    func testSettingsWindowChangesPreferences() throws {
+        let name = "ajustes.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = SettingsStore(defaults: defaults)
+        let system = WindowSystem(shortcuts: [page], initialURL: nil)
+        system.toggleSettings()
+        XCTAssertNil(system.windows.first { $0.kind == .settings }, "sem preferências não há o que mostrar")
+        system.store = store
+        system.toggleSettings()
+        let window = try XCTUnwrap(system.windows.first { $0.kind == .settings })
+        XCTAssertNil(system.windows.first { $0.kind == .launcher })
+        let panel = try XCTUnwrap(window.content as? SettingsPanel)
+        window.view.layoutIfNeeded()
+        // A primeira linha de Geral é a dos sons, com a chave encostada à direita.
+        let target = CGPoint(x: SettingsPanel.size.width - 58, y: 49)
+        XCTAssertTrue(window.button(at: target) is SwitchButton)
+        step(system, [pointer(at: window, target, down: true)])
+        step(system, [pointer(at: window, target, down: false)])
+        XCTAssertFalse(store.settings.soundEnabled)
+        for item in SettingsPanel.Page.allCases {
+            panel.open(item)
+            XCTAssertEqual(panel.page, item)
+        }
+        system.toggleSettings()
+        XCTAssertNil(system.windows.first { $0.kind == .settings })
+    }
+
     func testPadButtonsWorkAtTheHandPointer() {
         let hand = Pointer(source: .hand(.right), origin: .zero, direction: SIMD3(0, 0, -1), isDown: false)
         let left = ControllerInput(left: HandInput(trigger: 1), right: HandInput())

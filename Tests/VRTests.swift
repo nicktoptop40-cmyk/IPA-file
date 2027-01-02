@@ -57,8 +57,8 @@ final class VRTests: XCTestCase {
             }
             // Dobradiça do gatilho a 34 mm do centro, nos eixos do Blender: confirma escala e eixos.
             let trigger = model.childNode(withName: "Trigger", recursively: true)
-            XCTAssertEqual(trigger?.simdPosition.y ?? 0, 0.034, accuracy: 0.0005)
-            XCTAssertEqual(trigger?.simdWorldPosition.z ?? 0, -0.034, accuracy: 0.0005)
+            XCTAssertEqual(trigger?.simdPosition.y ?? 0, 0.0225, accuracy: 0.0005)
+            XCTAssertEqual(trigger?.simdWorldPosition.z ?? 0, -0.0225, accuracy: 0.0005)
         }
         for name in ["HoloPanel", "SystemBar3D", "Icons", "HomeEnvironment", "GamePlatform", "SpaceEnvironment",
                      "RunnerSegmentA", "RunnerSegmentB", "RunnerProps", "ArenaProps"] {

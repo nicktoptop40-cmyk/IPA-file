@@ -106,6 +106,10 @@ final class HandTracker {
         var score: Float = 0
         var jitter: Float = 0
         var lastSeen: TimeInterval = -10
+        /// Articulações da última resposta do modelo, no referencial da câmera, e o instante da foto dela.
+        var anchor: [SIMD3<Float>] = []
+        var anchorTime: TimeInterval = -10
+        var blob = -1
     }
 
     private(set) var status = Status.off
@@ -151,11 +155,11 @@ final class HandTracker {
                 status = .cameraDenied
                 return
             }
-            let camera = HandCamera()
+            let camera = HandCamera(usesColor: settings.colorTracking)
             // Em 6DOF o ARKit já é dono da câmera e entrega as imagens.
             if settings.trackingMode == .threeDOF {
                 let isRunning = await camera.startCapture(
-                    framesPerSecond: settings.quality == .ultra && !settings.powerSaving ? 60 : 30,
+                    framesPerSecond: settings.quality == .economy || settings.powerSaving ? 30 : 60,
                     minimumWidth: settings.environment == .passthrough ? 1920 : 1280
                 )
                 guard current == request else {
@@ -212,12 +216,16 @@ final class HandTracker {
         camera.setInterface(interface)
         if let arImage { camera.submit(arImage) }
 
-        if let detection = camera.latest, detection.time > lastDetection {
-            let gap = Float(detection.time - lastDetection)
-            if gap < 1 { rate += (1 / max(gap, 0.005) - rate) * 0.1 }
-            lastDetection = detection.time
-            delay += (detection.latency - delay) * 0.1
-            absorb(detection)
+        if let (detection, motions) = camera.latest {
+            if detection.time > lastDetection {
+                let gap = Float(detection.time - lastDetection)
+                if gap < 1 { rate += (1 / max(gap, 0.005) - rate) * 0.1 }
+                lastDetection = detection.time
+                delay += (detection.latency - delay) * 0.1
+                absorb(detection, motions: motions)
+            } else {
+                advance(motions, detection: detection)
+            }
         }
         let frame = makeFrame(now: now, head: head, elapsed: elapsed)
         publish(frame, now: now)
@@ -259,25 +267,55 @@ final class HandTracker {
         headHistory.min { abs($0.time - time) < abs($1.time - time) }?.pose ?? HeadPose()
     }
 
-    private func absorb(_ detection: HandDetection) {
-        // Usa a pose da cabeça no instante da foto, para a mão não escorregar quando a cabeça gira.
-        let head = head(at: detection.time)
-        let right = HeadMath.rotation(HeadMath.angles(of: head.orientation).yaw, 0, 1, 0).act(SIMD3(1, 0, 0))
+    /// Leva as articulações da foto do modelo até a foto mais nova, pelo que a cor mediu.
+    static func shifted(_ joints: [SIMD3<Float>], by motion: ColorMotion, detection: HandDetection) -> [SIMD3<Float>] {
+        let move = HandLandmarkerService.tangentShift(motion.shift, halfTangent: detection.halfTangent, interface: detection.interface)
+        return joints.map { SIMD3($0.x - move.x * $0.z, $0.y - move.y * $0.z, $0.z) }
+    }
+
+    /// Entre duas respostas do modelo, cada foto nova da câmera move a mão pela cor.
+    private func advance(_ motions: [Int: ColorMotion], detection: HandDetection) {
+        for (hand, var state) in states {
+            guard let motion = motions[state.blob], motion.anchorTime == state.anchorTime, motion.time > state.lastSeen,
+                  motion.confidence > ColorTracker.minimumConfidence else { continue }
+            let head = head(at: motion.time)
+            let joints = Self.shifted(state.anchor, by: motion, detection: detection).map {
+                head.position + head.orientation.act($0 + Self.cameraOffset)
+            }
+            state.filter.add(joints, elapsed: Float(motion.time - state.lastSeen))
+            state.lastSeen = motion.time
+            states[hand] = state
+        }
+    }
+
+    private func absorb(_ detection: HandDetection, motions: [Int: ColorMotion]) {
         for (hand, seen) in sides.assign(detection.hands) {
             var landmarks = seen
             var state = states[hand] ?? makeState()
             landmarks.world = state.bones.steady(landmarks.world)
             guard let raw = HandGeometry.depth(of: landmarks) else { continue }
-            let elapsed = Float(detection.time - state.lastSeen)
+            // A cor já sabe onde a mão está na foto mais nova: o atraso do modelo não aparece.
+            let motion = motions[landmarks.blob].flatMap {
+                $0.anchorTime == detection.time && $0.confidence > ColorTracker.minimumConfidence ? $0 : nil
+            }
+            let time = max(motion?.time ?? detection.time, state.lastSeen + 0.004)
+            // Usa a pose da cabeça no instante da foto, para a mão não escorregar quando a cabeça gira.
+            let head = head(at: motion?.time ?? detection.time)
+            let right = HeadMath.rotation(HeadMath.angles(of: head.orientation).yaw, 0, 1, 0).act(SIMD3(1, 0, 0))
+            func place(_ joints: [SIMD3<Float>]) -> [SIMD3<Float>] {
+                (motion.map { Self.shifted(joints, by: $0, detection: detection) } ?? joints).map {
+                    head.position + head.orientation.act($0 + Self.cameraOffset)
+                }
+            }
+            let elapsed = Float(time - state.lastSeen)
             if elapsed > Float(Self.memory) {
                 // A mão é da mesma pessoa: os ossos aprendidos continuam valendo.
                 let bones = state.bones
                 state = makeState()
                 state.bones = bones
             } else if let expected = state.filter.predicted(after: elapsed) {
-                let found = HandGeometry.joints(landmarks, depth: raw, scale: Float(settings.handScale))[HandJoint.middleMCP]
-                let place = head.position + head.orientation.act(found + Self.cameraOffset)
-                if !state.jumps.accepts(miss: simd_distance(place, expected[.middleMCP]), elapsed: elapsed) {
+                let found = place(HandGeometry.joints(landmarks, depth: raw, scale: Float(settings.handScale)))
+                if !state.jumps.accepts(miss: simd_distance(found[.middleMCP], expected[.middleMCP]), elapsed: elapsed) {
                     states[hand] = state
                     continue
                 }
@@ -286,9 +324,10 @@ final class HandTracker {
             state.gestures.update(landmarks.world)
 
             let depth = state.filter.add(depth: raw, elapsed: elapsed)
-            let joints = HandGeometry.joints(landmarks, depth: depth, scale: Float(settings.handScale)).map {
-                head.position + head.orientation.act($0 + Self.cameraOffset)
-            }
+            state.anchor = HandGeometry.joints(landmarks, depth: depth, scale: Float(settings.handScale))
+            state.anchorTime = detection.time
+            state.blob = landmarks.blob
+            let joints = place(state.anchor)
             let before = state.filter.predicted(after: elapsed)
             state.filter.add(joints, elapsed: elapsed)
             if let before {
@@ -296,10 +335,10 @@ final class HandTracker {
                 state.jitter += (miss - state.jitter) * 0.15
             }
             state.score += (landmarks.score - state.score) * (state.score == 0 ? 1 : 0.2)
-            state.lastSeen = detection.time
+            state.lastSeen = time
             let gesture = state.gestures.gesture
             let swipe = state.swipe.update(
-                position: joints[.middleMCP], right: right, time: detection.time,
+                position: joints[.middleMCP], right: right, time: time,
                 isAllowed: gesture == .openPalm || gesture == .none
             )
             if swipe != 0 { pendingSwipe = swipe }

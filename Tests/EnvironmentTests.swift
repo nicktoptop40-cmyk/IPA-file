@@ -6,15 +6,15 @@ import XCTest
 @MainActor
 final class EnvironmentTests: XCTestCase {
     func testQuickSwitchVisitsEveryEnvironment() {
-        var kind = EnvironmentKind.neonWhite
+        var kind = EnvironmentKind.oasis
         var seen: Set<EnvironmentKind> = []
-        for _ in 0..<5 {
+        for _ in 0..<8 {
             seen.insert(kind)
             kind = EnvironmentStage.next(after: kind, hasPhoto: false)
         }
-        XCTAssertEqual(kind, .neonWhite)
-        XCTAssertEqual(seen, [.neonWhite, .night, .aurora, .sunset, .space])
-        XCTAssertEqual(EnvironmentStage.next(after: .passthrough, hasPhoto: true), .neonWhite)
+        XCTAssertEqual(kind, .oasis)
+        XCTAssertEqual(seen, [.oasis, .chalet, .station, .neonWhite, .night, .aurora, .sunset, .space])
+        XCTAssertEqual(EnvironmentStage.next(after: .passthrough, hasPhoto: true), .oasis)
     }
 
     func testStageSwapsModelAndBackground() {
@@ -93,7 +93,9 @@ final class EnvironmentTests: XCTestCase {
             let frame = HandFrame(right: TrackedHand(pose: pose, joints: joints))
             models.update(ControllerInput(), hands: frame, showsResting: false, style: style)
             let visual = try XCTUnwrap(models.root.childNode(withName: "RightHand", recursively: false))
-            XCTAssertEqual(visual.isHidden, style == .controllers)
+            XCTAssertFalse(visual.isHidden, "com controles, a mão aparece segurando")
+            let controller = try XCTUnwrap(models.root.childNode(withName: "RightController", recursively: false))
+            XCTAssertEqual(controller.isHidden, style != .controllers)
         }
     }
 }

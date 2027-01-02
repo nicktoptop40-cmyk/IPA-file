@@ -28,9 +28,9 @@ enum PanelButton {
         let button = UIButton(configuration: style, primaryAction: UIAction { _ in action() })
         button.configurationUpdateHandler = { button in
             let isActive = button.isHighlighted
-            let rest = isGlass ? UIColor.white.withAlphaComponent(0.13) : (isDark ? NeonUIColor.ink : .white)
+            let rest = isGlass ? UIColor.white.withAlphaComponent(0.13) : (isDark || button.isSelected ? PanelColor.accent : PanelColor.control)
             button.configuration?.baseBackgroundColor = isActive ? NeonUIColor.cyan : rest
-            button.configuration?.baseForegroundColor = (isDark || isGlass) && !isActive ? .white : NeonUIColor.ink
+            button.configuration?.baseForegroundColor = isActive ? NeonUIColor.ink : .white
             // Cresce e brilha sob o raio, para o alvo ficar claro antes da pinça.
             button.layer.shadowColor = NeonUIColor.cyan.cgColor
             button.layer.shadowRadius = 10
@@ -79,7 +79,7 @@ final class GridPanel: UIView {
 /// Launcher em páginas, trocadas com a passada da mão ou com as setas.
 @MainActor
 final class LauncherPanel: UIView {
-    static let size = CGSize(width: 640, height: 300)
+    static let size = CGSize(width: 660, height: 330)
     static let perPage = 8
     private static let columns = 4
 
@@ -170,22 +170,22 @@ final class LauncherPanel: UIView {
     }
 }
 
-/// Barra de sistema translúcida: hora, bateria, sinal das mãos e atalhos.
+/// Barra de sistema: hora, bateria e sinal das mãos à esquerda, ícones coloridos à direita.
 @MainActor
 final class DockPanel: UIView {
-    static let size = CGSize(width: 820, height: 62)
+    static let size = CGSize(width: 800, height: 92)
     private let status = UILabel()
+    private let divider = UIView()
     private let bars = (0..<3).map { _ in UIView() }
     private let grid: GridPanel
 
     init(buttons: [UIButton]) {
-        grid = GridPanel(buttons: buttons, columns: buttons.count, spacing: 7)
+        grid = GridPanel(buttons: buttons, columns: buttons.count, spacing: 4)
         super.init(frame: CGRect(origin: .zero, size: Self.size))
-        status.font = .monospacedDigitSystemFont(ofSize: 15, weight: .semibold)
-        status.textColor = .white
         status.numberOfLines = 2
+        divider.backgroundColor = UIColor.white.withAlphaComponent(0.14)
         bars.forEach { $0.layer.cornerRadius = 2.5 }
-        ([status, grid] + bars).forEach(addSubview)
+        ([status, divider, grid] + bars).forEach(addSubview)
         show(time: "", battery: "", quality: .none)
     }
 
@@ -196,7 +196,13 @@ final class DockPanel: UIView {
 
     /// Três barras, como o sinal do celular, na cor da qualidade do rastreamento.
     func show(time: String, battery: String, quality: TrackingQuality) {
-        status.text = "\(time)\n\(battery)"
+        let text = NSMutableAttributedString(string: time, attributes: [
+            .font: UIFont.monospacedDigitSystemFont(ofSize: 25, weight: .semibold), .foregroundColor: UIColor.white
+        ])
+        text.append(NSAttributedString(string: "\n" + battery, attributes: [
+            .font: UIFont.monospacedDigitSystemFont(ofSize: 15, weight: .medium), .foregroundColor: PanelColor.soft
+        ]))
+        status.attributedText = text
         for (index, bar) in bars.enumerated() {
             bar.backgroundColor = index < quality.rawValue ? quality.color : UIColor.white.withAlphaComponent(0.22)
         }
@@ -204,12 +210,13 @@ final class DockPanel: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        status.frame = CGRect(x: 18, y: 4, width: 62, height: bounds.height - 8)
+        status.frame = CGRect(x: 26, y: 8, width: 118, height: bounds.height - 16)
+        divider.frame = CGRect(x: 184, y: 18, width: 1, height: bounds.height - 36)
         for (index, bar) in bars.enumerated() {
             let height = CGFloat(10 + index * 8)
-            bar.frame = CGRect(x: 86 + CGFloat(index) * 10, y: bounds.midY + 13 - height, width: 6, height: height)
+            bar.frame = CGRect(x: 148 + CGFloat(index) * 9, y: bounds.midY + 13 - height, width: 6, height: height)
         }
-        grid.frame = CGRect(x: 122, y: 0, width: bounds.width - 128, height: bounds.height)
+        grid.frame = CGRect(x: 190, y: 0, width: bounds.width - 200, height: bounds.height)
     }
 }
 
@@ -229,7 +236,7 @@ final class KeyboardPanel: UIView {
         self.onKey = onKey
         super.init(frame: CGRect(origin: .zero, size: Self.size))
         field.font = .systemFont(ofSize: 19, weight: .medium)
-        field.textColor = NeonUIColor.ink
+        field.textColor = PanelColor.text
         field.lineBreakMode = .byTruncatingHead
         addSubview(field)
         for row in Self.letters {
@@ -258,7 +265,7 @@ final class KeyboardPanel: UIView {
 
     func show(text: String, placeholder: String) {
         field.text = text.isEmpty ? placeholder : text
-        field.textColor = text.isEmpty ? NeonUIColor.inkSoft : NeonUIColor.ink
+        field.textColor = text.isEmpty ? PanelColor.soft : PanelColor.text
     }
 
     override func layoutSubviews() {
@@ -290,7 +297,7 @@ final class KeyboardPanel: UIView {
     }
 }
 
-/// Barra de título de uma janela da web.
+/// Barra de uma janela da web, embaixo da página: fechar, endereço e botões.
 @MainActor
 final class WindowBar: UIView {
     private let address: UIButton
@@ -305,7 +312,7 @@ final class WindowBar: UIView {
             PanelButton.make(symbol: "chevron.left", fontSize: 15, action: back),
             PanelButton.make(symbol: "arrow.clockwise", fontSize: 15, action: reload),
             PanelButton.make(symbol: "pin.fill", fontSize: 15, action: pin),
-            PanelButton.make(symbol: "xmark", fontSize: 15, isDark: true, action: close)
+            PanelButton.make(symbol: "xmark", fontSize: 15, action: close)
         ]
         super.init(frame: .zero)
         (buttons + [address]).forEach(addSubview)
@@ -327,11 +334,39 @@ final class WindowBar: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         let height = bounds.height - 10
-        buttons[0].frame = CGRect(x: 10, y: 5, width: 48, height: height)
-        buttons[1].frame = CGRect(x: 64, y: 5, width: 48, height: height)
-        buttons[2].frame = CGRect(x: bounds.width - 112, y: 5, width: 48, height: height)
-        buttons[3].frame = CGRect(x: bounds.width - 58, y: 5, width: 48, height: height)
+        buttons[3].frame = CGRect(x: 10, y: 5, width: 48, height: height)
+        buttons[0].frame = CGRect(x: 64, y: 5, width: 48, height: height)
+        buttons[1].frame = CGRect(x: bounds.width - 112, y: 5, width: 48, height: height)
+        buttons[2].frame = CGRect(x: bounds.width - 58, y: 5, width: 48, height: height)
         // O espaço livre dos lados do endereço serve para arrastar a janela.
         address.frame = CGRect(x: 150, y: 5, width: bounds.width - 300, height: height)
+    }
+}
+
+/// Barra de uma janela do sistema: fechar e o nome dela. O resto serve para arrastar.
+@MainActor
+final class TitleBar: UIView {
+    private let close: UIButton
+    private let title = UILabel()
+
+    init(title: String, close: @escaping () -> Void) {
+        self.close = PanelButton.make(symbol: "xmark", fontSize: 15, action: close)
+        super.init(frame: .zero)
+        self.title.text = title
+        self.title.font = .systemFont(ofSize: 17, weight: .semibold)
+        self.title.textColor = PanelColor.text
+        self.title.textAlignment = .center
+        [self.close, self.title].forEach(addSubview)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("Use init(title:close:)")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        close.frame = CGRect(x: 10, y: 5, width: 48, height: bounds.height - 10)
+        title.frame = CGRect(x: 70, y: 0, width: bounds.width - 140, height: bounds.height)
     }
 }

@@ -44,7 +44,10 @@ final class ExperienceSession {
     @ObservationIgnored private var frameCount = 0
     @ObservationIgnored private var frameTime: Float = 0
 
-    init(kind: ExperienceKind, isStereo: Bool, context: ExperienceContext) {
+    /// Abertura em andamento, por cima da experiência já carregada.
+    @ObservationIgnored private(set) var intro: IntroSequence?
+
+    init(kind: ExperienceKind, isStereo: Bool, context: ExperienceContext, showsIntro: Bool = false) {
         self.kind = kind
         self.isStereo = isStereo
         self.context = context
@@ -54,9 +57,27 @@ final class ExperienceSession {
         buildReticle()
         exitPanel.show("SAIR")
         attachOverlays()
+        if showsIntro {
+            let sequence = IntroSequence()
+            experience.rig.body.addChildNode(sequence.node)
+            intro = sequence
+        }
     }
 
-    var windows: WindowSystem? { (experience as? AppsExperience)?.windows }
+    /// Janelas da área de trabalho. Elas só aparecem quando a abertura termina.
+    var windows: WindowSystem? { intro == nil ? workspace : nil }
+    private var workspace: WindowSystem? { (experience as? AppsExperience)?.windows }
+
+    /// Enquanto a abertura toca, só a cabeça e o cenário se mexem. Um toque ou uma pinça a encurta.
+    private func play(_ intro: IntroSequence, elapsed: Float, isSkipping: Bool) {
+        if let sound = intro.update(elapsed: elapsed, isSkipping: isSkipping) { context.play(sound) }
+        reticle.isHidden = true
+        exitPanel.node.isHidden = true
+        models.root.isHidden = true
+        guard intro.isFinished else { return }
+        intro.node.removeFromParentNode()
+        self.intro = nil
+    }
 
     func open(_ kind: ExperienceKind) {
         experience.stop()
@@ -127,6 +148,7 @@ final class ExperienceSession {
         rig.apply(pose)
 
         experience.stage?.apply(settings.environment)
+        experience.stage?.advance(elapsed: elapsed)
         updatePassthrough()
         services.hands.apply(settings)
         var hands = services.hands.update(head: pose, arImage: services.tracker.cameraImage, interface: interface)
@@ -138,6 +160,14 @@ final class ExperienceSession {
         let input = services.controllers.read()
         if input.left.menu && !previousInput.left.menu { services.tracker.recenter() }
         let isSelecting = hasTapped || (input.isSelecting && !previousInput.isSelecting)
+        if let intro {
+            play(intro, elapsed: elapsed, isSkipping: isSelecting)
+            previousInput = input
+            hasTapped = false
+            pendingSwipe = 0
+            countFrame(elapsed)
+            return
+        }
 
         let pointers = makePointers(hands: hands, head: pose, input: input)
         let activated = select(pointers: pointers, rig: rig, isSelecting: isSelecting, elapsed: elapsed, settings: settings)
@@ -241,7 +271,7 @@ final class ExperienceSession {
     private func attachOverlays() {
         experience.rig.head.addChildNode(reticle)
         experience.rig.body.addChildNode(exitPanel.node)
-        (windows == nil ? experience.rig.body : handRig.body).addChildNode(models.root)
+        (workspace == nil ? experience.rig.body : handRig.body).addChildNode(models.root)
         placeExit()
     }
 

@@ -50,6 +50,8 @@ final class WindowSystem {
     var onExperience: (ExperienceKind) -> Void = { _ in }
     var onEnvironment: () -> Void = {}
     var onPassthrough: () -> Void = {}
+    /// Preferências mostradas na janela de Ajustes.
+    var store: SettingsStore?
 
     private let shortcuts: [AppShortcut]
     private var presses: [Pointer.Source: Press] = [:]
@@ -173,12 +175,12 @@ final class WindowSystem {
             return
         }
         let apps = shortcuts.map { shortcut in
-            PanelButton.make(title: shortcut.name, symbol: shortcut.symbolName, fontSize: 17, placement: .top) { [weak self] in
+            TileButton(title: shortcut.name, symbolName: shortcut.symbolName, tint: .named(shortcut.id)) { [weak self] in
                 if let kind = shortcut.experience { self?.onExperience(kind) } else if let url = shortcut.webURL { self?.open(url) }
             }
         }
         let places = ([.cilla, .gorilla, .runner, .space, .arena, .cinema, .pc, .hands, .home] as [ExperienceKind]).filter(\.isAvailable).map { kind in
-            PanelButton.make(title: kind.title, symbol: kind.symbolName, fontSize: 15, isGlass: true, placement: .top) { [weak self] in
+            TileButton(title: kind.title, symbolName: kind.symbolName, tint: .named(kind.rawValue)) { [weak self] in
                 self?.onExperience(kind)
             }
         }
@@ -191,18 +193,19 @@ final class WindowSystem {
     }
 
     private func openDock() {
-        func button(_ title: String, _ symbol: String, _ action: @escaping (WindowSystem) -> Void) -> UIButton {
-            PanelButton.make(title: title, symbol: symbol, fontSize: 16, isGlass: true, placement: .top) { [weak self] in
+        func button(_ title: String, _ symbol: String, _ tint: TileTint, _ action: @escaping (WindowSystem) -> Void) -> UIButton {
+            TileButton(title: title, symbolName: symbol, tint: tint, side: 48, fontSize: 13) { [weak self] in
                 if let self { action(self) }
             }
         }
         let buttons = [
-            button("Apps", "square.grid.2x2") { $0.toggleLauncher(yaw: $0.headYaw) },
-            button("Teclado", "keyboard") { $0.toggleKeyboard() },
-            button("Ambiente", "mountain.2.fill") { $0.onEnvironment() },
-            button("Real", "camera.viewfinder") { $0.onPassthrough() },
-            button("Centrar", "scope") { $0.onRecenter() },
-            button("Sair", "xmark") { $0.onExit() }
+            button("Apps", "square.grid.2x2.fill", TileTint(0x4FC3FF, 0x1668D8)) { $0.toggleLauncher(yaw: $0.headYaw) },
+            button("Teclado", "keyboard.fill", TileTint(0x9AA4B5, 0x525C70)) { $0.toggleKeyboard() },
+            button("Ambiente", "mountain.2.fill", TileTint(0xFFB25C, 0xD8503A)) { $0.onEnvironment() },
+            button("Real", "camera.viewfinder", TileTint(0x7FE08A, 0x1D9A74)) { $0.onPassthrough() },
+            button("Centrar", "scope", TileTint(0xC48BFF, 0x6C39DE)) { $0.onRecenter() },
+            button("Ajustes", "gearshape.fill", TileTint(0x7B869C, 0x394154)) { $0.toggleSettings() },
+            button("Sair", "xmark", TileTint(0xFF6B6B, 0xC42A3C)) { $0.onExit() }
         ]
         let panel = DockPanel(buttons: buttons)
         dock = panel
@@ -211,6 +214,26 @@ final class WindowSystem {
             kind: .dock, content: panel, contentSize: DockPanel.size,
             placement: WindowPlacement(yaw: 0, pitch: -0.47, distance: 1.2, width: 1.15), isMovable: false, isPinned: false, isGlass: true
         ))
+    }
+
+    /// Abre ou fecha os Ajustes, à frente de quem olha.
+    func toggleSettings(page: SettingsPanel.Page = .general) {
+        if let window = windows.first(where: { $0.kind == .settings }) {
+            close(window)
+            return
+        }
+        guard let store else { return }
+        if let launcher = windows.first(where: { $0.kind == .launcher }) { close(launcher) }
+        let panel = SettingsPanel(store: store, page: page) { [weak self] in self?.onExperience(.hands) }
+        let bar = TitleBar(title: "Ajustes") { [weak self] in
+            if let window = self?.windows.first(where: { $0.kind == .settings }) { self?.close(window) }
+        }
+        let window = SpatialWindow(
+            kind: .settings, content: panel, contentSize: SettingsPanel.size,
+            placement: WindowPlacement(yaw: headYaw, pitch: 0.05, distance: 1.5, width: 1.45, origin: headPosition), bar: bar
+        )
+        windows.append(window)
+        raise(window)
     }
 
     // MARK: Teclado

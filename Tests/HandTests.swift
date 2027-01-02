@@ -260,7 +260,7 @@ final class HandTests: XCTestCase {
         }
     }
 
-    /// O controle ocupa o lugar da mão: a empunhadura fica dentro da palma.
+    /// A mão segura o controle: a empunhadura encosta na palma rastreada.
     @MainActor
     func testControllerReplacesHand() throws {
         let models = ControllerModels()
@@ -273,7 +273,7 @@ final class HandTests: XCTestCase {
         XCTAssertFalse(right.isHidden)
         XCTAssertTrue(left.isHidden)
         let grip = right.simdConvertPosition(SIMD3(0, -0.032, 0.026), to: models.root)
-        XCTAssertLessThan(simd_distance(grip, pose.position), 0.03)
+        XCTAssertLessThan(simd_distance(grip, pose.position), 0.055)
         XCTAssertTrue(frame.input.isSelecting)
     }
 }

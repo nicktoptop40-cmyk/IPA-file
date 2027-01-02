@@ -38,7 +38,7 @@ final class PCExperience: Experience {
 
     init(context: ExperienceContext) {
         self.context = context
-        scene.rootNode.addChildNode(SceneAssets.model("HomeEnvironment"))
+        _ = EnvironmentStage.dress(scene, context.store.settings.environment)
         scene.rootNode.addChildNode(rig.body)
         rig.body.simdPosition = SIMD3(0, 1.6, 0)
         panel.node.simdPosition = SIMD3(0, 1.7, -2.4)

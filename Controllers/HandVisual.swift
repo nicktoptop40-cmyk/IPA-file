@@ -7,7 +7,7 @@ enum HandColor {
     }
 }
 
-/// Uma mão desenhada na cena, nos estilos silhueta ou esqueleto.
+/// Uma mão desenhada na cena: silhueta neon, esqueleto ou luva que segura o controle.
 ///
 /// A silhueta usa quatro passadas sobre a mesma malha:
 /// 1. só profundidade, para as partes sobrepostas não aparecerem umas através das outras;
@@ -25,6 +25,7 @@ final class HandVisual {
     private let materials: [Pass: SCNMaterial]
     private let nodes: [Pass: SCNNode]
     private var mesh = HandMesh()
+    private var skin: HandSkin?
     private var elements: [HandStyle: SCNGeometryElement] = [:]
     private var style: HandStyle?
     private let ring = SCNNode()
@@ -36,6 +37,8 @@ final class HandVisual {
 
     init(_ hand: Hand) {
         self.hand = hand
+        skin = HandSkin(hand)
+        assert(skin != nil, "hand.bin ausente ou inválido")
         var materials: [Pass: SCNMaterial] = [:]
         var nodes: [Pass: SCNNode] = [:]
         for (order, pass) in Pass.allCases.enumerated() {
@@ -61,7 +64,7 @@ final class HandVisual {
     }
 
     func update(_ tracked: TrackedHand, style: HandStyle, scale: Float, elapsed: Float) {
-        guard tracked.joints.count == HandJoint.allCases.count, style != .controllers else {
+        guard tracked.joints.count == HandJoint.allCases.count else {
             hide()
             return
         }
@@ -74,9 +77,14 @@ final class HandVisual {
         energy += (goal - energy) * (1 - exp(-18 * elapsed))
         paint()
 
-        let bones = style == .silhouette ? HandMesh.flesh : HandMesh.skeleton
-        mesh.rebuild(joints: tracked.joints, bones: bones, jointRadius: style == .silhouette ? nil : 0.0042, scale: scale)
-        show(style: style, boneCount: bones.count)
+        if style != .skeleton, skin != nil {
+            skin?.bend(to: tracked.joints)
+            show(style: style, positions: skin?.positions ?? [], normals: skin?.normals ?? []) { self.skin?.indices ?? [] }
+        } else {
+            let bones = style == .skeleton ? HandMesh.skeleton : HandMesh.flesh
+            mesh.rebuild(joints: tracked.joints, bones: bones, jointRadius: style == .skeleton ? 0.0042 : nil, scale: scale)
+            show(style: style, positions: mesh.positions, normals: mesh.normals) { HandMesh.indices(boneCount: bones.count) }
+        }
 
         let pinch = (tracked.joints[.thumbTip] + tracked.joints[.indexTip]) / 2
         if isPressed, !wasPressed {
@@ -89,24 +97,39 @@ final class HandVisual {
 
     // MARK: Malha
 
-    private func show(style: HandStyle, boneCount: Int) {
-        let element = elements[style] ?? SCNGeometryElement(
-            indices: HandMesh.indices(boneCount: boneCount), primitiveType: .triangles
-        )
+    private func show(style: HandStyle, positions: [SIMD3<Float>], normals: [SIMD3<Float>], indices: () -> [UInt16]) {
+        let element = elements[style] ?? SCNGeometryElement(indices: indices(), primitiveType: .triangles)
         elements[style] = element
-        let sources = [
-            SCNGeometrySource(vertices: mesh.positions.map { SCNVector3($0) }),
-            SCNGeometrySource(normals: mesh.normals.map { SCNVector3($0) })
-        ]
+        let sources = [Self.source(positions, .vertex), Self.source(normals, .normal)]
         for (pass, node) in nodes {
-            guard let material = materials[pass] else { continue }
+            node.isHidden = style == .controllers && pass != .fill
+            guard !node.isHidden, let material = materials[pass] else { continue }
             let geometry = SCNGeometry(sources: sources, elements: [element])
             geometry.materials = [material]
             node.geometry = geometry
         }
     }
 
+    /// Copia a memória de uma vez, sem converter ponto por ponto.
+    private static func source(_ values: [SIMD3<Float>], _ semantic: SCNGeometrySource.Semantic) -> SCNGeometrySource {
+        let stride = MemoryLayout<SIMD3<Float>>.stride
+        return SCNGeometrySource(
+            data: values.withUnsafeBytes { Data($0) }, semantic: semantic, vectorCount: values.count, usesFloatComponents: true,
+            componentsPerVector: 3, bytesPerComponent: 4, dataOffset: 0, dataStride: stride
+        )
+    }
+
     // MARK: Materiais
+
+    /// Luva fosca com um fio de luz na borda, na cor da mão.
+    private static let glove = """
+    #pragma arguments
+    float4 rimColor;
+    float rimPower;
+    #pragma body
+    float facing = saturate(dot(normalize(_surface.normal), normalize(_surface.view)));
+    _surface.emission.rgb += rimColor.rgb * pow(1.0 - facing, 3.5) * rimPower;
+    """
 
     /// Empurra cada ponto para fora pela normal. Metros.
     private static let inflate = """
@@ -144,6 +167,18 @@ final class HandVisual {
     private func apply(_ style: HandStyle) {
         self.style = style
         let isSolid = style == .silhouette
+        if style == .controllers, let material = materials[.fill] {
+            material.lightingModel = .physicallyBased
+            material.blendMode = .replace
+            material.writesToDepthBuffer = true
+            material.diffuse.contents = UIColor(red: 0.16, green: 0.17, blue: 0.2, alpha: 1)
+            material.roughness.contents = 0.62
+            material.metalness.contents = 0
+            material.shaderModifiers = [.surface: Self.glove]
+            material.setValue(Self.vector(HandColor.main(hand)), forKey: "rimColor")
+            material.setValue(NSNumber(value: 0.35), forKey: "rimPower")
+            return
+        }
         for (pass, material) in materials {
             material.lightingModel = .constant
             material.readsFromDepthBuffer = true
@@ -172,6 +207,10 @@ final class HandVisual {
     private func paint() {
         let base = HandColor.main(hand)
         let bright = Self.mix(base, .white, CGFloat(energy) * 0.75)
+        if style == .controllers {
+            materials[.fill]?.setValue(NSNumber(value: 0.35 + energy * 0.9), forKey: "rimPower")
+            return
+        }
         materials[.fill]?.diffuse.contents = style == .skeleton
             ? bright : Self.mix(UIColor(red: 0.03, green: 0.05, blue: 0.16, alpha: 1), base, 0.22 + CGFloat(energy) * 0.3)
         materials[.fill]?.setValue(Self.vector(bright), forKey: "rimColor")

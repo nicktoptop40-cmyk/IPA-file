@@ -13,14 +13,23 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
     private var lastExposureCheck: TimeInterval = 0
     private var halfTangent = SIMD2<Float>(0.7, 0.4)
 
+    /// Só na fila da câmera.
+    private let color: ColorTracker?
+
     // Protegidos por `lock`.
     private var detection: HandDetection?
+    private var motions: [Int: ColorMotion] = [:]
     private var image: CameraImage?
     private var isBusy = false
     private var interface = UIInterfaceOrientation.landscapeRight
 
-    var latest: HandDetection? { lock.withLock { detection } }
+    /// Última resposta do modelo e o quanto cada mão andou desde a foto dela, sempre do mesmo instante.
+    var latest: (detection: HandDetection, motions: [Int: ColorMotion])? { lock.withLock { detection.map { ($0, motions) } } }
     var latestImage: CameraImage? { lock.withLock { image } }
+
+    init(usesColor: Bool) {
+        color = usesColor ? ColorTracker() : nil
+    }
 
     func setInterface(_ value: UIInterfaceOrientation) {
         lock.withLock { interface = value }
@@ -31,8 +40,7 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         await withCheckedContinuation { continuation in
             queue.async {
                 let service = HandLandmarkerService(configuration: .init(savesPower: savesPower)) { [weak self] value in
-                    guard let self else { return }
-                    self.lock.withLock { self.detection = value }
+                    self?.receive(value)
                 }
                 if service.start() { self.service = service }
                 continuation.resume(returning: self.service?.backend)
@@ -79,10 +87,15 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         session.addOutput(output)
 
         // O menor formato que serve: o modelo reduz a imagem de qualquer jeito.
-        let usable = device.formats.filter { format in
-            let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
-            return size.width >= minimumWidth && format.videoSupportedFrameRateRanges.contains { $0.maxFrameRate >= framesPerSecond }
+        func formats(at rate: Double) -> [AVCaptureDevice.Format] {
+            device.formats.filter { format in
+                let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+                return size.width >= minimumWidth && format.videoSupportedFrameRateRanges.contains { $0.maxFrameRate >= rate }
+            }
         }
+        // Nem toda ultra-angular chega a 60 fotos por segundo.
+        let framesPerSecond = formats(at: framesPerSecond).isEmpty ? min(framesPerSecond, 30) : framesPerSecond
+        let usable = formats(at: framesPerSecond)
         let smallest = usable.min {
             let first = CMVideoFormatDescriptionGetDimensions($0.formatDescription)
             let second = CMVideoFormatDescriptionGetDimensions($1.formatDescription)
@@ -157,5 +170,29 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
             return self.interface
         }
         service?.submit(value, interface: interface)
+        guard let color, service != nil, let grid = ImageGrid(value.buffer, time: value.time) else { return }
+        color.track(grid)
+        let found = color.motions
+        lock.withLock { motions = found }
+    }
+
+    /// A resposta do modelo vira o novo ponto de partida do rastreamento por cor.
+    private func receive(_ value: HandDetection) {
+        guard let color else {
+            lock.withLock { detection = value }
+            return
+        }
+        queue.async {
+            var value = value
+            let points = value.hands.map { hand in
+                hand.image.map { HandLandmarkerService.imagePoint($0, halfTangent: value.halfTangent, interface: value.interface) }
+            }
+            for (index, blob) in color.anchor(points, time: value.time).enumerated() { value.hands[index].blob = blob }
+            let found = color.motions
+            self.lock.withLock {
+                self.detection = value
+                self.motions = found
+            }
+        }
     }
 }

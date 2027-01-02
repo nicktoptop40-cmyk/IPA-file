@@ -15,9 +15,9 @@ struct VRModeView: View {
             .padding(.horizontal, 20)
 
             VStack(alignment: .leading, spacing: 14) {
-                PrimaryButton(title: "Entrar em VR", symbolName: "eyeglasses") { router.launch(.home, stereo: true) }
+                PrimaryButton(title: "Entrar em VR", symbolName: "eyeglasses") { router.launch(.apps, stereo: true) }
                 HStack(spacing: 10) {
-                    SecondaryButton(title: "Apps", symbolName: "macwindow") { router.launch(.apps, stereo: true) }
+                    SecondaryButton(title: "Central", symbolName: "circle.hexagongrid") { router.launch(.home, stereo: true) }
                     SecondaryButton(title: "Calibrar", symbolName: "circle.grid.cross") { router.launch(.lens, stereo: true) }
                 }
                 Text(store.settings.headset.cameraNote)

@@ -15,6 +15,7 @@ final class AppsExperience: Experience {
     init(context: ExperienceContext) {
         self.context = context
         windows = WindowSystem(shortcuts: context.library.shortcuts, initialURL: context.initialURL)
+        windows.store = context.store
         stage?.apply(context.store.settings.environment)
         scene.rootNode.addChildNode(rig.body)
         rig.body.simdPosition = SIMD3(0, 1.6, 0)
@@ -23,6 +24,9 @@ final class AppsExperience: Experience {
         windows.onExperience = { [weak self] in self?.nextKind = $0 }
         windows.onEnvironment = { [weak self] in self?.changeEnvironment() }
         windows.onPassthrough = { [weak self] in self?.togglePassthrough() }
+        #if DEBUG
+        if let page = LaunchOptions.settingsPage.flatMap(SettingsPanel.Page.init(rawValue:)) { windows.toggleSettings(page: page) }
+        #endif
     }
 
     func update(_ frame: FrameContext) {
@@ -45,7 +49,7 @@ final class AppsExperience: Experience {
 
     private func togglePassthrough() {
         let isOn = context.store.settings.environment == .passthrough
-        context.store.settings.environment = isOn ? .neonWhite : .passthrough
+        context.store.settings.environment = isOn ? .oasis : .passthrough
     }
 
     private func showStatus(elapsed: Float) {

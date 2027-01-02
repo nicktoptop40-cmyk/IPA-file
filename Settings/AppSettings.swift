@@ -23,7 +23,7 @@ enum TrackingMode: String, Codable, CaseIterable, Identifiable {
 
 /// Como as mãos aparecem na cena.
 enum HandStyle: String, Codable, CaseIterable, Identifiable {
-    case silhouette, skeleton, controllers
+    case controllers, silhouette, skeleton
 
     var id: Self { self }
 
@@ -31,19 +31,22 @@ enum HandStyle: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .silhouette: "Silhueta"
         case .skeleton: "Esqueleto"
-        case .controllers: "Controles"
+        case .controllers: "Com controles"
         }
     }
 }
 
 /// O que envolve o usuário na Central VR e nos Apps.
 enum EnvironmentKind: String, Codable, CaseIterable, Identifiable {
-    case neonWhite, night, aurora, sunset, space, photo, passthrough
+    case oasis, chalet, station, neonWhite, night, aurora, sunset, space, photo, passthrough
 
     var id: Self { self }
 
     var label: String {
         switch self {
+        case .oasis: "Oásis"
+        case .chalet: "Chalé na neve"
+        case .station: "Estação orbital"
         case .neonWhite: "Neon White"
         case .night: "Noite"
         case .aurora: "Aurora"
@@ -105,7 +108,9 @@ struct AppSettings: Codable, Equatable {
     var driftCorrection = true
 
     var handTracking = true
-    var handStyle = HandStyle.silhouette
+    var handStyle = HandStyle.controllers
+    /// A cor da mão mede o movimento entre as respostas do MediaPipe.
+    var colorTracking = true
     /// Firmeza do filtro One Euro: 0 responde mais rápido, 1 treme menos.
     var handSmoothing = 0.5
     /// Tamanho da mão em relação à média do modelo.
@@ -113,7 +118,11 @@ struct AppSettings: Codable, Equatable {
     var handPowerSaving = true
     var handCalibration = HandCalibration.standard
     var hasCalibratedHands = false
-    var environment = EnvironmentKind.neonWhite
+    var environment = EnvironmentKind.oasis
+    /// Abertura ao entrar no Modo VR.
+    var showsIntro = true
+    /// Aumenta quando o app ganha cenários e mãos novos, para quem já usava também recebê-los uma vez.
+    var sceneryVersion = AppSettings.currentScenery
     var showsTouchControls = true
     var gazeDwell = 1.5
     var soundEnabled = true
@@ -125,6 +134,8 @@ struct AppSettings: Codable, Equatable {
     /// Endereço ou nome do PC com o driver do SteamVR, e o código dele.
     var pcHost = ""
     var pcCode = ""
+
+    static let currentScenery = 1
 
     init() {}
 
@@ -149,13 +160,15 @@ struct AppSettings: Codable, Equatable {
         smoothing = number(.smoothing, default: 0.25, in: 0...1)
         driftCorrection = read(.driftCorrection, default: true)
         handTracking = read(.handTracking, default: true)
-        handStyle = read(.handStyle, default: .silhouette)
+        handStyle = read(.handStyle, default: .controllers)
+        colorTracking = read(.colorTracking, default: true)
+        showsIntro = read(.showsIntro, default: true)
         handSmoothing = number(.handSmoothing, default: 0.5, in: 0...1)
         handScale = number(.handScale, default: 1, in: 0.75...1.25)
         handPowerSaving = read(.handPowerSaving, default: true)
         handCalibration = read(.handCalibration, default: .standard)
         hasCalibratedHands = read(.hasCalibratedHands, default: false)
-        environment = read(.environment, default: .neonWhite)
+        environment = read(.environment, default: .oasis)
         headset = read(.headset, default: .vrBox)
         showsTouchControls = read(.showsTouchControls, default: true)
         gazeDwell = number(.gazeDwell, default: 1.5, in: 0.6...3)
@@ -166,5 +179,10 @@ struct AppSettings: Codable, Equatable {
         spatialBar = read(.spatialBar, default: .standard)
         pcHost = read(.pcHost, default: "")
         pcCode = read(.pcCode, default: "")
+        // Só troca o que a pessoa nunca mudou.
+        if read(.sceneryVersion, default: 0) < Self.currentScenery {
+            if environment == .neonWhite { environment = .oasis }
+            if handStyle == .silhouette { handStyle = .controllers }
+        }
     }
 }

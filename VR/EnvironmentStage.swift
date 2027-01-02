@@ -1,11 +1,13 @@
 import SceneKit
 import UIKit
 
-/// O que envolve o usuário: sala do Blender, panorama 360° ou a câmera real. Troca sem recarregar a cena.
+/// O que envolve o usuário: cenário do Blender, panorama 360° ou a câmera real. Troca sem recarregar a cena.
 @MainActor
 final class EnvironmentStage {
     private let scene: SCNScene
     private var model: SCNNode?
+    private var air: SCNNode?
+    private var time: Float = 0
     private(set) var kind: EnvironmentKind?
 
     init(scene: SCNScene) {
@@ -17,21 +19,40 @@ final class EnvironmentStage {
     func apply(_ value: EnvironmentKind) {
         guard value != kind else { return }
         kind = value
-        model?.removeFromParentNode()
+        for node in [model, air] { node?.removeFromParentNode() }
         model = nil
-        switch value {
-        case .neonWhite, .night: add("HomeEnvironment")
-        case .space, .aurora, .sunset, .photo, .passthrough: break
+        air = nil
+        if let node = ScenicEnvironment.node(value) {
+            let small = ScenicEnvironment.small(value)
+            scene.background.contents = small ?? UIColor.black
+            // Os objetos da cena recebem a luz do próprio lugar.
+            scene.lightingEnvironment.contents = small
+            scene.lightingEnvironment.intensity = 1.6
+            model = node
+            air = ScenicEnvironment.air(value)
+        } else {
+            assert(ScenicEnvironment.file(value) == nil, "Cenário ausente: \(value.rawValue)")
+            if value == .neonWhite || value == .night { model = SceneAssets.model("HomeEnvironment") }
+            // Sem fundo, o que não é desenhado fica transparente e deixa ver a câmera.
+            scene.background.contents = value == .passthrough ? nil : Panorama.image(value)
+            scene.lightingEnvironment.contents = Panorama.image(.neonWhite)
+            scene.lightingEnvironment.intensity = value == .neonWhite || value == .passthrough ? 1 : 0.5
         }
-        // Sem fundo, o que não é desenhado fica transparente e deixa ver a câmera.
-        scene.background.contents = value == .passthrough ? nil : Panorama.image(value)
-        scene.lightingEnvironment.intensity = value == .neonWhite || value == .passthrough ? 1 : 0.5
+        for node in [model, air].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
     }
 
-    private func add(_ name: String) {
-        let node = SceneAssets.model(name)
-        scene.rootNode.addChildNode(node)
-        model = node
+    /// Move a aurora, o fogo e a água.
+    func advance(elapsed: Float) {
+        guard let kind, ScenicEnvironment.file(kind) != nil else { return }
+        time = (time + elapsed).truncatingRemainder(dividingBy: 3600)
+        ScenicEnvironment.advance(model, time: time)
+    }
+
+    /// Veste uma cena com o cenário escolhido. Com a câmera real escolhida, vale o primeiro da lista.
+    static func dress(_ scene: SCNScene, _ kind: EnvironmentKind) -> EnvironmentStage {
+        let stage = EnvironmentStage(scene: scene)
+        stage.apply(kind == .passthrough ? .oasis : kind)
+        return stage
     }
 
     /// Próximo ambiente do botão de troca rápida. A foto só entra quando existe.
@@ -89,7 +110,7 @@ enum Panorama {
 
     private static func sky(_ kind: EnvironmentKind) -> [(UIColor, CGFloat)] {
         switch kind {
-        case .neonWhite, .passthrough, .photo:
+        case .neonWhite, .passthrough, .photo, .oasis, .chalet, .station:
             [(color(0.62, 0.78, 1), 0), (color(0.95, 0.97, 1), 0.52), (color(0.72, 0.66, 0.98), 1)]
         case .night:
             [(color(0.04, 0.04, 0.16), 0), (color(0.27, 0.18, 0.55), 0.52), (color(0.05, 0.05, 0.15), 1)]

@@ -17,6 +17,9 @@ struct HandDetection {
     var hands: [HandLandmarks]
     /// Tempo entre entregar a imagem e receber os pontos, em segundos.
     var latency: TimeInterval
+    /// Abertura e orientação da foto, para voltar dos ângulos aos pontos da imagem.
+    var halfTangent = SIMD2<Float>(1, 1)
+    var interface = UIInterfaceOrientation.landscapeRight
 }
 
 /// MediaPipe Hand Landmarker em modo LIVE_STREAM.
@@ -153,7 +156,10 @@ final class HandLandmarkerService: @unchecked Sendable {
         case .success(let value):
             let hands = Self.landmarks(value, halfTangent: request.image.halfTangent, interface: request.interface)
             if !hands.isEmpty { lock.withLock { lastHandTime = now } }
-            onDetection(HandDetection(time: request.image.time, hands: hands, latency: now - request.start))
+            onDetection(HandDetection(
+                time: request.image.time, hands: hands, latency: now - request.start,
+                halfTangent: request.image.halfTangent, interface: request.interface
+            ))
         }
     }
 
@@ -180,6 +186,23 @@ final class HandLandmarkerService: @unchecked Sendable {
                 image: image, world: world, label: side.categoryName == "Left" ? .left : .right, score: side.score
             )
         }
+    }
+
+    /// Caminho de volta: do ângulo para o ponto da foto, de 0 a 1 com Y para baixo.
+    static func imagePoint(_ tangent: SIMD2<Float>, halfTangent: SIMD2<Float>, interface: UIInterfaceOrientation) -> SIMD2<Float> {
+        let sensor: SIMD2<Float> = switch interface {
+        case .landscapeLeft: -tangent
+        case .portrait: SIMD2(-tangent.y, tangent.x)
+        case .portraitUpsideDown: SIMD2(tangent.y, -tangent.x)
+        default: tangent
+        }
+        let point = sensor / halfTangent
+        return SIMD2((point.x + 1) / 2, (1 - point.y) / 2)
+    }
+
+    /// Deslocamento na foto, como fração dela, em ângulo na orientação da tela.
+    static func tangentShift(_ shift: SIMD2<Float>, halfTangent: SIMD2<Float>, interface: UIInterfaceOrientation) -> SIMD2<Float> {
+        turn(SIMD2(shift.x * 2, -shift.y * 2) * halfTangent, interface)
     }
 
     /// O modelo acerta em qualquer rotação. Girar só os pontos sai de graça; girar a imagem custaria GPU.

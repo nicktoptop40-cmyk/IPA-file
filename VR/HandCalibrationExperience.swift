@@ -53,7 +53,7 @@ final class HandCalibrationExperience: Experience {
     private static let skipTarget = "maos.pular"
 
     let scene = SkyStyle.white.makeScene()
-    let rig = ViewerRig(farPlane: 60)
+    let rig = ViewerRig(farPlane: 160)
     private(set) var nextKind: ExperienceKind?
     private let context: ExperienceContext
     private var flow = HandCalibrationFlow()
@@ -65,7 +65,7 @@ final class HandCalibrationExperience: Experience {
 
     init(context: ExperienceContext) {
         self.context = context
-        scene.rootNode.addChildNode(SceneAssets.model("HomeEnvironment"))
+        _ = EnvironmentStage.dress(scene, context.store.settings.environment)
         scene.rootNode.addChildNode(rig.body)
         rig.body.simdPosition = SIMD3(0, 1.6, 0)
         title.node.simdPosition = SIMD3(0, 1.95, -2.2)

@@ -26,6 +26,8 @@ struct HandLandmarks {
     /// Lado indicado pelo modelo e a certeza dele.
     var label: Hand
     var score: Float
+    /// Número da mão no rastreamento por cor. -1 quando ele não a acompanha.
+    var blob = -1
 }
 
 /// Posição do centro da palma e giro da mão.

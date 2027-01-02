@@ -124,7 +124,12 @@ struct ExperienceView: View {
         let calibrates = launch.isStereo && launch.kind != .lens && launch.kind != .hands && store.settings.handTracking
             && !store.settings.hasCalibratedHands && AVCaptureDevice.default(for: .video) != nil
         if calibrates { context.afterCalibration = launch.kind }
-        session = ExperienceSession(kind: calibrates ? .hands : launch.kind, isStereo: launch.isStereo, context: context)
+        // A abertura toca nas áreas do sistema. Jogos começam direto.
+        let isSystem = launch.kind == .apps || launch.kind == .home
+        session = ExperienceSession(
+            kind: calibrates ? .hands : launch.kind, isStereo: launch.isStereo, context: context,
+            showsIntro: launch.isStereo && isSystem && store.settings.showsIntro
+        )
         if !calibrates, launch.kind.category != nil { library.recordGame(launch.kind) }
         session?.startTracking()
         UIApplication.shared.isIdleTimerDisabled = true

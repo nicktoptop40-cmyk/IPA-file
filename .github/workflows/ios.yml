@@ -183,6 +183,12 @@ jobs:
           for estilo in silhouette skeleton controllers; do capturar "maos-$estilo" -experiencia apps -maos YES -estilo "$estilo"; done
           capturar vr-maos -experiencia apps -estereo YES -maos YES -ambiente aurora
           for ambiente in night aurora sunset space; do capturar "ambiente-$ambiente" -experiencia home -maos YES -ambiente "$ambiente"; done
+          for cenario in oasis chalet station; do
+            capturar "cenario-$cenario" -experiencia apps -maos YES -ambiente "$cenario"
+            capturar "vr-$cenario" -experiencia apps -estereo YES -maos YES -ambiente "$cenario"
+          done
+          for pagina in general hands scenery; do capturar "ajustes-$pagina" -experiencia apps -maos YES -ajustes "$pagina"; done
+          for instante in 2.6 4.1 4.5; do capturar "abertura-$instante" -experiencia apps -estereo YES -abertura "$instante"; done
           capturar vr-calibrar-maos -experiencia hands -estereo YES -maos YES
           capturar vr-gorila-sala -experiencia gorilla -estereo YES
           ESPERA=25 capturar vr-gorila -experiencia gorilla -estereo YES -mapa canyon

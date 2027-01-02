@@ -1,7 +1,7 @@
 import SceneKit
 
-/// As mãos do usuário dentro de uma cena: silhueta, esqueleto ou os controles 3D, com peças que seguem os comandos.
-/// No estilo Controles eles ocupam o lugar das mãos. Sem ele, ficam em uma pose de repouso.
+/// As mãos do usuário dentro de uma cena: silhueta, esqueleto ou mãos de luva que seguram os controles 3D.
+/// Com controles, os dedos envolvem o cabo e acompanham cada peça. Sem mãos à vista, ficam em repouso.
 @MainActor
 final class ControllerModels {
     private struct MovingPart {
@@ -12,9 +12,7 @@ final class ControllerModels {
         var orientation: simd_quatf
     }
 
-    /// Centro da empunhadura no modelo e giro que alinha o cabo à palma fechada.
-    private static let gripCenter = SIMD3<Float>(0, -0.032, 0.026)
-    private static let gripTilt = simd_quatf(angle: 0.65, axis: SIMD3(1, 0, 0))
+    private var thumbs: [Hand: SIMD3<Float>] = [:]
 
     let root = SCNNode()
     private var holders: [Hand: SCNNode] = [:]
@@ -57,20 +55,20 @@ final class ControllerModels {
                 place(ray: rays[hand], pointer: pointers.first { $0.source == .hand(hand) })
                 continue
             }
-            visuals[hand]?.hide()
-            if let tracked = hands[hand] {
-                let turn = tracked.pose.orientation * Self.gripTilt
-                let palm = tracked.pose.orientation.act(SIMD3(-hand.side * 0.022, 0, 0))
+            if let tracked = hands[hand], let palm = GripPose.palms[hand] {
+                // A palma desenhada cai sobre a palma de verdade, e o controle vai junto com ela.
+                let turn = tracked.pose.orientation * palm.orientation.inverse
                 holder.isHidden = false
                 holder.simdScale = SIMD3(repeating: 1)
                 holder.simdOrientation = turn
-                holder.simdPosition = tracked.pose.position + palm - turn.act(Self.gripCenter)
+                holder.simdPosition = tracked.pose.position - turn.act(palm.position)
             } else {
                 holder.isHidden = !showsResting
                 holder.simdScale = SIMD3(repeating: 1.35)
                 holder.simdEulerAngles = SIMD3(0.75, hand.side * 0.16, 0)
                 holder.simdPosition = SIMD3(hand.side * 0.19, -0.24, -0.62)
             }
+            hold(hand, holder: holder, tracked: hands[hand], input: hand == .left ? input.left : input.right, elapsed: elapsed)
             place(ray: rays[hand], pointer: pointers.first { $0.source == .hand(hand) })
         }
         for moving in parts {
@@ -81,6 +79,30 @@ final class ControllerModels {
             moving.node.simdPosition = moving.position + offset.translation
             moving.node.simdOrientation = moving.orientation * offset.rotation
         }
+    }
+
+    /// Fecha a mão de luva em volta do controle.
+    private func hold(_ hand: Hand, holder: SCNNode, tracked: TrackedHand?, input: HandInput, elapsed: Float) {
+        guard !holder.isHidden else {
+            visuals[hand]?.hide()
+            return
+        }
+        var input = input
+        input.trigger = max(input.trigger, tracked?.pinchStrength ?? 0)
+        // O modelo esquerdo é espelhado: para o polegar, esquerda e direita trocam.
+        input.stick.x *= hand.side
+        let goal = GripPose.thumb(input)
+        var thumb = thumbs[hand] ?? goal
+        thumb += (goal - thumb) * (1 - exp(-22 * elapsed))
+        thumbs[hand] = thumb
+        let joints = GripPose.joints(hand, input: input, thumb: thumb).map {
+            holder.simdPosition + holder.simdOrientation.act($0 * holder.simdScale)
+        }
+        guard let pose = HandPose(joints: joints) else { return }
+        var shown = tracked ?? TrackedHand(pose: pose)
+        shown.pose = pose
+        shown.joints = joints
+        visuals[hand]?.update(shown, style: .controllers, scale: 1, elapsed: elapsed)
     }
 
     private func place(ray: SCNNode?, pointer: Pointer?) {

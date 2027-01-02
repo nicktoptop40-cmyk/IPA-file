@@ -38,10 +38,13 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 ValueSlider(title: "Estabilidade", value: $store.settings.handSmoothing, range: 0...1, format: ValueFormat.percent)
                 ValueSlider(title: "Tamanho da mão", value: $store.settings.handScale, range: 0.75...1.25, format: ValueFormat.percent)
+                Toggle("Reforço por cor", isOn: $store.settings.colorTracking)
+                SettingsNote("Aprende a cor da sua mão e mede o movimento em cada foto da câmera, entre as respostas do MediaPipe.")
                 Toggle("Economizar bateria sem mãos à vista", isOn: $store.settings.handPowerSaving)
                 SecondaryButton(title: "Calibrar mãos", symbolName: "hand.raised.fill") { router.launch(.hands, stereo: true) }
             }
             SettingsGroup("Ambiente") {
+                Toggle("Abertura ao entrar no Modo VR", isOn: $store.settings.showsIntro)
                 Picker("Ambiente da Central e dos Apps", selection: $store.settings.environment) {
                     ForEach(EnvironmentKind.allCases.filter { $0 != .photo || hasPhoto }) { kind in
                         Text(kind.label).tag(kind)
