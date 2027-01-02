@@ -30,10 +30,19 @@ jobs:
       - name: Gerar projeto Xcode
         run: |
           mkdir -p build
-          brew install xcodegen
+          # Estes downloads às vezes param sem erro. O alarme encerra e a próxima tentativa recomeça.
+          tentar() {
+            local limite=$1; shift
+            for vez in 1 2 3; do
+              echo "$(date +%T) tentativa $vez: $*"
+              perl -e 'alarm shift; exec @ARGV' "$limite" "$@" && return 0
+            done
+            return 1
+          }
+          HOMEBREW_NO_AUTO_UPDATE=1 tentar 300 brew install xcodegen
           xcodegen generate
           # No Xcode 26 o compilador de shaders é baixado à parte.
-          xcrun metal --version > /dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+          perl -e 'alarm 60; exec @ARGV' xcrun metal --version > /dev/null 2>&1 || tentar 480 xcodebuild -downloadComponent MetalToolchain
 
       - name: Compilar para iPhone (sem assinatura)
         run: |
