@@ -1,0 +1,1282 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild build -project VRBoxOS.xcodeproj -scheme VRBoxOS -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+Fetching from https://github.com/google-ai-edge/mediapipe (cached)
+
+Creating working copy of package ‘mediapipe’
+
+Checking out 1.5.0 of package ‘mediapipe’
+
+
+Resolved source packages:
+  MediaPipeTasks: https://github.com/google-ai-edge/mediapipe @ 1.5.0
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (4 targets)
+    Target 'VRBoxOS' in project 'VRBoxOS'
+        ➜ Explicit dependency on target 'MediaPipeTasksVision' in project 'MediaPipeTasks'
+    Target 'MediaPipeTasksVision' in project 'MediaPipeTasks'
+        ➜ Explicit dependency on target 'MediaPipeTasksLinker' in project 'MediaPipeTasks'
+        ➜ Explicit dependency on target 'MediaPipeTasks_MediaPipeTasksLinker' in project 'MediaPipeTasks'
+    Target 'MediaPipeTasksLinker' in project 'MediaPipeTasks'
+        ➜ Explicit dependency on target 'MediaPipeTasks_MediaPipeTasksLinker' in project 'MediaPipeTasks'
+    Target 'MediaPipeTasks_MediaPipeTasksLinker' in project 'MediaPipeTasks' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/IPA-file/IPA-file/Assets/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: b427b038ff5eb328571c6511b0265047
+Build description path: /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/XCBuildData/b427b038ff5eb328571c6511b0265047.xcbuilddata
+CreateBuildDirectory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-create-build-directory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products
+
+CreateBuildDirectory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-create-build-directory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-create-build-directory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS-69365f66efddc35a02cbaaa179e62670-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS-69365f66efddc35a02cbaaa179e62670-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-create-build-directory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+ProcessXCFramework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksVision/MediaPipeTasksVision.xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksVision.framework ios simulator
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-process-xcframework --xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksVision/MediaPipeTasksVision.xcframework --platform ios --environment simulator --target-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator
+
+ProcessXCFramework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksRuntime/MediaPipeTasksRuntime.xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksRuntime.framework ios simulator
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-process-xcframework --xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksRuntime/MediaPipeTasksRuntime.xcframework --platform ios --environment simulator --target-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator
+
+ProcessXCFramework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGraphRuntime/MediaPipeTasksGraphRuntime.xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksGraphRuntime.framework ios simulator
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-process-xcframework --xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGraphRuntime/MediaPipeTasksGraphRuntime.xcframework --platform ios --environment simulator --target-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator
+
+ProcessXCFramework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGpuRuntime/MediaPipeTasksGpuRuntime.xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksGpuRuntime.framework ios simulator
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-process-xcframework --xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGpuRuntime/MediaPipeTasksGpuRuntime.xcframework --platform ios --environment simulator --target-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator
+
+ProcessXCFramework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksCommonBinary/MediaPipeTasksCommon.xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksCommon.framework ios simulator
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-process-xcframework --xcframework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksCommonBinary/MediaPipeTasksCommon.xcframework --platform ios --environment simulator --target-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-create-build-directory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks
+
+CreateBuildDirectory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-create-build-directory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-create-build-directory /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/empty-MediaPipeTasks_MediaPipeTasksLinker.plist (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/empty-MediaPipeTasks_MediaPipeTasksLinker.plist
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/MediaPipeTasks_MediaPipeTasksLinker.DependencyStaticMetadataFileList (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/MediaPipeTasks_MediaPipeTasksLinker.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/MediaPipeTasks_MediaPipeTasksLinker.DependencyMetadataFileList (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/MediaPipeTasks_MediaPipeTasksLinker.DependencyMetadataFileList
+
+MkDir /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    /bin/mkdir -p /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_const_extract_protocols.json (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftFileList (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftConstValuesFileList (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.LinkFileList (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-OutputFileMap.json (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.modulemap (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.modulemap
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.DependencyStaticMetadataFileList (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.DependencyMetadataFileList (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources/resource_bundle_accessor.swift (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources/resource_bundle_accessor.swift
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/MediaPipeTasksLinker.modulemap /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.modulemap (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.modulemap /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator
+
+ProcessInfoPlistFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle/Info.plist /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/empty-MediaPipeTasks_MediaPipeTasksLinker.plist (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-infoPlistUtility /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.build/empty-MediaPipeTasks_MediaPipeTasksLinker.plist -producttype com.apple.product-type.bundle -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle/Info.plist
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle/PrivacyInfo.xcprivacy /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe/Sources/MediaPipeTasksCommon/PrivacyInfo.xcprivacy (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe/Sources/MediaPipeTasksCommon/PrivacyInfo.xcprivacy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.hmap (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.hmap
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.DependencyStaticMetadataFileList (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.DependencyMetadataFileList (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-project-headers.hmap (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-own-target-headers.hmap (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-generated-files.hmap (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-all-target-headers.hmap (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-all-non-framework-target-headers.hmap (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-DebugDylibPath-normal-arm64.txt (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-DebugDylibInstallName-normal-arm64.txt (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_const_extract_protocols.json (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftFileList (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftConstValuesFileList (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.LinkFileList (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-OutputFileMap.json (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    write-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-OutputFileMap.json
+
+MkDir /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /bin/mkdir -p /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks
+
+MkDir /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /bin/mkdir -p /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+RegisterExecutionPolicyException /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-RegisterExecutionPolicyException /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle
+
+Touch /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle (in target 'MediaPipeTasks_MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    /usr/bin/touch -c /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle
+
+SwiftDriver MediaPipeTasksLinker normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MediaPipeTasksLinker -Onone @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/IPA-file/IPA-file/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftmodule -user-module-version 1.5.0 -validate-clang-modules-once -clang-build-session-file /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Session.modulevalidation -package-name mediapipe -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_const_extract_protocols.json -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-Swift.h -working-directory /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_SwiftConcurrencyShims-ESDX7HE4MTD75GXVA8SWIV2AA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ptrauth-C49F6II34OK0E3T94CX6PJIBA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/SwiftShims-2G3V8VW5JOWPKTMG8VLZPN3DS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_AvailabilityInternal-CZ1LT24CPKJAF3M7YNP155OMH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stdbool-6FXCAKDMU9BGKHNGPAJ6ZJTW9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_float-CFP4SH5RL8PMSYX8QNLQHJNUN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ptrcheck-EP5J7NK7GSGQGMR7WJJFH6GJQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stddef-1FYM2J3G84JT71C96R1N0LAI3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stdarg-5TTVKY5MH63JC2S91LGQCN8LI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_DarwinFoundation1-YWYYU8UVWFL8JSYRU3A712KO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_limits-CAOPBSPHY479X03EXKCXW4B1U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_DarwinFoundation2-2N9F902EUL115YVRJUPXSWICE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/sys_types-44VYM8GX42CITY7GS683B2PYH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stdint-1J01UHYL7ZXFFOKWGBO9R36CP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_DarwinFoundation3-CQ9V49C9VDN7V3TK7Q4MVPW5V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_inttypes-2IJZP8H3DZK7KOZW21A8SHLHZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Darwin-6FC91ZRUPCGFJ3DT3DYKRBH4Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ObjectiveC-ETZU16FG54HNW68KGVAIF9WJQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/os_object-EKSBPW7R6A5RIVMCS00LWH66N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/os_workgroup-9Q79MWY4XWG7R3LF1OBZEW6TJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Dispatch-3GURFWI9GPPZWY95Q09XN65AL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/XPC-9BQT2EE6O6G4ENGW3XSSABDK1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreFoundation-4RMFZ4DAF0MAHG1SKK39IH2EH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Security-AXMRZJ18DLUJ0L6G258RXKT4U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CFNetwork-EINIXFEDRMN7QEVHJY2ZJGTO4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Foundation-7BCM1NZKKJ2CG61CCQYCZD331.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ MediaPipeTasksLinker (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+
+EmitSwiftModule normal arm64 (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ resource_bundle_accessor.swift /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources/resource_bundle_accessor.swift (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources/resource_bundle_accessor.swift (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ MediaPipeTasksCommon.swift /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe/Sources/MediaPipeTasksCommon/MediaPipeTasksCommon.swift (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe/Sources/MediaPipeTasksCommon/MediaPipeTasksCommon.swift (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for MediaPipeTasksLinker (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+
+SwiftDriver\ Compilation\ Requirements MediaPipeTasksLinker normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MediaPipeTasksLinker -Onone @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/IPA-file/IPA-file/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftmodule -user-module-version 1.5.0 -validate-clang-modules-once -clang-build-session-file /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Session.modulevalidation -package-name mediapipe -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_const_extract_protocols.json -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-Swift.h -working-directory /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/MediaPipeTasksLinker-Swift.h /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-Swift.h (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-Swift.h -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/MediaPipeTasksLinker-Swift.h
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftmodule (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftmodule /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftdoc (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftdoc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.abi.json (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.abi.json /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftsourceinfo (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftsourceinfo /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+MkDir /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/unthinned (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /bin/mkdir -p /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/thinned (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /bin/mkdir -p /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/IPA-file/IPA-file/Assets/Assets.xcassets (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/IPA-file/IPA-file/Assets/Assets.xcassets --compile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator --bundle-identifier com.vrboxos.neonwhite --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileMetalFile /Users/runner/work/IPA-file/IPA-file/VR/Lens.metal (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.8Xs6tX/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-ios17.0-simulator -gline-tables-only -frecord-sources -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/include -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Metal/Lens.dia -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Metal/Lens.air -index-store-path /Users/runner/work/IPA-file/IPA-file/build/sim/Index.noindex/DataStore -MMD -MT dependencies -MF /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Metal/Lens.dat /Users/runner/work/IPA-file/IPA-file/VR/Lens.metal
+
+CompileAssetCatalogVariant thinned /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app /Users/runner/work/IPA-file/IPA-file/Assets/Assets.xcassets (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/IPA-file/IPA-file/Assets/Assets.xcassets --compile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone18,1 --filter-for-device-os-version 26.5 --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriverJobDiscovery normal arm64 Compiling MediaPipeTasksCommon.swift (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+
+SwiftDriverJobDiscovery normal arm64 Compiling resource_bundle_accessor.swift (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+
+SwiftDriver\ Compilation MediaPipeTasksLinker normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MediaPipeTasksLinker -Onone @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/IPA-file/IPA-file/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftmodule -user-module-version 1.5.0 -validate-clang-modules-once -clang-build-session-file /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Session.modulevalidation -package-name mediapipe -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_const_extract_protocols.json -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-Swift.h -working-directory /Users/runner/work/IPA-file/IPA-file/VRBoxOS.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver VRBoxOS normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VRBoxOS -Onone @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/IPA-file/IPA-file/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-generated-files.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-own-target-headers.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS-69365f66efddc35a02cbaaa179e62670-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-project-headers.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-Swift.h -working-directory /Users/runner/work/IPA-file/IPA-file -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.o normal (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios15.0-simulator -r -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -w -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_lto.o -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftmodule @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-linker-args.resp -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.o
+
+MetalLink /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/default.metallib (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.8Xs6tX/Metal.xctoolchain/usr/bin/metal -target air64-apple-ios17.0-simulator -frecord-sources -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/default.metallib /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Metal/Lens.air
+
+ExtractAppIntentsMetadata (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.8Xs6tX/Metal.xctoolchain --module-name MediaPipeTasksLinker --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier mediapipe.MediaPipeTasksLinker --output /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.appintents --target-triple arm64-apple-ios15.0-simulator --binary-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.o --dependency-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker_dependency_info.dat --stringsdata-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftFileList --metadata-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/MediaPipeTasksLinker.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 00:12:47.433 appintentsmetadataprocessor[4135:14696] Starting appintentsmetadataprocessor export
+2027-01-02 00:12:47.557 appintentsmetadataprocessor[4135:14696] Extracted no relevant App Intents symbols, skipping writing output
+
+RegisterExecutionPolicyException /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.o (in target 'MediaPipeTasksLinker' from project 'MediaPipeTasks')
+    cd /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/checkouts/mediapipe
+    builtin-RegisterExecutionPolicyException /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasksLinker.o
+
+Ld /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/__preview.dylib normal (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -install_name @rpath/VRBoxOS.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_dependency_info.dat -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/__preview.dylib
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/webxr.js /Users/runner/work/IPA-file/IPA-file/Assets/Web/webxr.js (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Web/webxr.js /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/materials.json /Users/runner/work/IPA-file/IPA-file/Assets/Materials/materials.json (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Materials/materials.json /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/mapa_forest.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/mapa_forest.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/mapa_forest.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/mapa_caves.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/mapa_caves.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/mapa_caves.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/mapa_canyon.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/mapa_canyon.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/mapa_canyon.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/hand_landmarker.task /Users/runner/work/IPA-file/IPA-file/Assets/Tracking/hand_landmarker.task (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Tracking/hand_landmarker.task /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/cover_space.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_space.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_space.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/cover_runner.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_runner.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_runner.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/cover_gorilla.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_gorilla.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_gorilla.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/cover_cinema.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_cinema.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_cinema.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/cover_cilla.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_cilla.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_cilla.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/cover_arena.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_arena.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_arena.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/cover_apps.jpg /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_apps.jpg (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/cover_apps.jpg /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/SystemBar3D.usdz /Users/runner/work/IPA-file/IPA-file/Assets/UI/SystemBar3D.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/SystemBar3D.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/SpaceEnvironment.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Environments/SpaceEnvironment.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Environments/SpaceEnvironment.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/RunnerSegmentB.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/RunnerSegmentB.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/RunnerSegmentB.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/RunnerSegmentA.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/RunnerSegmentA.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/RunnerSegmentA.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/RunnerProps.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/RunnerProps.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/RunnerProps.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/RightController.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Controllers/RightController.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Controllers/RightController.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PrivacyInfo.xcprivacy /Users/runner/work/IPA-file/IPA-file/App/PrivacyInfo.xcprivacy (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/App/PrivacyInfo.xcprivacy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/LeftController.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Controllers/LeftController.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Controllers/LeftController.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Icons.usdz /Users/runner/work/IPA-file/IPA-file/Assets/UI/Icons.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/Icons.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/HomeEnvironment.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Environments/HomeEnvironment.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Environments/HomeEnvironment.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/HoloPanel.usdz /Users/runner/work/IPA-file/IPA-file/Assets/UI/HoloPanel.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/UI/HoloPanel.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/GorilaJogador.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaJogador.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaJogador.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/GorilaFloresta.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaFloresta.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaFloresta.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/GorilaCavernas.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaCavernas.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaCavernas.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/GorilaCanyon.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaCanyon.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/GorilaCanyon.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/GamePlatform.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Environments/GamePlatform.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Environments/GamePlatform.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CpResource /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/ArenaProps.usdz /Users/runner/work/IPA-file/IPA-file/Assets/Games/ArenaProps.usdz (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/Assets/Games/ArenaProps.usdz /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+CopyPNGFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/hero.png /Users/runner/work/IPA-file/IPA-file/Assets/UI/hero.png (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/runner/work/IPA-file/IPA-file/Assets/UI/hero.png /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/hero.png
+
+CopyPNGFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetViolet.png /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetViolet.png (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetViolet.png /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetViolet.png
+
+CopyPNGFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetMoss.png /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetMoss.png (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetMoss.png /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetMoss.png
+
+CopyPNGFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetIvory.png /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetIvory.png (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetIvory.png /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetIvory.png
+
+CopyPNGFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetEmber.png /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetEmber.png (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetEmber.png /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetEmber.png
+
+CopyPNGFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetAurora.png /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetAurora.png (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/runner/work/IPA-file/IPA-file/Assets/Textures/PlanetAurora.png /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlanetAurora.png
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/MediaPipeTasks_MediaPipeTasksLinker.bundle /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/MediaPipeTasks_MediaPipeTasksLinker.bundle /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksVision.framework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksVision/MediaPipeTasksVision.xcframework/ios-arm64-simulator/MediaPipeTasksVision.framework (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksVision/MediaPipeTasksVision.xcframework/ios-arm64-simulator/MediaPipeTasksVision.framework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksRuntime.framework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksRuntime/MediaPipeTasksRuntime.xcframework/ios-arm64-simulator/MediaPipeTasksRuntime.framework (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksRuntime/MediaPipeTasksRuntime.xcframework/ios-arm64-simulator/MediaPipeTasksRuntime.framework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksGraphRuntime.framework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGraphRuntime/MediaPipeTasksGraphRuntime.xcframework/ios-arm64-simulator/MediaPipeTasksGraphRuntime.framework (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGraphRuntime/MediaPipeTasksGraphRuntime.xcframework/ios-arm64-simulator/MediaPipeTasksGraphRuntime.framework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksGpuRuntime.framework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGpuRuntime/MediaPipeTasksGpuRuntime.xcframework/ios-arm64-simulator/MediaPipeTasksGpuRuntime.framework (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksGpuRuntime/MediaPipeTasksGpuRuntime.xcframework/ios-arm64-simulator/MediaPipeTasksGpuRuntime.framework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksCommon.framework /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksCommonBinary/MediaPipeTasksCommon.xcframework/ios-arm64-simulator/MediaPipeTasksCommon.framework (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/IPA-file/IPA-file/build/sim/SourcePackages/artifacts/mediapipe/MediaPipeTasksCommonBinary/MediaPipeTasksCommon.xcframework/ios-arm64-simulator/MediaPipeTasksCommon.framework /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stdarg-3R0ESRDGOUQ0OUCHAS2TTMFQ9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ptrcheck-9QR2HEBP61PF6VB66G93AMHZT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ptrauth-3PLH6ERKEGODQW0PQJZ21VBBG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stddef-5E009E77RVIIYH9ZVZTM0M3TH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/GroupActivities-7NOBN91FI6N254BUV81W4OUDM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/SwiftShims-1XGGE54QIW8MLTFW315I2AJ9Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_float-BJM67W3EGFA2O7JXDYP6ITQS5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/DeveloperToolsSupport-3M3ISHN2YI93GJV5JAD5DXBHQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stdbool-E3AOUH9PL5YP7REW2UWGTBIQJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_AvailabilityInternal-CX8NPRU2U9PCTPSG0V7BDVAXP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_SwiftConcurrencyShims-8XUXBK4KYRI21Z2BQ8UHU60WW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_DarwinFoundation1-E74YI2G1BILUJOUFQJ8IH4JU4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ExtensionFoundation-CP6AE3S97ZAZJSDEAQTHFCKQ6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_DarwinFoundation2-9ORUXJZJ275T0FBV8R6GIOT4I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_limits-369IGV1GKDOOSO7B3CDJLO8EP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stdint-3N1OW9GUBQIR52XFDGEHLQVVN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/sys_types-6LW9ZYYYP6DQB8D4UGV9BN4TS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_tgmath-9KC2X03D8KZ4HX8WWVML3WBC9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_intrinsics-A7HKQVPWKNEBKBIB7JO6MZG8A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_stdatomic-APII4M2DE9P4AGE5APROB4F7O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_DarwinFoundation3-6Y17NSLFDTQ54RWETLX8KV0PZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_Builtin_inttypes-2YETHS8RVVZGXJF77WFJJHH5P.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/simd-4BHISCZHAG3UWNB7UP2SL81IU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Darwin-DVZ4HE3W9EML9CWX4AACMCVM7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/MachO-1A64O2PHGONT52EN3S0L6M5MT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ObjectiveC-1ZHDWZHA2JK0XWJ16P1P0C2MB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Spatial-DKRTA0OKFMRP9A0A26VR5GPFI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/os_object-1A2I30SPF5LBTLC5RGJPXZE1E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/os_workgroup-67YENBAYKOZ7UM6ILXFW6BFMK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Dispatch-5ACQLT7JN2JD33NP6N37HFPTO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/XPC-E1Y2HHLHE6DE1PZBK3LZ11330.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/dnssd-C98V247R9Z66MKI2C8IE1OB8H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreFoundation-8WS13EYHFDMQ9E6SMI5TK62C8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/os-DDG1K868A5H4B3891PM385L30.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CFNetwork-APGAHTNJTUK8I4GRF68OBQTST.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreServices-7YRL3ERHPKEYMS9J9GQ08M28D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Security-ALNPBAI9OQ71M1NXM2NWVWOVH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreAudioTypes-1D0XZXQA27H4H3D80CX931HLM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreGraphics-CW31JDS5QZEFO86YU8T62TBEK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreAudio-233ETGGP5FYFERETB69LEARQE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Foundation-1D63GZEO4TDYCF7WJCTSXE4HE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreText-9YJJ8G9U2PX13F5Z684BWQI1H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ImageIO-9N60IOMT6D65806Q7HX6M3JUF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/UniformTypeIdentifiers-1104UV4PVKH9XNGVIJ4YLZJJ7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Symbols-AJX3RVYGDF36JBV6WVJSSH83E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/FileProvider-E2LM8XPR8T054R0MQZFD9DM7U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/UserNotifications-D2J2BZ4IFK756FGJ2X6NGBZE4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreData-4CUFOU5ANMS5N661SK1MOBCIQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/UIUtilities-4UWPBEUURVAC76LX5A5VIU53P.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/LocalAuthentication-7H0HD2PG4W7QI9MD5FSFIVG9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Network-3J71IVH0EBFV4U37KZ9CFSJAW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Accessibility-5IBUTA89QR61WLLX643HXHVA9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/IOSurface-1ZY9WR31HOACDW92M70WFT4EM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/AVRouting-CFXSF1TOCCKAGQZEVG5CW0VM5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/OSLog-1KB1KTI4U9GC2E7SN70UXD3D0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Metal-CV13RABB9I23JOYAFFZU80TM5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreMIDI-E3YLS38N4W9GLFNTT6PRDVCBH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ModelIO-3C1VPF44LPYHF13654FQW3AUY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/AudioToolbox-A031RAUJWRXBHTWCADFXJB0EW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/_LocationEssentials-81CSERVB4Q7PY97NNTO65O1CL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreTransferable-83BW83JNCNXYUOAEERMKTT97C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreLocation-44FCIZAHRQOL2YICZUKABYR23.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/OpenGLES-DA5487JOOMNOYG6UDI8XPCQRO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/DataDetection-9IIHSUO6YXNEZ3IS4HYG432YJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CloudKit-6T60FU88NGB07FZB7QST074KE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreMotion-51LDVIUJFMZ0EU0TYHLJTXU35.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreVideo-8LYD4H72J7ORJTPRCUC9X2UHC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreML-CRKSPDCDVYOGBZN4QZM9VJ66G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/QuartzCore-7QKPB0BNCRYY087JXV7GI11RV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Accelerate-538F0JGY7AYDIAEYUF781TZ8I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreMedia-6OARFTFJ8ZL7JHEJV7A8OG9FC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/SwiftUICore-AN5REBQOMP2AIMARPKNKIY0PJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/MediaToolbox-EY6P3MF03EG3V3R55A7O954WA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/AVFAudio-9Q7N7OR6I46ZNNMWJ7Y2VH6AL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Vision-1JFZP3Q4J102FSBSL7NRN5UWA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/AVFoundation-4VKDH9UGPWQH1LYBNTRNBPD37.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/VideoToolbox-DIIJADW93PZL9NHJ5EXHZ8JT5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/CoreImage-12DX0IAO2F4M3I538E5RWPMIM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/UIKit-82RTI3R6K7K4CQ143JN6QZZYH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Photos-165VRLGKHVSA9PMQCWU32X5Q0.pcm
+
+LinkAssetCatalog /Users/runner/work/IPA-file/IPA-file/Assets/Assets.xcassets (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-linkAssetCatalog --thinned /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app --plist-output /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/AppIcon60x60@2x.png (in target 'VRBoxOS' from project 'VRBoxOS')
+note: Emplaced /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/AppIcon76x76@2x~ipad.png (in target 'VRBoxOS' from project 'VRBoxOS')
+note: Emplaced /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Assets.car (in target 'VRBoxOS' from project 'VRBoxOS')
+
+ProcessInfoPlistFile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Info.plist /Users/runner/work/IPA-file/IPA-file/App/Info.plist (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-infoPlistUtility /Users/runner/work/IPA-file/IPA-file/App/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksCommon.framework -scanforprivacyfile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksGpuRuntime.framework -scanforprivacyfile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksGraphRuntime.framework -scanforprivacyfile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksRuntime.framework -scanforprivacyfile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks/MediaPipeTasksVision.framework -scanforprivacyfile /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/MediaPipeTasks_MediaPipeTasksLinker.bundle -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Info.plist
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/GameController-8U327I9HCH44NMQRY4E7RZ94K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/WebKit-1ALPS6G8TXDDEAX1OWSAOEWP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/MetalKit-AIOV5F5D9URI6AEXMLZN9JTYB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/PhotosUI-41FQ8C95GTA6Q6NMYE2CLNWD8.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/MediaPipeTasksCommon-2Q6UCGELLHRQ1.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/MultipeerConnectivity-D6MNPASAQCW7YS1GLO2O2O0Y2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/GLKit-6D25QAKL6Y11CQ2GI9LR1BH42.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/SwiftUI-556V3BG0SL9OEV126G3H13X35.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/SpriteKit-AEWSIPALPJPI2VCW48DHQ2JKM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/SceneKit-HF2RW2ULOLUS5KXH2ZODICKK.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/MediaPipeTasksVision-3TIP2PE6D4B53.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/ARKit-A3NFRJ9D23OERDUN1R8N7W4XI.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ VRBoxOS (in target 'VRBoxOS' from project 'VRBoxOS')
+
+EmitSwiftModule normal arm64 (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+/Users/runner/work/IPA-file/IPA-file/Games/Web/WebGameExperience.swift:36:49: warning: main actor-isolated static property 'armReach' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+    static let reach: Float = GorillaExperience.armReach
+                                                ^
+/Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaExperience.swift:9:16: note: static property declared here
+    static let armReach: Float = 1.7
+               ^
+
+SwiftCompile normal arm64 Compiling\ LensGeometry.swift,\ LibraryStore.swift,\ LibraryView.swift,\ LinkProtocol.swift,\ NavigationDock.swift,\ NeonTheme.swift,\ NetworkMonitor.swift,\ OneEuroFilter.swift,\ OrientationTest.swift,\ PCExperience.swift,\ PCLink.swift,\ PCPanel.swift,\ Pointer.swift,\ RenderProfile.swift,\ RobloxPlace.swift,\ RobloxView.swift,\ RootView.swift,\ RunnerExperience.swift,\ RunnerGame.swift,\ SceneAssets.swift,\ ScreenRotation.swift,\ SectionScreen.swift,\ SettingsStore.swift,\ SettingsView.swift /Users/runner/work/IPA-file/IPA-file/VR/LensGeometry.swift /Users/runner/work/IPA-file/IPA-file/UI/Library/LibraryStore.swift /Users/runner/work/IPA-file/IPA-file/UI/Library/LibraryView.swift /Users/runner/work/IPA-file/IPA-file/Link/LinkProtocol.swift /Users/runner/work/IPA-file/IPA-file/UI/Navigation/NavigationDock.swift /Users/runner/work/IPA-file/IPA-file/UI/Theme/NeonTheme.swift /Users/runner/work/IPA-file/IPA-file/Core/NetworkMonitor.swift /Users/runner/work/IPA-file/IPA-file/Tracking/OneEuroFilter.swift /Users/runner/work/IPA-file/IPA-file/Games/Arena/OrientationTest.swift /Users/runner/work/IPA-file/IPA-file/Link/PCExperience.swift /Users/runner/work/IPA-file/IPA-file/Link/PCLink.swift /Users/runner/work/IPA-file/IPA-file/Roblox/PCPanel.swift /Users/runner/work/IPA-file/IPA-file/Controllers/Pointer.swift /Users/runner/work/IPA-file/IPA-file/Core/RenderProfile.swift /Users/runner/work/IPA-file/IPA-file/Roblox/RobloxPlace.swift /Users/runner/work/IPA-file/IPA-file/Roblox/RobloxView.swift /Users/runner/work/IPA-file/IPA-file/UI/Navigation/RootView.swift /Users/runner/work/IPA-file/IPA-file/Games/Runner/RunnerExperience.swift /Users/runner/work/IPA-file/IPA-file/Games/Runner/RunnerGame.swift /Users/runner/work/IPA-file/IPA-file/VR/SceneAssets.swift /Users/runner/work/IPA-file/IPA-file/App/ScreenRotation.swift /Users/runner/work/IPA-file/IPA-file/UI/Shared/SectionScreen.swift /Users/runner/work/IPA-file/IPA-file/Settings/SettingsStore.swift /Users/runner/work/IPA-file/IPA-file/Settings/SettingsView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/LensGeometry.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Library/LibraryStore.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Library/LibraryView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Link/LinkProtocol.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Navigation/NavigationDock.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Theme/NeonTheme.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Core/NetworkMonitor.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/OneEuroFilter.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Arena/OrientationTest.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Link/PCExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Link/PCLink.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Roblox/PCPanel.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Controllers/Pointer.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Core/RenderProfile.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Roblox/RobloxPlace.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Roblox/RobloxView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Navigation/RootView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Runner/RunnerExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Runner/RunnerGame.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+/Users/runner/work/IPA-file/IPA-file/Games/Runner/RunnerGame.swift:126:34: warning: 'where' only applies to the second pattern match in this 'case'
+            case .wall, .barrier where height < 0.75:
+                        ~~~~~~~~ ^     ~~~~~~~~~~~~~
+/Users/runner/work/IPA-file/IPA-file/Games/Runner/RunnerGame.swift:126:25: note: disambiguate by adding a line break between them if this is desired
+            case .wall, .barrier where height < 0.75:
+                        ^
+/Users/runner/work/IPA-file/IPA-file/Games/Runner/RunnerGame.swift:126:18: note: duplicate the 'where' on both patterns to check both patterns
+            case .wall, .barrier where height < 0.75:
+                 ^~~~~
+                       where height < 0.75
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/SceneAssets.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/App/ScreenRotation.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Shared/SectionScreen.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Settings/SettingsStore.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Settings/SettingsView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 Compiling\ GamesView.swift,\ GazeSelector.swift,\ GlassPanel.swift,\ GorillaAvatar.swift,\ GorillaBots.swift,\ GorillaExperience.swift,\ GorillaLocomotion.swift,\ GorillaMaps.swift,\ HandCalibrationExperience.swift,\ HandCamera.swift,\ HandGestures.swift,\ HandLandmarkerService.swift,\ HandMesh.swift,\ HandPose.swift,\ HandStability.swift,\ HandTracker.swift,\ HandVisual.swift,\ HeadMath.swift,\ HeadTracker.swift,\ HeadsetModel.swift,\ HoloBackground.swift,\ HomeView.swift,\ LaunchOptions.swift,\ LensExperience.swift /Users/runner/work/IPA-file/IPA-file/Games/GamesView.swift /Users/runner/work/IPA-file/IPA-file/VR/GazeSelector.swift /Users/runner/work/IPA-file/IPA-file/UI/Theme/GlassPanel.swift /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaAvatar.swift /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaBots.swift /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaExperience.swift /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaLocomotion.swift /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaMaps.swift /Users/runner/work/IPA-file/IPA-file/VR/HandCalibrationExperience.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HandCamera.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HandGestures.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HandLandmarkerService.swift /Users/runner/work/IPA-file/IPA-file/Controllers/HandMesh.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HandPose.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HandStability.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HandTracker.swift /Users/runner/work/IPA-file/IPA-file/Controllers/HandVisual.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HeadMath.swift /Users/runner/work/IPA-file/IPA-file/Tracking/HeadTracker.swift /Users/runner/work/IPA-file/IPA-file/VR/HeadsetModel.swift /Users/runner/work/IPA-file/IPA-file/UI/Theme/HoloBackground.swift /Users/runner/work/IPA-file/IPA-file/UI/Home/HomeView.swift /Users/runner/work/IPA-file/IPA-file/Core/LaunchOptions.swift /Users/runner/work/IPA-file/IPA-file/VR/LensExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/GamesView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/GazeSelector.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Theme/GlassPanel.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaAvatar.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaBots.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaLocomotion.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaMaps.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/HandCalibrationExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HandCamera.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HandGestures.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HandLandmarkerService.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Controllers/HandMesh.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HandPose.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HandStability.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HandTracker.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Controllers/HandVisual.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HeadMath.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/HeadTracker.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/HeadsetModel.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Theme/HoloBackground.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Home/HomeView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Core/LaunchOptions.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/LensExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 Compiling\ SoundEngine.swift,\ SpaceExperience.swift,\ SpaceFlight.swift,\ SpatialWindow.swift,\ StereoWindowsView.swift,\ SystemBar.swift,\ TagMatch.swift,\ TextPanel.swift,\ TouchControls.swift,\ TrackingStatus.swift,\ VRBoxOSApp.swift,\ VRHomeExperience.swift,\ VRMetalView.swift,\ VRModeView.swift,\ VRSceneView.swift,\ VideoDecoder.swift,\ VideoSource.swift,\ ViewerRig.swift,\ WebGameExperience.swift,\ WebGameFiles.swift,\ WindowGeometry.swift,\ WindowPanels.swift,\ WindowSystem.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/IPA-file/IPA-file/Core/SoundEngine.swift /Users/runner/work/IPA-file/IPA-file/Games/Space/SpaceExperience.swift /Users/runner/work/IPA-file/IPA-file/Games/Space/SpaceFlight.swift /Users/runner/work/IPA-file/IPA-file/VR/Windows/SpatialWindow.swift /Users/runner/work/IPA-file/IPA-file/VR/Windows/StereoWindowsView.swift /Users/runner/work/IPA-file/IPA-file/UI/SystemBar/SystemBar.swift /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/TagMatch.swift /Users/runner/work/IPA-file/IPA-file/VR/TextPanel.swift /Users/runner/work/IPA-file/IPA-file/UI/Controllers/TouchControls.swift /Users/runner/work/IPA-file/IPA-file/Tracking/TrackingStatus.swift /Users/runner/work/IPA-file/IPA-file/App/VRBoxOSApp.swift /Users/runner/work/IPA-file/IPA-file/VR/VRHomeExperience.swift /Users/runner/work/IPA-file/IPA-file/VR/VRMetalView.swift /Users/runner/work/IPA-file/IPA-file/VR/VRModeView.swift /Users/runner/work/IPA-file/IPA-file/VR/VRSceneView.swift /Users/runner/work/IPA-file/IPA-file/Link/VideoDecoder.swift /Users/runner/work/IPA-file/IPA-file/Games/Cinema/VideoSource.swift /Users/runner/work/IPA-file/IPA-file/VR/ViewerRig.swift /Users/runner/work/IPA-file/IPA-file/Games/Web/WebGameExperience.swift /Users/runner/work/IPA-file/IPA-file/Games/Web/WebGameFiles.swift /Users/runner/work/IPA-file/IPA-file/VR/Windows/WindowGeometry.swift /Users/runner/work/IPA-file/IPA-file/VR/Windows/WindowPanels.swift /Users/runner/work/IPA-file/IPA-file/VR/Windows/WindowSystem.swift /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Core/SoundEngine.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Space/SpaceExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Space/SpaceFlight.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/Windows/SpatialWindow.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/Windows/StereoWindowsView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/SystemBar/SystemBar.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/TagMatch.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/TextPanel.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Controllers/TouchControls.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/TrackingStatus.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/App/VRBoxOSApp.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/VRHomeExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/VRMetalView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/VRModeView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/VRSceneView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Link/VideoDecoder.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Cinema/VideoSource.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/ViewerRig.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Web/WebGameExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+/Users/runner/work/IPA-file/IPA-file/Games/Web/WebGameExperience.swift:36:49: warning: main actor-isolated static property 'armReach' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+    static let reach: Float = GorillaExperience.armReach
+                                                ^
+/Users/runner/work/IPA-file/IPA-file/Games/Gorilla/GorillaExperience.swift:9:16: note: static property declared here
+    static let armReach: Float = 1.7
+               ^
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Web/WebGameFiles.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/Windows/WindowGeometry.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/Windows/WindowPanels.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/Windows/WindowSystem.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for VRBoxOS (in target 'VRBoxOS' from project 'VRBoxOS')
+
+SwiftDriver\ Compilation\ Requirements VRBoxOS normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VRBoxOS -Onone @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/IPA-file/IPA-file/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-generated-files.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-own-target-headers.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS-69365f66efddc35a02cbaaa179e62670-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-project-headers.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-Swift.h -working-directory /Users/runner/work/IPA-file/IPA-file -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling LensGeometry.swift, LibraryStore.swift, LibraryView.swift, LinkProtocol.swift, NavigationDock.swift, NeonTheme.swift, NetworkMonitor.swift, OneEuroFilter.swift, OrientationTest.swift, PCExperience.swift, PCLink.swift, PCPanel.swift, Pointer.swift, RenderProfile.swift, RobloxPlace.swift, RobloxView.swift, RootView.swift, RunnerExperience.swift, RunnerGame.swift, SceneAssets.swift, ScreenRotation.swift, SectionScreen.swift, SettingsStore.swift, SettingsView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+
+SwiftCompile normal arm64 Compiling\ AppRouter.swift,\ AppServices.swift,\ AppSettings.swift,\ AppShortcut.swift,\ AppsExperience.swift,\ ArenaExperience.swift,\ BatteryMonitor.swift,\ Buttons.swift,\ CinemaExperience.swift,\ ClockFormatter.swift,\ CollisionWorld.swift,\ ControllerHub.swift,\ ControllerInput.swift,\ ControllerModelView.swift,\ ControllerModels.swift,\ ControllersView.swift,\ DemoHands.swift,\ DeviceCapabilities.swift,\ EnvironmentStage.swift,\ Experience.swift,\ ExperienceSession.swift,\ ExperienceView.swift,\ FilterChips.swift,\ FloatingBarLayout.swift,\ FloatingSystemBar.swift /Users/runner/work/IPA-file/IPA-file/UI/Navigation/AppRouter.swift /Users/runner/work/IPA-file/IPA-file/App/AppServices.swift /Users/runner/work/IPA-file/IPA-file/Settings/AppSettings.swift /Users/runner/work/IPA-file/IPA-file/UI/Library/AppShortcut.swift /Users/runner/work/IPA-file/IPA-file/VR/Windows/AppsExperience.swift /Users/runner/work/IPA-file/IPA-file/Games/Arena/ArenaExperience.swift /Users/runner/work/IPA-file/IPA-file/Core/BatteryMonitor.swift /Users/runner/work/IPA-file/IPA-file/UI/Shared/Buttons.swift /Users/runner/work/IPA-file/IPA-file/Games/Cinema/CinemaExperience.swift /Users/runner/work/IPA-file/IPA-file/Core/ClockFormatter.swift /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/CollisionWorld.swift /Users/runner/work/IPA-file/IPA-file/Controllers/ControllerHub.swift /Users/runner/work/IPA-file/IPA-file/Controllers/ControllerInput.swift /Users/runner/work/IPA-file/IPA-file/UI/Controllers/ControllerModelView.swift /Users/runner/work/IPA-file/IPA-file/Controllers/ControllerModels.swift /Users/runner/work/IPA-file/IPA-file/UI/Controllers/ControllersView.swift /Users/runner/work/IPA-file/IPA-file/Tracking/DemoHands.swift /Users/runner/work/IPA-file/IPA-file/Core/DeviceCapabilities.swift /Users/runner/work/IPA-file/IPA-file/VR/EnvironmentStage.swift /Users/runner/work/IPA-file/IPA-file/VR/Experience.swift /Users/runner/work/IPA-file/IPA-file/VR/ExperienceSession.swift /Users/runner/work/IPA-file/IPA-file/UI/Experience/ExperienceView.swift /Users/runner/work/IPA-file/IPA-file/UI/Shared/FilterChips.swift /Users/runner/work/IPA-file/IPA-file/UI/SystemBar/FloatingBarLayout.swift /Users/runner/work/IPA-file/IPA-file/UI/SystemBar/FloatingSystemBar.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Navigation/AppRouter.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/App/AppServices.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Settings/AppSettings.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Library/AppShortcut.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/Windows/AppsExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Arena/ArenaExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Core/BatteryMonitor.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Shared/Buttons.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Cinema/CinemaExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Core/ClockFormatter.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Games/Gorilla/CollisionWorld.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Controllers/ControllerHub.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Controllers/ControllerInput.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Controllers/ControllerModelView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Controllers/ControllerModels.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Controllers/ControllersView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Tracking/DemoHands.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/Core/DeviceCapabilities.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/EnvironmentStage.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/Experience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/VR/ExperienceSession.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Experience/ExperienceView.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/Shared/FilterChips.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/SystemBar/FloatingBarLayout.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftCompile normal arm64 /Users/runner/work/IPA-file/IPA-file/UI/SystemBar/FloatingSystemBar.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    
+
+SwiftMergeGeneratedHeaders /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/VRBoxOS-Swift.h /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-Swift.h (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-Swift.h -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/VRBoxOS-Swift.h
+
+SwiftDriverJobDiscovery normal arm64 Compiling GamesView.swift, GazeSelector.swift, GlassPanel.swift, GorillaAvatar.swift, GorillaBots.swift, GorillaExperience.swift, GorillaLocomotion.swift, GorillaMaps.swift, HandCalibrationExperience.swift, HandCamera.swift, HandGestures.swift, HandLandmarkerService.swift, HandMesh.swift, HandPose.swift, HandStability.swift, HandTracker.swift, HandVisual.swift, HeadMath.swift, HeadTracker.swift, HeadsetModel.swift, HoloBackground.swift, HomeView.swift, LaunchOptions.swift, LensExperience.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftmodule (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftmodule /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftdoc (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftdoc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.abi.json (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.abi.json /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftsourceinfo (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftsourceinfo /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling SoundEngine.swift, SpaceExperience.swift, SpaceFlight.swift, SpatialWindow.swift, StereoWindowsView.swift, SystemBar.swift, TagMatch.swift, TextPanel.swift, TouchControls.swift, TrackingStatus.swift, VRBoxOSApp.swift, VRHomeExperience.swift, VRMetalView.swift, VRModeView.swift, VRSceneView.swift, VideoDecoder.swift, VideoSource.swift, ViewerRig.swift, WebGameExperience.swift, WebGameFiles.swift, WindowGeometry.swift, WindowPanels.swift, WindowSystem.swift, GeneratedAssetSymbols.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppRouter.swift, AppServices.swift, AppSettings.swift, AppShortcut.swift, AppsExperience.swift, ArenaExperience.swift, BatteryMonitor.swift, Buttons.swift, CinemaExperience.swift, ClockFormatter.swift, CollisionWorld.swift, ControllerHub.swift, ControllerInput.swift, ControllerModelView.swift, ControllerModels.swift, ControllersView.swift, DemoHands.swift, DeviceCapabilities.swift, EnvironmentStage.swift, Experience.swift, ExperienceSession.swift, ExperienceView.swift, FilterChips.swift, FloatingBarLayout.swift, FloatingSystemBar.swift (in target 'VRBoxOS' from project 'VRBoxOS')
+
+SwiftDriver\ Compilation VRBoxOS normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VRBoxOS -Onone @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/IPA-file/IPA-file/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/IPA-file/IPA-file/build/sim/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-generated-files.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-own-target-headers.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS-69365f66efddc35a02cbaaa179e62670-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-project-headers.hmap -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-Swift.h -working-directory /Users/runner/work/IPA-file/IPA-file -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS.debug.dylib normal (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.LinkFileList -install_name @rpath/VRBoxOS.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.swiftmodule @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS-linker-args.resp -Wl,-no_warn_duplicate_libraries -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework MediaPipeTasksVision -framework MediaPipeTasksCommon -framework MediaPipeTasksRuntime -framework MediaPipeTasksGpuRuntime -framework MediaPipeTasksGraphRuntime -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS.debug.dylib -Xlinker -add_ast_path -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker.swiftmodule @/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/MediaPipeTasks.build/Debug-iphonesimulator/MediaPipeTasksLinker.build/Objects-normal/arm64/MediaPipeTasksLinker-linker-args.resp
+
+ConstructStubExecutorLinkFileList /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-ExecutorLinkFileList-normal-arm64.txt (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    construct-stub-executor-link-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'VRBoxOS' from project 'VRBoxOS')
+
+Ld /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS normal (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS.debug.dylib -o /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS
+
+CopySwiftLibs /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS.debug.dylib --scan-folder /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks --scan-folder /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/PlugIns --scan-folder /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/SystemExtensions --scan-folder /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.8Xs6tX/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.8Xs6tX/Metal.xctoolchain --module-name VRBoxOS --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.vrboxos.neonwhite --output /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/VRBoxOS --dependency-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS_dependency_info.dat --stringsdata-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftFileList --metadata-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/Objects-normal/arm64/VRBoxOS.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 00:13:23.836 appintentsmetadataprocessor[4871:16691] Starting appintentsmetadataprocessor export
+2027-01-02 00:13:23.840 appintentsmetadataprocessor[4871:16691] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Info.plist --temp-dir-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/ssu --bundle-id com.vrboxos.neonwhite --product-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app --extracted-metadata-path /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Metadata.appintents --metadata-file-list /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Intermediates.noindex/VRBoxOS.build/Debug-iphonesimulator/VRBoxOS.build/VRBoxOS.DependencyMetadataFileList --source-file /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app/Info.plist --archive-ssu-assets
+2027-01-02 00:13:23.914 appintentsnltrainingprocessor[4872:16693] Parsing options for appintentsnltrainingprocessor
+2027-01-02 00:13:23.915 appintentsnltrainingprocessor[4872:16693] Starting AppIntents SSU YAML Generation
+2027-01-02 00:13:23.921 appintentsnltrainingprocessor[4872:16693] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-RegisterExecutionPolicyException /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+Validate /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    builtin-validationUtility /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app (in target 'VRBoxOS' from project 'VRBoxOS')
+    cd /Users/runner/work/IPA-file/IPA-file
+    /usr/bin/touch -c /Users/runner/work/IPA-file/IPA-file/build/sim/Build/Products/Debug-iphonesimulator/VRBoxOS.app
+
+** BUILD SUCCEEDED **
+
