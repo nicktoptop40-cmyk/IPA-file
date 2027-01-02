@@ -204,6 +204,18 @@ extension CollisionWorld {
         self.init(triangles: triangles)
     }
 
+    /// Malhas do USD podem trazer índices separados para posição, normal e textura. Só o primeiro canal é a posição.
+    /// `header` é o trecho inicial, com as quantidades de vértices de cada polígono.
+    static func vertexIndices(_ raw: [Int], header: Int, channels: Int, isInterleaved: Bool) -> [Int] {
+        guard channels > 1, raw.count > header else { return raw }
+        let body = raw[header...]
+        let count = body.count / channels
+        let first = isInterleaved
+            ? stride(from: body.startIndex, to: body.startIndex + count * channels, by: channels).map { body[$0] }
+            : Array(body.prefix(count))
+        return raw[..<header] + first
+    }
+
     private static func append(_ geometry: SCNGeometry, transform: simd_float4x4, to triangles: inout [Triangle]) {
         guard let source = geometry.sources(for: .vertex).first, source.usesFloatComponents,
               source.bytesPerComponent == 4, source.componentsPerVector >= 3 else { return }
@@ -228,7 +240,7 @@ extension CollisionWorld {
         }
         for element in geometry.elements {
             let width = element.bytesPerIndex
-            let indices: [Int] = element.data.withUnsafeBytes { raw in
+            let raw: [Int] = element.data.withUnsafeBytes { raw in
                 (0..<(raw.count / max(width, 1))).map { index in
                     switch width {
                     case 1: Int(raw[index])
@@ -237,6 +249,11 @@ extension CollisionWorld {
                     }
                 }
             }
+            let isPolygon = element.primitiveType == .polygon
+            let indices = vertexIndices(
+                raw, header: isPolygon ? element.primitiveCount : 0, channels: element.indicesChannelCount,
+                isInterleaved: element.hasInterleavedIndicesChannels
+            )
             switch element.primitiveType {
             case .triangles:
                 for start in stride(from: 0, to: min(element.primitiveCount * 3, indices.count - 2), by: 3) {

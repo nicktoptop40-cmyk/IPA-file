@@ -9,10 +9,11 @@ Tudo abaixo compila e passa nos testes automáticos no simulador. Nada foi testa
 | Parte | Conteúdo |
 |---|---|
 | Interface | Início, Apps, Jogos, Modo VR, Roblox, Controles e Ajustes |
-| Controles 3D | Dois modelos feitos no Blender, com cerca de 106 mil triângulos cada |
-| Mãos | MediaPipe Hand Landmarker com filtro One Euro: silhueta neon, esqueleto ou controles 3D |
+| Controles 3D | Dois modelos sem anel feitos no Blender, com gatilho, grip, analógico e botões que se movem |
+| Mãos | MediaPipe Hand Landmarker com reforço por cor e filtro One Euro. Luvas que seguram os controles, silhueta neon ou esqueleto |
 | Gestos | Pinça, apontar, mão aberta, punho e passada lateral. Veja [HAND_TRACKING.md](Documentation/HAND_TRACKING.md) |
-| Ambientes | Cinco cenários, foto 360° do usuário e mundo real pela câmera |
+| Ambientes | Oásis, Chalé na neve e Estação orbital, renderizados no Blender e com profundidade; cinco cenários simples, foto 360° e mundo real pela câmera |
+| Abertura | Marca, controles e um portal que se abre para o cenário. Um toque ou uma pinça a encurta |
 | Apps no VR | Launcher em páginas, barra de sistema e sites em até três janelas flutuantes, com teclado e barra de endereço |
 | Cilla | Jogo WebXR em VR com as mãos, incluído por script |
 | Roblox VR | O Roblox roda em VR no computador, pelo SteamVR; a imagem vem para o headset e a cabeça, as mãos e a pinça voltam para o jogo |
@@ -69,6 +70,20 @@ Pega-pega de gorilas em três mapas próprios, com cinco adversários controlado
 - **Modelos próprios:** em Jogos, "Usar meus mapas" aceita `GorilaCanyon`, `GorilaCavernas`, `GorilaFloresta`, `GorilaLobby` e `GorilaJogador` em `.usdz`. Eles ficam só no aparelho. Colisão e caminhos saem da própria malha.
 
 Os modelos vêm de `Blender/scripts/build_gorilla.py`. A ideia de andar com os braços segue a locomoção publicada pela Another Axiom; código e arte daqui são próprios, sem ligação com ela.
+
+## Modelos e cenários
+
+Tudo sai de scripts do Blender, em `Blender/scripts`. Nenhuma textura vem da internet.
+
+| Script | Gera |
+|---|---|
+| `build_controllers.py` | `Assets/Controllers/*.usdz` |
+| `build_hand.py` | `Assets/Hands/hand.bin`: malha contínua, com pesos por osso |
+| `build_environments.py -- oasis` (ou `chale`, `estacao`) | Panorama 4096×2048 e a malha do que está perto |
+| `preview_grip.py` | Conferência da mão segurando o controle |
+| `build_covers.py` | Capa dos Apps e imagem do Início |
+
+O app projeta o panorama sobre a malha próxima. A luz já vem calculada, e cada olho vê o piso e as plantas de um ponto diferente.
 
 ## Cilla
 

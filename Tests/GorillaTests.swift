@@ -48,6 +48,12 @@ final class GorillaTests: XCTestCase {
         XCTAssertEqual(world.floors(x: 1, z: 1), [0])
     }
 
+    func testIndexChannelsKeepOnlyPositions() {
+        XCTAssertEqual(CollisionWorld.vertexIndices([1, 2, 3], header: 0, channels: 1, isInterleaved: false), [1, 2, 3])
+        XCTAssertEqual(CollisionWorld.vertexIndices([1, 9, 2, 8, 3, 7], header: 0, channels: 2, isInterleaved: true), [1, 2, 3])
+        XCTAssertEqual(CollisionWorld.vertexIndices([3, 1, 2, 3, 9, 8, 7], header: 1, channels: 2, isInterleaved: false), [3, 1, 2, 3])
+    }
+
     func testBodyFallsAndStandsOnTheFloor() {
         let body = standing(in: room())
         XCTAssertTrue(body.isGrounded)
@@ -166,7 +172,14 @@ final class GorillaTests: XCTestCase {
         for map in GorillaMap.allCases {
             let arena = GorillaArena(assetName: map.assetName)
             XCTAssertGreaterThan(arena.world.triangles.count, 5000, map.title)
-            print("DIAGNOSTICO", map.title, arena.world.triangles.count, arena.world.low, arena.world.high, arena.nav.nodes.count, arena.nav.pieces)
+            arena.node.enumerateHierarchy { node, _ in
+                for element in node.geometry?.elements ?? [] {
+                    print("DIAGNOSTICO", map.title, node.name ?? "-", element.primitiveType.rawValue, element.primitiveCount,
+                          element.data.count / max(element.bytesPerIndex, 1), element.bytesPerIndex, element.indicesChannelCount,
+                          element.hasInterleavedIndicesChannels, node.geometry?.sources(for: .vertex).map(\.vectorCount) ?? [])
+                }
+            }
+            print("DIAGNOSTICO", map.title, arena.world.triangles.count, arena.nav.nodes.count, arena.nav.pieces.prefix(4))
             XCTAssertGreaterThan(arena.nav.nodes.count, 250, map.title)
             let field = arena.nav.distances(from: [0])
             XCTAssertFalse(field.contains(NavGraph.unreachable), map.title)

@@ -56,6 +56,17 @@ Com um controle Bluetooth, a mão mira e o gatilho ou A clica. O botão de ombro
 - **Saltos recusados.** Uma posição a mais de 5 m/s da prevista é ignorada, por no máximo duas fotos.
 - **Foto de até 1/120 s.** Menos borrão em gestos rápidos. No escuro o teto sai sozinho.
 
+## Reforço por cor
+
+O modelo leva dezenas de milissegundos por resposta e não vê todas as fotos. `ColorTracker` mede todas, na fila da câmera:
+
+1. Cada foto vira uma grade de 160 células de largura, com brilho e cor (Cb e Cr) lidos direto dos planos da câmera.
+2. A cada resposta do MediaPipe, as células sob os ossos ensinam a cor da mão, e as de fora ensinam a do fundo. Nenhum tom de pele vem de fábrica, e uma luva também serve.
+3. Nas fotos seguintes, o app procura o deslocamento em que as mesmas células têm o mesmo brilho e cor de mão, com fração de célula.
+4. `HandTracker` soma esse deslocamento às articulações. O atraso do modelo é descontado, e a mão ganha posições novas a cada foto.
+
+A cor mede só o movimento lateral. Dedos, giro e distância continuam vindo do MediaPipe. Sem uma resposta dele por 0,45 s, a mão é esquecida. Desligue em **Ajustes > Mãos > Reforço por cor** se o fundo tiver a cor da sua mão.
+
 ## Desempenho no iPhone
 
 - **Um quadro por vez.** Enquanto o modelo trabalha, os novos são descartados. Fila só aumenta o atraso.
